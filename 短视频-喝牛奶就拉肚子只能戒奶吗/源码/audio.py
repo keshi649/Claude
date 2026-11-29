@@ -800,7 +800,9 @@ def build():
     bed(amb_room, S('e2') - .12, CH('e2', 3) - .25, .8)       # 陶罐和基因
     place(amb, wind(EN('e2') - CH('e2', 3) + .8, .4, 1.0, .5), CH('e2', 3) - .3, 1.0)     # 饥荒的风
     bed(amb_gut, SS('cup'), SE('cup'), 1.0)
-    bed(amb_morning, SS('guide'), DUR, .9)
+    # 攻略卡只垫屋里的底噪：早上的鸟叫（3~4 kHz 的啾啾）会盖住"空腹"的 f，逐句转写听成了"空诉"
+    bed(amb_room, SS('guide'), SE('guide'), .9)
+    bed(amb_morning, SS('end'), DUR, .9)
     dialog_beeps()
 
     # —— 开头 ——
