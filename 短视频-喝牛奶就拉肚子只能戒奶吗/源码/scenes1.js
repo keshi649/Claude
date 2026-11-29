@@ -79,6 +79,7 @@ function gurgle(g, t, cx, by, k, a = 1) {
 
 /* ================= 开头 ================= */
 function hook(g, t) {
+  if (window.COVER) { coverArt(g, t); return; }
   if (t < S('h3') - .25) { hookKitchen(g, t); return; }
   if (t < S('h4') - .25) { hookLab(g, t); return; }
   if (t < S('h5') - .25) { hookChart(g, t); return; }
@@ -197,9 +198,10 @@ function coverArt(g, t) {
   crabAt(g, cx, by, k, youO(T, { eyes: 'happy', mouth: 'smile', arms: 'upL' }));
   const [hx, hy] = crabPt(cx, by, k, 23, 6);
   milkGlass(g, hx + 40, hy + 50, 8, .85); checkMark(g, hx + 100, hy - 90, 10, C.green);
-  // 下面三分之一：一杯 3 个 vs 四杯 68 个
-  g.fillStyle = 'rgba(30,26,54,.92)'; g.fillRect(60, 1250, 840, 420);
-  ptext(g, '1 杯', 270, 1320, 48, '#FFFFFF', { align: 'center' }); ptext(g, '4 杯', 688, 1320, 48, '#FFFFFF', { align: 'center' });
-  crowdGrid(g, 5, 90, 1350, 3, 0, { seed: 3 }); crowdGrid(g, 5, 520, 1350, 68, 0, { seed: 7 });
-  ptext(g, '每 100 人闹肚子：3 个 vs 68 个', 480, 1650, 36, C.gold, { align: 'center' });
+  // 下面三分之一：一杯 3 个 vs 四杯 68 个（主页按 3:4 裁到 y 1680，整块都在里面）
+  g.fillStyle = 'rgba(30,26,54,.92)'; g.fillRect(60, 1230, 840, 440);
+  ptext(g, '每 100 个人里，闹肚子的：', 480, 1290, 32, '#CFC6E8', { align: 'center' });
+  prich(g, '1 杯：{3 个}', 270, 1360, 44, '#FFFFFF', '#FF5A4F', { align: 'center' });
+  prich(g, '4 杯：{68 个}', 688, 1360, 44, '#FFFFFF', '#FF5A4F', { align: 'center' });
+  crowdGrid(g, 5, 90, 1390, 3, 0, { seed: 3, pitchY: 27 }); crowdGrid(g, 5, 520, 1390, 68, 0, { seed: 7, pitchY: 27 });
 }
