@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>富兰克林美德表</title>
+<meta name="app-build" content="standalone">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="美德表">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+<style>
+/* VOICE everyday: a quiet study-season log, opened every morning on a phone
+   IDEA Franklin's little book: a page ruled in red ink, seven day columns, a black spot for each fault, the week's virtue written at the top
+   PICTURE the ruled week page itself: habits by days, ink dots where the day slipped, hatching where nothing was recorded
+   COLOUR white paper, warm ink black, Franklin red for the rules, highlighter yellow for the week's focus
+   TYPE Songti for the book's title; the system sans (PingFang / SF) for everything read and tapped
+   LAYOUT phone: title bar, week page, the chosen day's list and confirm button, weekly trend; desktop: week page left, day right */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121110);
+--ink:light-dark(#1c1a17,#f0ebe2);
+--mute:light-dark(#66605a,#aaa397);
+--faint:light-dark(#9a948a,#77716a);
+--line:light-dark(#e4dfd6,#302d29);
+--ring:light-dark(#c4beb3,#575249);
+--red:light-dark(#cf2f3c,#ec6670);
+--rule:light-dark(#f0b8bc,#55282c);
+--dot:light-dark(#151311,#f4efe6);
+--hl:light-dark(#fff0a3,#4b400d);
+--wash:light-dark(#fdf0f0,#2b1b1c);
+--hatch:light-dark(rgba(28,26,23,.17),rgba(240,235,226,.17));
+--btn:light-dark(#1c1a17,#f0ebe2);
+--btnink:light-dark(#ffffff,#121110);
+--soft:light-dark(#f4f1ec,#1e1c19);
+--b0:light-dark(#c9c3b8,#4f4a43);
+--b1:light-dark(#e6e1d8,#34302b);
+--good:light-dark(#2e8b57,#5ec384);
+--warn:light-dark(#b7791f,#e0a84a);
+--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Source Han Sans SC","Microsoft YaHei",sans-serif;
+--serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","Noto Serif CJK SC","SimSun",serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body.lock{overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#app{max-width:560px;margin:0 auto;padding:0 16px 64px}
+.top{display:flex;align-items:center;gap:8px;padding:18px 0 6px}
+.top h1{flex:1;margin:0;font:700 32px/1.05 var(--serif);letter-spacing:.04em}
+.chip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;border:1px solid var(--line);border-radius:17px;background:transparent;font-size:13px;color:var(--mute);white-space:nowrap}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--faint)}
+.chip.ok i{background:var(--good)}
+.chip.warn i{background:var(--warn)}
+.chip.err i{background:var(--red)}
+.pill{height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--ink);background:transparent;font-size:14px;font-weight:600;white-space:nowrap}
+.nav{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:12px;background:transparent;font-size:28px;line-height:1;padding:0 0 3px}
+.nav:disabled{opacity:.22;cursor:default}
+.weeknav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;margin-top:4px}
+.wlabel{text-align:center;line-height:1.3}
+.wlabel b{display:block;font-size:17px;font-weight:600}
+.wlabel span{font-size:13px;color:var(--mute)}
+.focus{margin:6px 0 4px;padding:10px 0 2px}
+.frow{display:flex;align-items:center;gap:10px}
+.flab{font-size:14px;color:var(--mute);white-space:nowrap}
+.fpick{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 4px}
+.fpick b{font-size:19px;font-weight:700;padding:0 2px;background:linear-gradient(transparent 52%,var(--hl) 52%)}
+.fpick b.none{background:none;font-size:15px;font-weight:600;color:var(--mute);border-bottom:1px solid var(--ring)}
+.fpick .caret{font-size:13px;color:var(--mute)}
+.fpick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;-webkit-appearance:none;appearance:none;cursor:pointer}
+.fdesc{margin:2px 0 0;font-size:14px;line-height:1.5;color:var(--mute)}
+.g{width:100%;margin-top:8px;border-collapse:collapse;table-layout:fixed;font-size:15px;font-variant-numeric:tabular-nums}
+.g col.cc{width:2.6em}
+.g thead th{padding:0 0 3px;border-bottom:2px solid var(--red);font-weight:400;vertical-align:bottom}
+.g thead button{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;padding:2px 0 0;border:0;background:none}
+.g thead button span{font-size:13px;line-height:1.2;color:var(--mute)}
+.g thead button b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:15px;font-weight:600;line-height:1}
+.g thead th.tdy b{color:var(--red)}
+.g thead th.sel b{background:var(--ink);color:var(--bg)}
+.g thead th.fut button{cursor:default}
+.g thead th.fut b,.g thead th.fut span{color:var(--faint)}
+.g thead th.n{font-size:13px;color:var(--mute);padding-bottom:9px}
+.g tbody th{text-align:left;font-weight:600;padding:0 4px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--rule)}
+.g td{padding:0;text-align:center;border-bottom:1px solid var(--rule);border-left:1px solid var(--rule)}
+.g tbody td,.g tfoot td{cursor:pointer}
+.g tbody td{height:42px}
+.g tbody td.fut,.g tfoot td.fut{cursor:default}
+.g td.n{cursor:default;font-weight:600}
+.g td.n.z{color:var(--faint);font-weight:400}
+.g .n1{border-left:3px double var(--red)}
+.g tbody td.pend{background-image:repeating-linear-gradient(135deg,var(--hatch) 0 1.5px,transparent 1.5px 7px)}
+.g .sel{box-shadow:inset 1.5px 0 0 var(--ink),inset -1.5px 0 0 var(--ink)}
+.g tr.fo>*{background-color:var(--hl)}
+.g tfoot th,.g tfoot td{border-top:2px solid var(--red);border-bottom:0}
+.g tfoot th{font-size:13px;font-weight:400;color:var(--mute);text-align:left;padding-left:2px}
+.g tfoot td{height:38px;font-weight:600}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--dot);vertical-align:middle}
+.bad{color:var(--red)}
+.un{color:var(--faint);font-weight:400}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0;font-size:13px;color:var(--mute)}
+.key span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.key .dot{width:9px;height:9px}
+.key .hz{display:inline-block;width:14px;height:14px;border:1px solid var(--rule);background-image:repeating-linear-gradient(135deg,var(--hatch) 0 1.5px,transparent 1.5px 5px)}
+.day{margin-top:30px}
+.dhead{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center}
+.dlabel{position:relative;text-align:center;padding:2px 0}
+.dlabel strong{font-size:22px;font-weight:700}
+.dlabel em{margin-left:8px;font-style:normal;font-size:14px;font-weight:600;color:var(--red);vertical-align:2px}
+.dlabel input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;-webkit-appearance:none;appearance:none;cursor:pointer}
+.dstat{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 14px;margin:4px 0 12px;min-height:32px}
+.badge{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:15px;font-size:14px;font-weight:600;white-space:nowrap}
+.badge.pend{border:1px solid var(--line);color:var(--mute)}
+.badge.pend::before{content:"";width:12px;height:12px;border:1px solid var(--rule);background-image:repeating-linear-gradient(135deg,var(--hatch) 0 1.5px,transparent 1.5px 5px)}
+.badge.ok{background:var(--soft)}
+.badge.bad{background:var(--wash);color:var(--red)}
+.link{border:0;background:none;color:var(--mute);font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:8px 4px}
+.list{list-style:none;margin:0;padding:0;border-top:2px solid var(--red)}
+.item{display:flex;align-items:center;gap:10px;width:100%;min-height:66px;padding:11px 6px 11px 4px;border:0;border-bottom:1px solid var(--rule);background:transparent;text-align:left;transition:background-color .15s}
+.item .tx{flex:1}
+.item .nm{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+.item b{font-size:17px;font-weight:600;padding:0 1px}
+.item.fo b{background:linear-gradient(transparent 52%,var(--hl) 52%)}
+.item em{font-style:normal;font-size:13px;color:var(--mute)}
+.item small{display:block;margin-top:2px;font-size:14px;line-height:1.45;color:var(--mute)}
+.item .lab{font-size:13px;font-weight:600;color:var(--red);white-space:nowrap;visibility:hidden}
+.item .mk{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--ring)}
+.item[aria-pressed=true]{background:var(--wash)}
+.item[aria-pressed=true] .lab{visibility:visible}
+.item[aria-pressed=true] .mk{border-color:var(--dot);background:var(--dot)}
+.item.fl .mk{animation:ink .24s ease-out}
+@keyframes ink{0%{transform:scale(.35)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.note{display:block;width:100%;height:48px;margin:16px 0 12px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px}
+.note::placeholder,textarea::placeholder{color:var(--faint)}
+.primary{display:block;width:100%;height:54px;border:0;border-radius:14px;background:var(--btn);color:var(--btnink);font-size:18px;font-weight:600;letter-spacing:.08em}
+.hint{margin:8px 0 0;text-align:center;font-size:13px;color:var(--mute)}
+.done{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:0 8px 0 16px;border-radius:14px;background:var(--soft)}
+.done span{font-weight:600}
+.trend{margin-top:40px}
+.trend h2{margin:0;font-size:19px;line-height:1.35;font-weight:700}
+.bars{display:flex;align-items:flex-end;height:128px;margin-top:14px;border-bottom:1px solid var(--line)}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;padding:0;border:0;background:none}
+.bar i{display:block;width:min(22px,56%);border-radius:4px 4px 0 0;background:var(--b0)}
+.bar .v{margin-bottom:5px;font-size:13px;font-weight:600;line-height:1;visibility:hidden}
+.bar.on .v,.bar.cur .v{visibility:visible}
+.bar.cur i{background:var(--b1)}
+.bar.on i{background:var(--ink)}
+.xl{display:flex;margin-top:6px}
+.xl span{flex:1;text-align:center;font-size:13px;color:var(--mute);white-space:nowrap}
+.xl span.on{color:var(--ink);font-weight:600}
+.cap{margin:10px 0 0;font-size:14px;color:var(--mute)}
+.shead{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:12px 0 10px;background:var(--bg);border-bottom:2px solid var(--red)}
+.shead h2{margin:0;font:700 24px/1.1 var(--serif)}
+.set h3{margin:28px 0 4px;font-size:17px}
+.small{margin:6px 0;font-size:13px;line-height:1.55;color:var(--mute)}
+.edlist{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--rule)}
+.ed{padding:10px 0 12px;border-bottom:1px solid var(--rule)}
+.edrow{display:flex;align-items:center;gap:6px}
+.ix{flex:none;width:22px;text-align:center;font-size:14px;color:var(--faint)}
+.ename{flex:1;height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;font-weight:600}
+.sq{flex:none;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:10px;background:transparent;font-size:16px}
+.sq:disabled{opacity:.3;cursor:default}
+.sq.del{color:var(--red);font-size:15px}
+.edesc{display:block;width:calc(100% - 28px);margin:6px 0 0 28px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;line-height:1.45;resize:vertical}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.ghost{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:12px;background:transparent;font-size:15px;font-weight:600;overflow:hidden;cursor:pointer}
+.ghost:disabled{opacity:.35;cursor:default}
+.ghost input{position:absolute;inset:0;opacity:0;font-size:16px;cursor:pointer}
+.syncbox{margin-top:8px;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:15px}
+.syncbox b{display:inline-flex;align-items:center;gap:7px}
+.syncbox b i{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.syncbox b.ok i{background:var(--good)}.syncbox b.warn i{background:var(--warn)}.syncbox b.err i{background:var(--red)}
+.syncbox p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+details{margin-top:12px}
+summary{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";color:var(--mute);transition:transform .15s}
+details[open] summary::before{transform:rotate(90deg)}
+.paste{display:block;width:100%;margin:4px 0 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:14px/1.45 ui-monospace,Menlo,monospace}
+.ov{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(0,0,0,.45)}
+.sheet{width:100%;max-width:460px;padding:20px 18px 16px;border-radius:18px;background:var(--bg);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.28)}
+.sheet h3{margin:0 0 6px;font-size:18px}
+.sheet p{margin:0;font-size:15px;color:var(--mute)}
+.sheet textarea{display:block;width:100%;height:160px;margin-top:10px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font:13px/1.4 ui-monospace,Menlo,monospace}
+.sheet .btnrow{justify-content:flex-end;margin-top:16px}
+.sheet .primary{width:auto;height:44px;padding:0 20px;font-size:16px;letter-spacing:0}
+.toast{position:fixed;left:0;right:0;bottom:24px;z-index:30;width:max-content;max-width:calc(100% - 32px);margin:0 auto;padding:10px 16px;border-radius:12px;background:var(--btn);color:var(--btnink);font-size:15px;text-align:center;opacity:0;transform:translateY(16px);transition:opacity .2s,transform .2s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+@media(min-width:600px){.ov{align-items:center}}
+@media(min-width:900px){
+#app{max-width:1080px;padding:0 32px 64px}
+#main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 56px;align-items:start}
+.page,.trend{grid-column:1}
+.day{grid-column:2;grid-row:1/span 2;margin-top:12px;position:sticky;top:16px}
+.set{max-width:640px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="top">
+  <h1>美德表</h1>
+  <button id="syncChip" class="chip" type="button" aria-label="数据保存状态"><i></i><span>连接中</span></button>
+  <button id="openSet" class="pill" type="button">设置</button>
+</header>
+
+<main id="main">
+  <section class="page" aria-label="周表">
+    <div class="weeknav">
+      <button id="wPrev" class="nav" type="button" aria-label="上一周">‹</button>
+      <div class="wlabel"><b id="wRange"></b><span id="wRel"></span></div>
+      <button id="wNext" class="nav" type="button" aria-label="下一周">›</button>
+    </div>
+    <div class="focus">
+      <div class="frow">
+        <span class="flab" id="fLab">本周重点</span>
+        <span class="fpick"><b id="fName"></b><span class="caret" aria-hidden="true">▾</span><select id="focusSel" aria-label="选择本周重点"></select></span>
+      </div>
+      <p class="fdesc" id="fDesc"></p>
+    </div>
+    <table class="g" id="grid"></table>
+    <p class="key"><span><i class="dot"></i>没做到</span><span><i class="hz"></i>未打卡</span><span>✓ 全部做到</span><span>点某一天，可以给那天打卡</span></p>
+  </section>
+
+  <section class="day" aria-label="当天打卡">
+    <div class="dhead">
+      <button id="dPrev" class="nav" type="button" aria-label="前一天">‹</button>
+      <div class="dlabel"><strong id="dDate"></strong><em id="dRel"></em><input type="date" id="dPick" aria-label="选择日期"></div>
+      <button id="dNext" class="nav" type="button" aria-label="后一天">›</button>
+    </div>
+    <div class="dstat"><span id="dStatus" class="badge"></span><button id="dBack" class="link" type="button">回到昨天</button></div>
+    <ul id="list" class="list"></ul>
+    <label class="sr" for="note">备注</label>
+    <input id="note" class="note" type="text" maxlength="200" placeholder="一句话备注（可选）" enterkeyhint="done" autocomplete="off">
+    <div id="toConfirm">
+      <button id="confirm" class="primary" type="button">确认打卡</button>
+      <p class="hint">确认后，没标记的条目算作做到</p>
+    </div>
+    <div id="confirmed" class="done"><span>✓ 已确认</span><button id="unconfirm" class="link" type="button">撤销确认</button></div>
+  </section>
+
+  <section class="trend" aria-label="每周变化">
+    <h2 id="tTitle"></h2>
+    <div id="bars" class="bars"></div>
+    <div id="xl" class="xl" aria-hidden="true"></div>
+    <p id="tCap" class="cap"></p>
+  </section>
+</main>
+
+<section id="settings" class="set" hidden aria-label="设置">
+  <div class="shead"><h2>设置</h2><button id="setDone" class="pill" type="button">完成</button></div>
+  <h3>习惯条目</h3>
+  <p class="small">名称显示在周表里，最多 8 个字；下面写具体标准。改文字不影响已有的打卡记录。</p>
+  <ol id="edList" class="edlist"></ol>
+  <div class="btnrow"><button id="edAdd" class="ghost" type="button">添加一条</button><button id="edReset" class="ghost" type="button">恢复默认 8 条</button></div>
+
+  <h3 id="bk">数据保存与备份</h3>
+  <div class="syncbox" id="syncBox"></div>
+  <div class="btnrow"><button id="exp" class="ghost" type="button" hidden>导出备份文件</button><button id="copy" class="ghost" type="button">复制备份文本</button></div>
+  <p class="small" id="lastExp"></p>
+  <div class="btnrow"><label class="ghost">从备份文件导入<input type="file" id="impFile" accept=".json,application/json,text/plain"></label></div>
+  <details><summary>粘贴备份文本导入</summary>
+    <textarea id="impText" class="paste" rows="5" placeholder="把复制出来的备份文本粘贴到这里"></textarea>
+    <div class="btnrow"><button id="impGo" class="ghost" type="button">导入这段文本</button></div>
+  </details>
+  <p class="small">导入时，备份里有的日子换成备份的记录，其他日子不变；习惯条目换成备份里的。</p>
+  <p class="small">日期一律按北京时间（UTC+8）计算，不受手机时区设置影响。</p>
+</section>
+</div>
+
+<div id="ov" class="ov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ovT">
+  <h3 id="ovT"></h3><p id="ovB"></p><textarea id="ovX" readonly hidden aria-label="备份文本"></textarea>
+  <div class="btnrow"><button id="ovNo" class="ghost" type="button">取消</button><button id="ovOk" class="primary" type="button">确定</button></div>
+</div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const STANDALONE = !!document.querySelector('meta[name="app-build"][content="standalone"]');
+const TZ = 8, DAY = 864e5, LS = 'franklin-virtues-v1', MAXH = 13;
+const DEF = [
+  ['起床', '7:30前起床，起来马上见光、洗脸、活动两分钟'],
+  ['午休', '回屋不刷手机，1点前躺下，午睡定20分钟闹钟'],
+  ['运动', '隔天下午四点慢跑（能说话的速度），不跑的日子快走或骑车；越丧越要出门'],
+  ['晚饭', '清淡，七分饱，不吃麻辣烫和油大的'],
+  ['手机', '学习时关机放远处；全天不刷短视频和信息流'],
+  ['睡前', '11:30前上床，温水澡+呼吸练习，不看屏幕'],
+  ['心态', '低谷期（午后、晚饭后、深夜）不下结论；开头不顺不放弃剩下的时段'],
+  ['学习', '当天计划的主任务完成']
+];
+const defHabits = () => DEF.map((d, i) => ({id: 'h' + (i + 1), name: d[0], desc: d[1]}));
+
+/* ---------- 日期：一律按北京时间 ---------- */
+const todayKey = () => new Date(Date.now() + TZ * 36e5).toISOString().slice(0, 10);
+const k2t = k => Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10));
+const t2k = t => new Date(t).toISOString().slice(0, 10);
+const addD = (k, n) => t2k(k2t(k) + n * DAY);
+const dow = k => new Date(k2t(k)).getUTCDay();
+const mon = k => addD(k, -((dow(k) + 6) % 7));
+const dif = (a, b) => Math.round((k2t(a) - k2t(b)) / DAY);
+const WD = '日一二三四五六';
+const md = k => +k.slice(5, 7) + '月' + (+k.slice(8, 10)) + '日';
+const sd = k => +k.slice(5, 7) + '/' + (+k.slice(8, 10));
+const full = k => k.slice(0, 4) + '年' + md(k);
+const isKey = k => typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k) && t2k(k2t(k)) === k;
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const num = v => (typeof v === 'number' && isFinite(v)) ? v : 0;
+const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- 数据 ---------- */
+function blank() { return {habits: defHabits(), cfgT: 0, days: {}, weeks: {}, lastExport: ''}; }
+function cleanHabits(a) {
+  if (!Array.isArray(a)) return null;
+  const out = [], seen = new Set();
+  for (const h of a) {
+    if (!h || typeof h !== 'object') continue;
+    const id = str(h.id, 40);
+    if (!/^[\w-]{1,40}$/.test(id) || seen.has(id)) continue;
+    seen.add(id);
+    out.push({id, name: str(h.name, 8).trim() || '未命名', desc: str(h.desc, 120)});
+    if (out.length >= MAXH) break;
+  }
+  return out.length ? out : null;
+}
+function cleanDay(d) {
+  if (!d || typeof d !== 'object') return null;
+  const miss = Array.isArray(d.miss) ? [...new Set(d.miss.filter(x => typeof x === 'string' && x.length <= 40))].slice(0, 40) : [];
+  return {miss, ok: d.ok === true, note: str(d.note, 200), t: num(d.t)};
+}
+function cleanWeek(w) { return (w && typeof w === 'object') ? {f: str(w.f, 40), t: num(w.t)} : null; }
+function fromObj(o) {
+  const s = blank();
+  if (!o || typeof o !== 'object') return s;
+  const hs = cleanHabits(o.habits); if (hs) s.habits = hs;
+  s.cfgT = num(o.cfgT);
+  for (const k in (o.days || {})) if (isKey(k)) { const d = cleanDay(o.days[k]); if (d) s.days[k] = d; }
+  for (const k in (o.weeks || {})) if (isKey(k)) { const w = cleanWeek(o.weeks[k]); if (w) s.weeks[k] = w; }
+  s.lastExport = isKey(o.lastExport) ? o.lastExport : '';
+  return s;
+}
+function load() { try { const r = localStorage.getItem(LS); if (r) return fromObj(JSON.parse(r)); } catch (e) {} return blank(); }
+function saveLocal() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }
+
+let S = load();
+let sel = addD(todayKey(), -1), today0 = todayKey(), view = 'main', activeW = '', listSig = '';
+
+const day = k => S.days[k] || {miss: [], ok: false, note: '', t: 0};
+const used = d => !!(d && (d.ok || d.miss.length || d.note));
+const cloneDay = d => ({miss: [...d.miss], ok: d.ok, note: d.note, t: d.t});
+const habitIds = () => new Set(S.habits.map(h => h.id));
+const missCount = (d, ids = habitIds()) => d ? d.miss.filter(x => ids.has(x)).length : 0;
+const focusOf = wk => { const f = (S.weeks[wk] || {}).f || ''; return S.habits.some(h => h.id === f) ? f : ''; };
+function firstKey() { let f = ''; for (const k in S.days) if (used(S.days[k]) && (!f || k < f)) f = k; return f; }
+function status(k, t = todayKey(), f = firstKey()) {
+  const d = S.days[k];
+  if (k > t) return 'fut';
+  if (d && d.ok) return 'ok';
+  if (k === t) return 'today';
+  return (f && k >= f) ? 'pend' : 'none';
+}
+
+/* ---------- 周表 ---------- */
+function renderWeek() {
+  const t = todayKey(), wk = mon(sel), f = firstKey(), ids = habitIds();
+  const days = [0, 1, 2, 3, 4, 5, 6].map(i => addD(wk, i));
+  const wd = Math.round(dif(mon(t), wk) / 7);
+  $('wRange').textContent = md(days[0]) + ' – ' + md(days[6]);
+  $('wRel').textContent = wd === 0 ? '本周' : wd === 1 ? '上周' : wd + ' 周前';
+  $('wNext').disabled = wk >= mon(t);
+
+  const fo = focusOf(wk), fh = S.habits.find(h => h.id === fo);
+  $('fLab').textContent = (wd === 0 ? '本周' : wd === 1 ? '上周' : '那周') + '重点';
+  const fn = $('fName');
+  fn.textContent = fh ? fh.name : '选一条';
+  fn.className = fh ? '' : 'none';
+  $('fDesc').textContent = fh ? fh.desc : '富兰克林每周盯一条，其余照常记录。';
+  $('focusSel').innerHTML = '<option value="">不设重点</option>' + S.habits.map(h => `<option value="${esc(h.id)}">${esc(h.name)}</option>`).join('');
+  $('focusSel').value = fo;
+
+  const st = days.map(k => status(k, t, f));
+  const wc = {}, ac = {};
+  for (const h of S.habits) { wc[h.id] = 0; ac[h.id] = 0; }
+  for (const k in S.days) for (const x of S.days[k].miss) if (x in ac) ac[x]++;
+  for (const k of days) { const d = S.days[k]; if (d) for (const x of d.miss) if (x in wc) wc[x]++; }
+  const cls = (k, s) => s + (k === sel ? ' sel' : '') + (k === t ? ' tdy' : '');
+  const wch = s => [...s].reduce((a, c) => a + (c.charCodeAt(0) < 256 ? .6 : 1), 0);
+  const nameW = Math.min(6, Math.max(2.6, ...S.habits.map(h => wch(h.name) + .7)));
+
+  let h = `<caption class="sr">${esc($('wRange').textContent)}，每条习惯每天是否失守</caption><colgroup><col style="width:${nameW}em">` + '<col>'.repeat(7) + '<col class="cc"><col class="cc"></colgroup><thead><tr><th scope="col"><span class="sr">习惯</span></th>';
+  days.forEach((k, i) => {
+    h += `<th scope="col" class="${cls(k, st[i])}"><button type="button" data-d="${k}"${st[i] === 'fut' ? ' disabled' : ''} aria-label="${md(k)} 周${WD[dow(k)]}${k === t ? '（今天）' : ''}"><span>${WD[dow(k)]}</span><b>${+k.slice(8)}</b></button></th>`;
+  });
+  h += '<th scope="col" class="n n1">本周</th><th scope="col" class="n">累计</th></tr></thead><tbody>';
+  for (const hb of S.habits) {
+    h += `<tr${hb.id === fo ? ' class="fo"' : ''}><th scope="row">${esc(hb.name)}</th>`;
+    days.forEach((k, i) => {
+      const d = S.days[k], m = d && d.miss.includes(hb.id);
+      h += `<td class="${cls(k, st[i])}" data-d="${k}">${m ? '<i class="dot" aria-label="没做到"></i>' : ''}</td>`;
+    });
+    const w = wc[hb.id], a = ac[hb.id];
+    h += `<td class="n n1${w ? '' : ' z'}">${w}</td><td class="n${a ? '' : ' z'}">${a}</td></tr>`;
+  }
+  h += '</tbody><tfoot><tr><th scope="row">当日</th>';
+  days.forEach((k, i) => {
+    const s = st[i]; let v = '';
+    if (s === 'ok') { const n = missCount(S.days[k], ids); v = n ? `<span class="bad">${n}</span>` : '<span aria-label="全部做到">✓</span>'; }
+    else if (s === 'pend') v = '<span class="un" aria-label="未打卡">未</span>';
+    h += `<td class="${cls(k, s)}" data-d="${k}">${v}</td>`;
+  });
+  const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
+  h += `<td class="n n1">${sum(wc)}</td><td class="n">${sum(ac)}</td></tr></tfoot>`;
+  $('grid').innerHTML = h;
+}
+
+/* ---------- 当天打卡 ---------- */
+function renderDay() {
+  const t = todayKey(), k = sel, d = day(k), dd = dif(t, k);
+  $('dDate').textContent = md(k) + ' 周' + WD[dow(k)];
+  $('dRel').textContent = dd === 0 ? '今天' : dd === 1 ? '昨天' : dd === 2 ? '前天' : '';
+  $('dRel').hidden = dd > 2;
+  $('dNext').disabled = k >= t;
+  $('dPick').max = t;
+  $('dPick').value = k;
+  $('dBack').hidden = dd === 1;
+  const n = missCount(d), b = $('dStatus');
+  if (d.ok) { b.className = 'badge ' + (n ? 'bad' : 'ok'); b.textContent = n ? `已打卡，失守 ${n} 条` : '已打卡，全部做到'; }
+  else { b.className = 'badge pend'; b.textContent = '未打卡'; }
+  renderList();
+  if (document.activeElement !== $('note')) $('note').value = d.note;
+  $('toConfirm').hidden = d.ok;
+  $('confirmed').hidden = !d.ok;
+}
+function renderList() {
+  const d = day(sel), fo = focusOf(mon(sel)), ul = $('list');
+  const sig = sel + '|' + fo + '|' + S.habits.map(h => h.id + '\u0001' + h.name + '\u0001' + h.desc).join('\u0002');
+  if (sig !== listSig) {
+    listSig = sig;
+    ul.innerHTML = S.habits.map(h => `<li><button type="button" class="item${h.id === fo ? ' fo' : ''}" data-h="${esc(h.id)}" aria-pressed="false"><span class="tx"><span class="nm"><b>${esc(h.name)}</b>${h.id === fo ? '<em>本周重点</em>' : ''}</span><small>${esc(h.desc)}</small></span><span class="lab">没做到</span><span class="mk" aria-hidden="true"></span></button></li>`).join('');
+  }
+  for (const btn of ul.querySelectorAll('.item')) btn.setAttribute('aria-pressed', d.miss.includes(btn.dataset.h) ? 'true' : 'false');
+}
+
+/* ---------- 每周变化 ---------- */
+function weekStat(w, ids) {
+  let miss = 0, ok = 0, any = false;
+  for (let i = 0; i < 7; i++) { const d = S.days[addD(w, i)]; if (used(d)) { any = true; miss += missCount(d, ids); if (d.ok) ok++; } }
+  return {w, miss, ok, any};
+}
+function renderTrend() {
+  const t = todayKey(), cw = mon(t), f = firstKey(), ids = habitIds();
+  const bars = $('bars'), xl = $('xl');
+  if (!f) {
+    $('tTitle').textContent = '每周失守次数';
+    $('tCap').textContent = '打卡满两周后，这里能看出失守是不是越来越少。';
+    bars.hidden = xl.hidden = true;
+    return;
+  }
+  const fw = mon(f), ws = [];
+  for (let i = 7; i >= 0; i--) { const w = addD(cw, -7 * i); if (w >= fw) ws.push(weekStat(w, ids)); }
+  const cur = ws[ws.length - 1], last = ws.find(x => x.w === addD(cw, -7)), prev = ws.find(x => x.w === addD(cw, -14));
+  let title;
+  if (last && last.any) {
+    title = `上周失守 ${last.miss} 次`;
+    if (prev && prev.any) { const g = last.miss - prev.miss; title += g < 0 ? `，比前一周少 ${-g} 次` : g > 0 ? `，比前一周多 ${g} 次` : '，和前一周一样'; }
+  } else title = `本周到目前失守 ${cur.miss} 次`;
+  $('tTitle').textContent = title;
+  if (!ws.some(x => x.w === activeW)) activeW = (last && last.any) ? last.w : cur.w;
+  const show = ws.length >= 2;
+  bars.hidden = xl.hidden = !show;
+  if (show) {
+    const max = Math.max(1, ...ws.map(x => x.miss)), H = 100;
+    bars.innerHTML = ws.map(x => {
+      const hgt = x.any && x.miss ? Math.max(4, Math.round(x.miss / max * H)) : 0;
+      const c = (x.w === activeW ? ' on' : '') + (x.w === cw ? ' cur' : '');
+      return `<button type="button" class="bar${c}" data-w="${x.w}" aria-label="${md(x.w)}那周，${x.any ? '失守 ' + x.miss + ' 次' : '没有记录'}"><span class="v">${x.any ? x.miss : '—'}</span><i style="height:${hgt}px"></i></button>`;
+    }).join('');
+    xl.innerHTML = ws.map(x => `<span${x.w === activeW ? ' class="on"' : ''}>${x.w === cw ? '本周' : sd(x.w)}</span>`).join('');
+  }
+  const a = ws.find(x => x.w === activeW);
+  $('tCap').textContent = a.any
+    ? `${md(a.w)}–${md(addD(a.w, 6))}：失守 ${a.miss} 次，确认打卡 ${a.ok} 天${a.w === cw ? '（这周还没过完）' : ''}`
+    : `${md(a.w)}那周没有记录`;
+}
+
+function renderAll() { renderWeek(); renderDay(); renderTrend(); if (STANDALONE) renderChip(); }
+
+/* ---------- 改动 ---------- */
+function commitDay(k, d) {
+  d.t = Date.now();
+  S.days[k] = d;
+  saveLocal();
+  queueWrite('m-' + k.slice(0, 7), k);
+}
+function select(k) {
+  if (!isKey(k)) return;
+  flushNote();
+  const t = todayKey();
+  sel = k > t ? t : k;
+  renderAll();
+}
+function toggle(h) {
+  const d = cloneDay(day(sel)), i = d.miss.indexOf(h);
+  if (i >= 0) d.miss.splice(i, 1); else d.miss.push(h);
+  commitDay(sel, d);
+  renderAll();
+  const btn = $('list').querySelector(`.item[data-h="${CSS.escape(h)}"]`);
+  if (btn) { btn.classList.remove('fl'); void btn.offsetWidth; if (i < 0) btn.classList.add('fl'); }
+}
+let noteTimer = 0, noteKey = '';
+function flushNote() {
+  if (!noteTimer) return;
+  clearTimeout(noteTimer); noteTimer = 0;
+  const v = $('note').value.slice(0, 200), d = cloneDay(day(noteKey));
+  if (d.note === v) return;
+  d.note = v;
+  commitDay(noteKey, d);
+  renderWeek(); renderTrend();
+}
+
+/* ---------- 同步：账号数据库 + 本机缓存 ---------- */
+let mode = 'init', col = null, ready = false, busy = false, kick = 0, fails = 0, loadT = 0, retrySub = false, DL = null, inflight = '';
+let syncState = 'connecting', syncCode = '';
+const known = new Set(), pend = new Map();
+const SYNC = {
+  connecting: ['连接中', ''],
+  synced: ['已同步', 'ok'],
+  saving: ['保存中', ''],
+  local: ['仅存本机', 'warn'],
+  slow: ['未连上同步', 'warn'],
+  offline: ['暂未同步', 'warn'],
+  error: ['同步出错', 'err']
+};
+function setSync(s, code) {
+  syncState = s;
+  if (code !== undefined) syncCode = code || '';
+  renderChip();
+  if (view === 'settings') renderSyncBox();
+}
+function renderChip() {
+  const c = $('syncChip'), sp = c.querySelector('span');
+  if (STANDALONE) {
+    const n = S.lastExport ? dif(todayKey(), S.lastExport) : -1;
+    c.className = 'chip ' + (n < 0 || n > 14 ? 'warn' : 'ok');
+    sp.textContent = n < 0 ? '还没备份' : n === 0 ? '今天已备份' : n + ' 天前备份';
+    c.setAttribute('aria-label', '备份状态：' + sp.textContent);
+    return;
+  }
+  c.className = 'chip ' + SYNC[syncState][1];
+  sp.textContent = SYNC[syncState][0];
+}
+function queueWrite(id, key) {
+  if (mode === 'local') return;
+  const cur = pend.get(id);
+  if (key == null || id === 'cfg') pend.set(id, null);
+  else if (cur !== null) { const s = cur || new Set(); s.add(key); pend.set(id, s); }
+  if (mode === 'db' && ready) { setSync('saving'); clearTimeout(kick); kick = setTimeout(flush, 500); }
+}
+function requeue(id, keys) {
+  const cur = pend.get(id);
+  if (keys === null || cur === null) { pend.set(id, null); return; }
+  const s = cur || new Set();
+  for (const k of keys) s.add(k);
+  pend.set(id, s);
+}
+async function writeDoc(id, keys) {
+  const ref = col.doc(id);
+  if (id === 'cfg') { await ref.set({habits: S.habits, t: S.cfgT}); known.add(id); return; }
+  const isW = id === 'weeks', field = isW ? 'w' : 'days', src = isW ? S.weeks : S.days, pre = isW ? '' : id.slice(2) + '-';
+  if (keys && known.has(id)) {
+    const part = {};
+    for (const k of keys) if (src[k]) part[k] = src[k];
+    if (Object.keys(part).length) await ref.update({[field]: part});
+    return;
+  }
+  const all = {};
+  for (const k in src) if (k.startsWith(pre)) all[k] = src[k];
+  await ref.set({[field]: all});
+  known.add(id);
+}
+async function flush() {
+  clearTimeout(kick);
+  if (busy || mode !== 'db' || !ready) return;
+  busy = true;
+  while (pend.size) {
+    const [id, keys] = pend.entries().next().value;
+    pend.delete(id);
+    inflight = id;
+    try { await writeDoc(id, keys); fails = 0; inflight = ''; }
+    catch (e) {
+      inflight = '';
+      const c = (e && e.code) || 'unavailable';
+      requeue(id, keys);
+      if (c === 'invalid_argument' && keys && known.has(id)) { known.delete(id); continue; }
+      if (['revoked', 'not_granted', 'capability_disabled', 'capability_removed'].includes(c)) { goLocal(c); busy = false; return; }
+      if (c === 'invalid_argument' || c === 'quota_exceeded' || c === 'transform_error') { setSync('error', c); busy = false; return; }
+      if (++fails >= 3) { setSync('offline', c); busy = false; return; }
+      await sleep(1200 * fails + Math.random() * 800);
+    }
+  }
+  busy = false;
+  if (mode === 'db') setSync('synced', '');
+}
+function goLocal(code) { mode = 'local'; col = null; ready = false; pend.clear(); clearTimeout(loadT); setSync('local', code); }
+function onSnap(snap) {
+  const fin = !(snap.metadata && snap.metadata.fromCache);
+  let changed = false;
+  const seen = new Set(), push = [];
+  for (const doc of snap.docs) {
+    const v = doc.exists === false ? null : doc.data();
+    if (!v || typeof v !== 'object') continue;
+    const id = doc.id;
+    seen.add(id); known.add(id);
+    if (id === 'cfg') {
+      const t = num(v.t);
+      if (t > S.cfgT) { const hs = cleanHabits(v.habits); if (hs) { S.habits = hs; S.cfgT = t; changed = true; } }
+      else if (S.cfgT > t) push.push(['cfg', null]);
+    } else if (id === 'weeks' || /^m-\d{4}-\d{2}$/.test(id)) {
+      const isW = id === 'weeks', src = isW ? S.weeks : S.days, pre = isW ? '' : id.slice(2) + '-';
+      const raw = v[isW ? 'w' : 'days'], R = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+      for (const k in R) {
+        if (!isKey(k) || !k.startsWith(pre)) continue;
+        const r = isW ? cleanWeek(R[k]) : cleanDay(R[k]);
+        if (!r) continue;
+        const l = src[k];
+        if (!l || r.t > l.t) { src[k] = r; changed = true; }
+        else if (l.t > r.t) push.push([id, k]);
+      }
+      for (const k in src) if (k.startsWith(pre) && !(k in R)) push.push([id, k]);
+    }
+  }
+  if (changed) {
+    saveLocal();
+    if (view === 'main') renderAll();
+    else if (!editing()) renderSettings();
+  }
+  if (!fin) return;
+  if (!ready) { ready = true; clearTimeout(loadT); }
+  if (S.cfgT && !seen.has('cfg')) push.push(['cfg', null]);
+  if (Object.keys(S.weeks).length && !seen.has('weeks')) push.push(['weeks', null]);
+  for (const k in S.days) { const id = 'm-' + k.slice(0, 7); if (!seen.has(id)) push.push([id, null]); }
+  for (const [id, k] of push) if (id !== inflight) queueWrite(id, k);
+  if (pend.size) { setSync('saving'); flush(); }
+  else if (!busy) setSync('synced', '');
+}
+function onSnapErr(e) {
+  clearTimeout(loadT);
+  ready = false;
+  const c = (e && e.code) || 'unavailable';
+  if (c === 'unavailable') { retrySub = true; setSync('offline', c); }
+  else if (c === 'resource_exhausted' || c === 'invalid_argument') setSync('error', c);
+  else goLocal(c);
+}
+function subscribe() {
+  ready = false;
+  clearTimeout(loadT);
+  loadT = setTimeout(() => { if (!ready && mode === 'db') setSync('slow'); }, 10000);
+  try { col.onSnapshot(onSnap, onSnapErr); } catch (e) { onSnapErr({code: 'unavailable'}); }
+}
+async function initSync() {
+  const C = window.claude;
+  if (STANDALONE) { $('exp').hidden = false; goLocal(''); return; }
+  if (!C || typeof C.use !== 'function') { goLocal(''); return; }
+  setSync('connecting');
+  Promise.resolve(C.use('downloads')).then(d => { DL = d || null; $('exp').hidden = !DL; }, () => {});
+  let db = null, user = null, uid = null;
+  try { db = await C.use('db'); } catch (e) {}
+  try { user = await C.use('user'); } catch (e) {}
+  try { uid = user ? await user.id() : null; } catch (e) {}
+  if (!db || !uid) { goLocal(''); return; }
+  try { col = db.collection('data/users/' + uid); } catch (e) { goLocal(''); return; }
+  mode = 'db';
+  subscribe();
+}
+
+/* ---------- 设置 ---------- */
+function editing() { const a = document.activeElement; return !!a && $('settings').contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName); }
+function renderSyncBox() {
+  if (STANDALONE) {
+    $('syncBox').innerHTML = `<b class="${S.lastExport ? 'ok' : 'warn'}"><i></i>记录存在这台手机里</b><p>记录只存在这个主屏幕应用里，不会上传，也不经过 Claude。要从主屏幕图标打开才看得到；换手机或删掉图标之前，先导出一份备份。</p>`;
+    return;
+  }
+  const [label, tone] = SYNC[syncState];
+  const why = {
+    synced: '记录已存到你的 Claude 账号。换手机或在电脑上登录同一账号、打开这个页面，数据都在；这台设备上也留有一份副本。',
+    saving: '正在把刚才的改动存到账号里。',
+    connecting: '正在连接账号存储，改动已先存在本机。',
+    local: '现在只存在这台设备的浏览器里，换设备看不到，清理浏览器数据会丢。登录 Claude 后打开这个页面会自动同步；在那之前请定期导出备份。',
+    slow: '暂时连不上账号存储，改动已先存在本机，连上后会自动补传。',
+    offline: '暂时连不上账号存储，改动已先存在本机，回到这个页面时会再试。',
+    error: '账号存储没接受这次保存，改动已先存在本机。建议先导出一份备份。'
+  }[syncState];
+  $('syncBox').innerHTML = `<b class="${tone}"><i></i>${esc(label)}</b><p>${esc(why)}${syncCode ? '（' + esc(syncCode) + '）' : ''}</p>`;
+}
+function renderSettings() {
+  $('edList').innerHTML = S.habits.map((h, i) => `<li class="ed" data-id="${esc(h.id)}">
+    <div class="edrow"><span class="ix">${i + 1}</span><input class="ename" id="en-${esc(h.id)}" value="${esc(h.name)}" maxlength="8" autocomplete="off" aria-label="第${i + 1}条的名称">
+    <button type="button" class="sq" data-act="up" aria-label="上移"${i === 0 ? ' disabled' : ''}>↑</button><button type="button" class="sq" data-act="down" aria-label="下移"${i === S.habits.length - 1 ? ' disabled' : ''}>↓</button><button type="button" class="sq del" data-act="del" aria-label="删除这一条">删</button></div>
+    <textarea class="edesc" id="ed-${esc(h.id)}" rows="2" maxlength="120" aria-label="第${i + 1}条的具体标准" placeholder="具体标准">${esc(h.desc)}</textarea></li>`).join('');
+  $('edAdd').disabled = S.habits.length >= MAXH;
+  $('lastExp').textContent = S.lastExport ? '上次备份：' + full(S.lastExport) : '还没有备份过。';
+  renderSyncBox();
+}
+let cfgTimer = 0, cfgDirty = false;
+function saveCfg() {
+  clearTimeout(cfgTimer);
+  cfgDirty = false;
+  S.cfgT = Date.now();
+  saveLocal();
+  queueWrite('cfg');
+  listSig = '';
+}
+function cfgChanged(now) { cfgDirty = true; clearTimeout(cfgTimer); if (now) saveCfg(); else cfgTimer = setTimeout(saveCfg, 600); }
+function openSettings(anchor) {
+  flushNote();
+  view = 'settings';
+  $('main').hidden = true; $('openSet').hidden = true; $('settings').hidden = false;
+  renderSettings();
+  if (anchor) $(anchor).scrollIntoView(); else window.scrollTo(0, 0);
+}
+function closeSettings() {
+  if (cfgDirty) saveCfg();
+  view = 'main';
+  $('settings').hidden = true; $('main').hidden = false; $('openSet').hidden = false;
+  listSig = '';
+  renderAll();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- 备份 ---------- */
+function backupObj() {
+  const days = {}, focus = {};
+  for (const k of Object.keys(S.days).sort()) { const d = S.days[k]; if (used(d)) days[k] = {miss: d.miss, ok: d.ok, note: d.note}; }
+  for (const k of Object.keys(S.weeks).sort()) if (S.weeks[k].f) focus[k] = S.weeks[k].f;
+  return {app: 'franklin-virtues', version: 1, exportedAt: new Date().toISOString(), timezone: 'UTC+8', habits: S.habits, days, focus};
+}
+const backupText = () => JSON.stringify(backupObj(), null, 1);
+function markExported() { S.lastExport = todayKey(); saveLocal(); renderChip(); if (view === 'settings') { $('lastExp').textContent = '上次备份：' + full(S.lastExport); renderSyncBox(); } }
+function shareFile() {
+  const base = '美德表备份-' + todayKey(), txt = backupText();
+  const mk = (ext, type) => { try { return new File([txt], base + ext, {type}); } catch (e) { return null; } };
+  const files = [mk('.json', 'application/json'), mk('.txt', 'text/plain')];
+  const f = navigator.canShare ? files.find(x => x && navigator.canShare({files: [x]})) : null;
+  if (f) {
+    navigator.share({files: [f]}).then(() => { markExported(); toast('备份已导出'); },
+      e => { if (!e || e.name !== 'AbortError') toast('没能导出，改用"复制备份文本"'); });
+    return;
+  }
+  try {
+    const url = URL.createObjectURL(new Blob([txt], {type: 'application/json'}));
+    const a = document.createElement('a');
+    a.href = url; a.download = base + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    markExported();
+    toast('备份文件已下载');
+  } catch (e) { copyBackup(); }
+}
+function exportFile() {
+  if (STANDALONE) return shareFile();
+  if (!DL) return copyBackup();
+  DL.save({filename: '美德表备份-' + todayKey() + '.json', data: backupText()})
+    .then(r => { markExported(); if (r && r.status === 'saved') toast('备份文件已保存'); })
+    .catch(e => {
+      const c = e && e.code;
+      if (c === 'declined') return;
+      if (c === 'rate_limited') return toast('上一个保存窗口还开着，稍后再试');
+      toast('这里存不了文件，改用"复制备份文本"');
+      if (c === 'host_unavailable' || c === 'unavailable' || c === 'not_granted') $('exp').hidden = true;
+    });
+}
+function copyBackup() {
+  const txt = backupText();
+  const fallback = () => { markExported(); ask('复制备份文本', '长按下面的文字，全选后复制，存到备忘录或发给自己。', null, txt); };
+  try {
+    navigator.clipboard.writeText(txt).then(() => { markExported(); toast('备份文本已复制，可以粘贴到备忘录或发给自己'); }, fallback);
+  } catch (e) { fallback(); }
+}
+function parseBackup(o) {
+  if (!o || typeof o !== 'object') return null;
+  const habits = cleanHabits(o.habits), days = {}, focus = {};
+  const D = (o.days && typeof o.days === 'object') ? o.days : {};
+  for (const k in D) { if (!isKey(k)) continue; const d = cleanDay(D[k]); if (used(d)) days[k] = {miss: d.miss, ok: d.ok, note: d.note}; }
+  const F = (o.focus && typeof o.focus === 'object') ? o.focus : {};
+  for (const k in F) if (isKey(k) && dow(k) === 1 && typeof F[k] === 'string') focus[k] = F[k].slice(0, 40);
+  if (!habits && !Object.keys(days).length) return null;
+  return {habits, days, focus};
+}
+async function importText(txt) {
+  let o;
+  try { o = JSON.parse(String(txt || '').trim()); } catch (e) { o = null; }
+  const p = parseBackup(o);
+  if (!p) return ask('没读懂这份备份', '内容不是这个工具导出的完整备份。请确认复制或选择的是整份备份。', null);
+  const ks = Object.keys(p.days).sort();
+  const range = ks.length ? `（${full(ks[0])} 到 ${full(ks[ks.length - 1])}）` : '';
+  const ok = await ask('导入这份备份？', `备份里有 ${ks.length} 天的记录${range}${p.habits ? `和 ${p.habits.length} 条习惯` : ''}。这些日子会换成备份里的记录，其他日子不变${p.habits ? '；习惯条目换成备份里的' : ''}。`, '导入');
+  if (!ok) return;
+  const now = Date.now();
+  if (p.habits) { S.habits = p.habits; S.cfgT = now; queueWrite('cfg'); }
+  for (const k of ks) { S.days[k] = {...p.days[k], t: now}; queueWrite('m-' + k.slice(0, 7), k); }
+  for (const k in p.focus) { S.weeks[k] = {f: p.focus[k], t: now}; queueWrite('weeks', k); }
+  saveLocal();
+  listSig = '';
+  $('impText').value = '';
+  renderSettings();
+  toast(`已导入 ${ks.length} 天的记录`);
+}
+
+/* ---------- 小部件 ---------- */
+let toastT = 0;
+function toast(s) { const el = $('toast'); el.textContent = s; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2400); }
+function ask(title, body, okLabel, text) {
+  return new Promise(res => {
+    const ov = $('ov'), ok = $('ovOk'), no = $('ovNo'), x = $('ovX'), prev = document.activeElement;
+    $('ovT').textContent = title;
+    $('ovB').textContent = body || '';
+    x.hidden = text == null; x.value = text == null ? '' : text;
+    ok.textContent = okLabel || (text == null ? '知道了' : '关闭');
+    no.hidden = !okLabel;
+    ov.hidden = false;
+    document.body.classList.add('lock');
+    const end = v => {
+      ov.hidden = true;
+      document.body.classList.remove('lock');
+      ok.onclick = no.onclick = ov.onclick = null;
+      document.removeEventListener('keydown', kd);
+      if (prev && prev.focus) try { prev.focus({preventScroll: true}); } catch (e) {}
+      res(v);
+    };
+    const kd = e => { if (e.key === 'Escape') end(false); };
+    document.addEventListener('keydown', kd);
+    ok.onclick = () => end(!!okLabel);
+    no.onclick = () => end(false);
+    ov.onclick = e => { if (e.target === ov) end(false); };
+    if (text != null) { x.focus(); x.select(); } else ok.focus();
+  });
+}
+
+/* ---------- 事件 ---------- */
+$('grid').addEventListener('click', e => {
+  const c = e.target.closest('[data-d]');
+  if (!c || c.disabled || c.classList.contains('fut')) return;
+  select(c.dataset.d);
+});
+$('wPrev').onclick = () => select(addD(sel, -7));
+$('wNext').onclick = () => select(addD(sel, 7));
+$('dPrev').onclick = () => select(addD(sel, -1));
+$('dNext').onclick = () => select(addD(sel, 1));
+$('dBack').onclick = () => select(addD(todayKey(), -1));
+$('dPick').addEventListener('change', e => { if (e.target.value) select(e.target.value); });
+$('focusSel').addEventListener('change', e => {
+  const wk = mon(sel);
+  S.weeks[wk] = {f: e.target.value, t: Date.now()};
+  saveLocal();
+  queueWrite('weeks', wk);
+  renderAll();
+});
+$('list').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) toggle(b.dataset.h); });
+$('note').addEventListener('input', () => { if (!noteTimer) noteKey = sel; clearTimeout(noteTimer); noteTimer = setTimeout(flushNote, 700); });
+$('note').addEventListener('change', flushNote);
+$('note').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+$('confirm').onclick = () => {
+  flushNote();
+  const d = cloneDay(day(sel));
+  d.ok = true;
+  commitDay(sel, d);
+  renderAll();
+  const n = missCount(d);
+  toast(`${md(sel)}已打卡，` + (n ? `失守 ${n} 条` : '全部做到'));
+};
+$('unconfirm').onclick = () => { const d = cloneDay(day(sel)); d.ok = false; commitDay(sel, d); renderAll(); };
+$('bars').addEventListener('click', e => { const b = e.target.closest('.bar'); if (b) { activeW = b.dataset.w; renderTrend(); } });
+$('openSet').onclick = () => openSettings();
+$('syncChip').onclick = () => openSettings('bk');
+$('setDone').onclick = closeSettings;
+$('edList').addEventListener('input', e => {
+  const li = e.target.closest('.ed'), h = li && S.habits.find(x => x.id === li.dataset.id);
+  if (!h) return;
+  if (e.target.classList.contains('ename')) h.name = e.target.value.trim().slice(0, 8) || '未命名';
+  else if (e.target.classList.contains('edesc')) h.desc = e.target.value.slice(0, 120);
+  cfgChanged(false);
+});
+$('edList').addEventListener('change', e => {
+  if (!e.target.classList.contains('ename')) return;
+  const li = e.target.closest('.ed'), h = li && S.habits.find(x => x.id === li.dataset.id);
+  if (h) e.target.value = h.name;
+});
+$('edList').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  const i = S.habits.findIndex(x => x.id === b.closest('.ed').dataset.id);
+  if (i < 0) return;
+  const act = b.dataset.act, H = S.habits;
+  if (act === 'up' && i > 0) [H[i - 1], H[i]] = [H[i], H[i - 1]];
+  else if (act === 'down' && i < H.length - 1) [H[i + 1], H[i]] = [H[i], H[i + 1]];
+  else if (act === 'del') {
+    if (H.length <= 1) return toast('至少留一条');
+    if (!await ask(`删除「${H[i].name}」？`, '删除后它不再出现在周表和打卡里，也不再计入统计。', '删除')) return;
+    H.splice(i, 1);
+  } else return;
+  cfgChanged(true);
+  renderSettings();
+});
+$('edAdd').onclick = () => {
+  if (S.habits.length >= MAXH) return;
+  const id = 'h' + Date.now().toString(36);
+  S.habits.push({id, name: '新习惯', desc: ''});
+  cfgChanged(true);
+  renderSettings();
+  const inp = $('en-' + id);
+  if (inp) { inp.focus(); inp.select(); }
+};
+$('edReset').onclick = async () => {
+  if (!await ask('恢复默认的 8 条？', '名称和标准换回最初的 8 条，已有的打卡记录还在。', '恢复')) return;
+  S.habits = defHabits();
+  cfgChanged(true);
+  renderSettings();
+};
+$('exp').onclick = exportFile;
+$('copy').onclick = copyBackup;
+$('impFile').addEventListener('change', e => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  if (file.size > 5e6) return ask('文件太大', '这不像是这个工具导出的备份。', null);
+  file.text().then(importText, () => ask('读不了这个文件', '换一种方式试试：复制备份文本后粘贴导入。', null));
+});
+$('impGo').onclick = () => importText($('impText').value);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    flushNote();
+    if (mode === 'db' && ready && pend.size) flush();
+    return;
+  }
+  const t = todayKey();
+  if (t !== today0) { today0 = t; if (view === 'main') select(addD(t, -1)); }
+  if (mode === 'db') {
+    if (retrySub) { retrySub = false; subscribe(); }
+    else if (ready && pend.size) { fails = 0; flush(); }
+  }
+});
+window.addEventListener('online', () => { if (mode === 'db' && ready && pend.size) { fails = 0; flush(); } });
+window.addEventListener('pagehide', flushNote);
+if (STANDALONE && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+renderAll();
+initSync();
+}
+</script>
+</body>
+</html>
