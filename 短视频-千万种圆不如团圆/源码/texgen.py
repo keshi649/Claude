@@ -99,38 +99,35 @@ def umbrella():
 
 @tex
 def toy():
-    """拨浪鼓的鼓面：红底胖娃娃太难画像，画一条首尾相接的锦鲤和莲花（双鱼团圆）。"""
+    """拨浪鼓的鼓面：一红一黄两条鱼绕着莲花转（双鱼团圆）。"""
     S = 1800; r, th, x, y = polar(S, .49)
     im = Image.new('RGB', (S, S), (238, 214, 168)); d = ImageDraw.Draw(im); c0 = S / 2; R0 = S * .49
     def fish(sgn, body, dark):
-        # 头追着尾巴，绕圆心半圈
-        pts = []; W = []
-        for i in range(120):
-            t = i / 119; a = sgn * math.pi / 2 + math.pi * (.92 * t - .46) ; q = .47
-            pts.append((q * math.cos(a), q * math.sin(a), a)); W.append(.17 * math.sin(math.pi * min(1, (t * .92 + .08)) ** .72) ** .8 * (1 if t < .97 else .9) + .012)
-        for i in range(119, -1, -1):
-            X, Y, a = pts[i]; w = W[i]; d.ellipse([c0 + R0 * (X - w), c0 - R0 * (Y + w), c0 + R0 * (X + w), c0 - R0 * (Y - w)], fill=body)
-        # 尾巴
-        X, Y, a = pts[0]; ta = a - math.pi / 2
-        for k in (-.62, -.2, .25, .66):
-            q = [(X, Y)] + [(X + .30 * math.cos(ta + k + e) * m, Y + .30 * math.sin(ta + k + e) * m) for e, m in ((-.16, .85), (0, 1.05), (.16, .85))]
-            d.polygon([(c0 + R0 * u, c0 - R0 * v) for u, v in q], fill=body, outline=dark)
-        # 鳞
-        for i in range(18, 88, 7):
-            X, Y, a = pts[i]; w = W[i]
-            for j in range(-3, 4):
-                q = j / 3.6 * w; u, v = X + math.cos(a) * q, Y + math.sin(a) * q; s = .030
-                d.arc([c0 + R0 * (u - s), c0 - R0 * (v + s), c0 + R0 * (u + s), c0 - R0 * (v - s)], -math.degrees(a) - 180, -math.degrees(a), fill=dark, width=5)
-        X, Y, a = pts[104]
+        # 俯看的鱼：圆头、两只眼、鳃线、胸鳍、扇形尾。连尾巴占 150 度左右，两条鱼头尾之间留出空，不然同一种颜色会粘成一团
+        q0 = .475; P = lambda t: sgn * math.pi / 2 + .24 + math.radians(118) * (t - .5)
+        xy = lambda t, o=0.: ((q0 + o) * math.cos(P(t)), (q0 + o) * math.sin(P(t)))
+        px = lambda u, v: (c0 + R0 * u, c0 - R0 * v)
+        def wd(t): u = 1 - t; return .150 * (math.sqrt(max(0, 1 - abs(1 - u / .22) ** 2.3)) if u < .22 else 1 - .80 * ((u - .22) / .78) ** 1.3)
+        def fan(x, y, a, L, sp, fork, rays):
+            e = [(k / 24 - 1) for k in range(49)]; Rk = [L * ((.60 + .40 * abs(k) ** 1.3) if fork else (1 - .30 * abs(k) ** 2)) * (1 - .05 * math.cos(k * 22)) for k in e]
+            d.polygon([px(x, y)] + [px(x + r_ * math.cos(a + k * sp), y + r_ * math.sin(a + k * sp)) for k, r_ in zip(e, Rk)], fill=body)
+            for k in range(rays): z = -1 + 2 * (k + .5) / rays; r_ = L * .92 * ((.60 + .40 * abs(z) ** 1.3) if fork else (1 - .30 * z * z)); d.line([px(x + r_ * .25 * math.cos(a + z * sp), y + r_ * .25 * math.sin(a + z * sp)), px(x + r_ * math.cos(a + z * sp), y + r_ * math.sin(a + z * sp))], fill=dark, width=5)
+        X, Y = xy(.055); fan(X, Y, P(0) - math.pi / 2 - .22, .26, .55, True, 7)
+        for o in (-1, 1): X, Y = xy(.74, o * wd(.74) * .86); fan(X, Y, P(.74) - math.pi / 2 + o * .85, .125, .50, False, 4)
+        n_ = 160; L_ = [xy(k / n_, wd(k / n_)) for k in range(n_ + 1)] + [xy(k / n_, -wd(k / n_)) for k in range(n_, -1, -1)]; d.polygon([px(*v) for v in L_], fill=body)
+        for i in range(9):                                                  # 鳞
+            t = .10 + i * .068; w = wd(t) - .036; m = max(1, round(w / .034))
+            for j in range(-m, m + 1):
+                o = j / m * w; u, v = xy(t, o); s = .030; a = math.degrees(P(t)); d.arc([c0 + R0 * (u - s), c0 - R0 * (v + s), c0 + R0 * (u + s), c0 - R0 * (v - s)], -a - 180, -a, fill=dark, width=5)
+        d.line([px(*xy(.775 - .035 * (1 - (k / 10 - 1) ** 2), (k / 10 - 1) * wd(.775) * .95)) for k in range(21)], fill=dark, width=8, joint='curve')
         for j in (-1, 1):
-            u, v = X + math.cos(a) * .065 * j, Y + math.sin(a) * .065 * j
-            for s, f in ((.036, (250, 245, 230)), (.022, (20, 18, 22))): d.ellipse([c0 + R0 * (u - s), c0 - R0 * (v + s), c0 + R0 * (u + s), c0 - R0 * (v - s)], fill=f)
-        X, Y, a = pts[93]; d.arc([c0 + R0 * (X - .16), c0 - R0 * (Y + .16), c0 + R0 * (X + .16), c0 - R0 * (Y - .16)], -math.degrees(a) - 170, -math.degrees(a) - 10, fill=dark, width=8)
+            u, v = xy(.915, .082 * j)
+            for s, f in ((.034, (250, 245, 230)), (.020, (20, 18, 22))): d.ellipse([c0 + R0 * (u - s), c0 - R0 * (v + s), c0 + R0 * (u + s), c0 - R0 * (v - s)], fill=f)
     for k in range(16):
         a = k * math.pi / 8; q = .845; s = .085; u, v = q * math.cos(a), q * math.sin(a)
         d.ellipse([c0 + R0 * (u - s), c0 - R0 * (v + s), c0 + R0 * (u + s), c0 - R0 * (v - s)], outline=(30, 92, 84), width=9)
         s = .045; d.ellipse([c0 + R0 * (u - s), c0 - R0 * (v + s), c0 + R0 * (u + s), c0 - R0 * (v - s)], fill=(196, 38, 30))
-    fish(1, (206, 38, 28), (120, 14, 12)); fish(-1, (206, 38, 28), (120, 14, 12))
+    fish(1, (206, 38, 28), (120, 14, 12)); fish(-1, (222, 118, 22), (150, 58, 8))
     for k in range(8):
         a = k * math.pi / 4; q = .115; s = .088; u, v = q * math.cos(a), q * math.sin(a)
         d.ellipse([c0 + R0 * (u - s), c0 - R0 * (v + s), c0 + R0 * (u + s), c0 - R0 * (v - s)], fill=(236, 150, 160), outline=(180, 40, 60), width=5)
