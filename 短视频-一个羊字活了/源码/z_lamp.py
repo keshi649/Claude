@@ -26,17 +26,6 @@ def yang_points(font, size, sp):
         if all((p[0]-a)**2+(p[1]-b)**2 > sp*sp for a, b in P) and g.contains(Point(*p)): P.append(tuple(p))
     return np.array(P)
 GO = lambda t: 9.5*float(sm((t-23.18)/.50))
-def koi_mesh(name, mats):
-    """俯看的锦鲤：身子、胸鳍、尾巴；一条鱼做成几节，靠位置摆动"""
-    V, Fc = [], []; n, m = 26, 12; x = np.linspace(-.5, .5, n); w = .105*np.sin(np.pi*np.clip((x+.5)*.93+.05, 0, 1))**.75*(1+.35*x)
-    for i in range(n):
-        for j in range(m): a = 2*np.pi*j/m; V.append((x[i], w[i]*np.cos(a), .8*w[i]*np.sin(a)))
-    for i in range(n-1):
-        for j in range(m): Fc.append((i*m+j, i*m+(j+1) % m, (i+1)*m+(j+1) % m, (i+1)*m+j))
-    P = [(np.array(V), Fc, 0)]
-    def fin(pts): p = np.array(pts, float); return np.c_[p, np.zeros(len(p))], [tuple(range(len(p)))], 1
-    P += [fin([(-.46, 0), (-.62, .10), (-.80, .17), (-.88, .13), (-.74, .03), (-.70, 0), (-.74, -.03), (-.88, -.13), (-.80, -.17), (-.62, -.10)]), fin([(.20, .08), (.10, .24), (-.02, .27), (.02, .16), (.08, .08)]), fin([(.20, -.08), (.08, -.08), (.02, -.16), (-.02, -.27), (.10, -.24)])]
-    me = kit.joinmesh(name, P); [me.materials.append(q) for q in mats]; me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool)); return me
 def build(c):
     F, T = c.frames, c.T; rng = np.random.default_rng(23); out = {}
     import film as FM; cp_, tg_ = kit.Cam(tl.run, FM.CAM).at(tl.CATCH)[:2]; bz = tl.run.body(tl.CATCH)['z']; la = np.array([tl.x_of(tl.CATCH)+.18, 0, .78+bz]); dm = la-cp_; MO = cp_+dm*(72./dm[1]); MR = 9.6      # 大月亮正好衬在小羊身后
@@ -70,7 +59,7 @@ def build(c):
         for d_ in (me, qd): o = kit.inst('河灯%d_%s' % (k, d_.name), d_, s=s); o.parent = r; o.rotation_euler = (0, 0, ph)
     # 锦鲤：围着“羊”字和小羊的灯慢慢转；睡莲叶贴在四边；水面上零星的蜡烛小灯
     def koi(t): p = t.coord('Object'); r = t.n('ShaderNodeObjectInfo', out=None).outputs['Random']; n = t.noise(t.vm('ADD', p, t.vec(t.mul(r, 40.), t.mul(r, 17.), 0.)), 4.2, 3, .55); c_ = t.mix(t.ss(n, t.lin(r, 0, 1, .40, .56), t.lin(r, 0, 1, .46, .62)), (1., .80, .58), (1., .10, .015)); return t.adds(t.bsdf(c_, .25, Coat_Weight=.6), t.emit(c_, .34))
-    kb = M('锦鲤', koi); kf = M('鱼鳍', lambda t: t.adds(t.mixs(.45, t.n('ShaderNodeBsdfTransparent', []), t.bsdf((1., .55, .30), .4)), t.emit((1., .30, .08), .20))); km_ = koi_mesh('锦鲤', (kb, kf)); C0 = np.array([XF, 0])+CEN
+    kb = M('锦鲤', koi); kf = M('鱼鳍', lambda t: t.adds(t.mixs(.45, t.n('ShaderNodeBsdfTransparent', []), t.bsdf((1., .55, .30), .4)), t.emit((1., .30, .08), .20))); km_ = kit.koi_mesh('锦鲤', (kb, kf)); C0 = np.array([XF, 0])+CEN
     for k in range(17):
         ring = k % 3; R_ = (4.35, 5.6, 7.1)[ring]+rng.uniform(-.35, .35); a0 = 2*np.pi*k/17*3+rng.uniform(-.3, .3); w_ = (.55, .42, .30)[ring]*(1 if k % 2 else -1); s = rng.uniform(.95, 1.45); o = kit.inst('锦鲤%d' % k, km_, s=s); L_, R2 = [], []
         for f in F: t_ = T(f); a = a0+w_*(t_-22); x_, y_ = C0[0]+R_*1.12*np.cos(a), C0[1]+R_*.80*np.sin(a); sw = np.sin(t_*7.5+k); L_.append((x_, y_, WZ+.015)); R2.append((0, 0, np.arctan2(.80*np.cos(a)*w_, -1.12*np.sin(a)*w_)+.16*sw))

@@ -1,6 +1,7 @@
 """第三段 · 青花：碗浮在白釉上，小羊一碗一碗地蹦，珠子敲在碗沿上"""
 import numpy as np, bpy
 import bl, tl, kit
+from tl import sm
 from bl import material as M
 HX = [tl.x_of(t) for t in tl.HOP]; RB, HB = .885, .62
 KIND = ['fish', 'peony', 'ice', 'cloud', 'peony', 'fish', 'ice']
@@ -41,6 +42,16 @@ def build(c):
         r = put('主碗%d' % k, B[kd], (x, 0, -.10), 1., (0, 0, .6*k+.3)); w = bl.lathe('水%d' % k, [(1e-4, 0), (.4, 0), (.795, 0)], None, 64); m = M('碗水%d' % k, water); w.data.materials.append(m); w.parent = r; w.location = (0, 0, .435); c.bowls.append(r)
         q = [T(f)-tl_ for f in F]; bob = [0 if a < 0 else -.115*np.exp(-3.4*a)*np.sin(9.5*a)*min(1, a/.05) for a in q]; kit.keys(r, 'location', F, [-.10+b for b in bob], 2); kit.keys(r, 'rotation_euler', F, [.02*np.sin(T(f)*2.1+k)+(0 if a < 0 else .10*np.exp(-2.6*a)*np.sin(8*a)) for f, a in zip(F, q)], 1)
         kit.keyval(m, '落水', F, [a if a >= 0 else 9. for a in q])
+    # 碗里的小金鱼：绕着圈游，小羊一落水就吓得一窜；水面上漂着落梅
+    gf = M('金鱼身', lambda t: (lambda n: t.adds(t.bsdf(t.mix(t.ss(n, .44, .60), (1., .16, .02), (1., .72, .42)), .25, Coat_Weight=.6), t.emit((1., .16, .03), .16)))(t.noise(t.vm('ADD', t.coord('Object'), t.scale(t.vec(1., .6, 0.), t.mul(t.n('ShaderNodeObjectInfo', out=None).outputs['Random'], 30.))), 3.6, 3))); gn = M('金鱼鳍', lambda t: t.adds(t.mixs(.30, t.n('ShaderNodeBsdfTransparent', []), t.bsdf((1., .34, .12), .4)), t.emit((1., .22, .05), .10))); km_ = kit.koi_mesh('小金鱼', (gf, gn)); rg = np.random.default_rng(5)
+    def school(root, z, n, rad, t_hit, nm):
+        for j in range(n):
+            r0, a0, sg, s = rad*rg.uniform(.80, 1.08), rg.uniform(0, 6.28), rg.choice([-1, 1]), rg.uniform(.33, .43); o = kit.inst('%s鱼%d' % (nm, j), km_, s=s); o.parent = root; L, R = [], []
+            for f in F:
+                q = T(f)-t_hit; d = float(sm(q/.10)*np.exp(-1.6*max(q, 0))) if q > 0 else 0.; a = a0+sg*(1.15*T(f)+(1.5*(1-np.exp(-3.*q)) if q > 0 else 0.)); r = r0+.05*np.sin(1.7*T(f)+a0)+.07*d; L.append((r*np.cos(a), r*np.sin(a), z)); R.append((0, 0, a+sg*(np.pi/2+.10)+.20*np.sin((9.+9*d)*T(f)+a0)))
+            kit.fkeys(o, 'location', F, L); kit.fkeys(o, 'rotation_euler', F, R)
+    for k, r in enumerate(c.bowls): school(r, .395, (2, 3, 2)[k % 3], .50, tl.HOP[k], '碗%d' % k)
+    kit.petals('落梅', kit.petal_mats('梅', [(.80, .06, .07), (.95, .30, .30), (1., .62, .58)]), 170, F, T, (tl.X['bowl']-1.5, tl.X['silk']+3., -3.4, 6.5, .2, 5.4), 31, (.085, .150), span=(6.8, 13.5))
     # 四周的碗和瓶子
     rng = np.random.default_rng(11); pts = [(x, 0, .95) for x in HX]; x0, x1 = tl.X['bowl']-1.5, tl.X['silk']+3.5
     def ok(x, y, r): return all((x-a)**2+(y-b)**2 > (r+q+.03)**2 for a, b, q in pts)
@@ -50,7 +61,9 @@ def build(c):
         if abs(y) < .95+r or (y < 1 and (x > tl.X['silk']-.9 or x < tl.X['bowl']+.6)) or (x < tl.X['bowl']-.2+r+.27*y) or x > tl.X['silk']-.35+.30*max(y, 0)-r or not ok(x, y, r): continue
         if y > 5. and rng.random() < .30:
             k = ('瓶1', '瓶2')[int(rng.integers(2))]; pts.append((x, y, .8)); put('瓶%d' % n, B[k], (x, y, -.12), rng.uniform(.85, 1.25), (0, 0, rng.uniform(0, 6)))
-        else: pts.append((x, y, r)); o = put('碗%d' % n, B[('fish', 'peony', 'cloud', 'ice')[int(rng.integers(4))]], (x, y, -.10*s), s, (rng.uniform(-.05, .05), rng.uniform(-.05, .05), rng.uniform(0, 6)))
+        else:
+            pts.append((x, y, r)); o = put('碗%d' % n, B[('fish', 'peony', 'cloud', 'ice')[int(rng.integers(4))]], (x, y, -.10*s), s, (rng.uniform(-.05, .05), rng.uniform(-.05, .05), rng.uniform(0, 6)))
+            if s > .74 and y < 5 and n % 5 != 0: w = bl.lathe('旁水%d' % n, [(1e-4, 0), (.4, 0), (.795, 0)], bpy.data.materials.get('旁水') or M('旁水', water), 48); w.parent = o; w.location = (0, 0, .435); school(o, .395, 1+n % 2, .46, 99., '旁%d' % n)
         n += 1
         if n > 130: break
     # 白釉的“湖面”：漂着几缕化开的青花料，被踩得一圈圈荡开
@@ -59,7 +72,7 @@ def build(c):
         ln = t.ss(t.m('ABSOLUTE', t.sub(n, .5)), .040, .0); patch = t.ss(t.noise(p, .33, 2), .46, .62); d = t.mul(t.add(t.mul(ln, .62), t.mul(t.ss(n, .56, .72), .55)), patch); h = t.mul(t.noise(t.vm('ADD', p, t.vec(0, 0, t.mul(wt, .5))), 1.6, 2), .6)
         for nm in ('A', 'B'):
             cx = t.value(0., '圈心'+nm); ti = t.value(9., '圈时'+nm); dx = t.sub(x, cx); r = t.m('SQRT', t.add(t.mul(dx, dx), t.mul(y, y))); w = t.sub(r, t.add(.80, t.mul(ti, 2.3))); h = t.add(h, t.mul(t.mul(t.m('SINE', t.mul(w, 17.)), t.m('EXPONENT', t.mul(t.mul(w, w), -5.5))), t.mul(t.m('EXPONENT', t.mul(ti, -2.4)), 1.5)))
-        return t.bsdf(t.mixc('MULTIPLY', 1., cobalt(t, d), (.66, .80, .88)), .045, normal=t.bump(h, .050, 1.), Specular_IOR_Level=.55)
+        return t.bsdf(t.mixc('MULTIPLY', 1., cobalt(t, d), (.78, .90, .97)), .045, normal=t.bump(h, .050, 1.), Specular_IOR_Level=.55)
     m = M('釉湖', lake); xe = tl.X['bowl']-1.35; xs = tl.X['silk']+.42; bl.mesh('釉湖', [(xe-.27*9, -9, 0), (xs, -9, 0), (xs, 0, 0), (xs+9., 30, 0), (xe+.27*30, 30, 0)], [(0, 1, 2, 3, 4)], m, smooth=False); c.lake = m; kit.keyval(m, '湖时间', F, [T(f) for f in F])
     for j, nm in enumerate('AB'):
         cx, ti = [], []
@@ -70,9 +83,9 @@ def build(c):
             pass
     drop = M('釉滴', lambda t: t.bsdf(t.mix(t.n('ShaderNodeObjectInfo', out=None).outputs['Random'], (.80, .87, .94), (.10, .22, .62)), .04, Specular_IOR_Level=.7))
     for k, (x, tt) in enumerate(zip(HX, tl.HOP)):
-        if any(-.05 < T(f)-tt < .9 for f in F): kit.droplets('溅%d' % k, drop, tt, F, T, 44, 20+k, (x, 0, .33), (1.5, 3.7), spread=1.15, floor=0.)
+        if any(-.05 < T(f)-tt < .9 for f in F): kit.droplets('溅%d' % k, drop, tt, F, T, 60, 20+k, (x, 0, .33), (1.7, 4.2), r=(.016, .052), spread=1.2, floor=0.)
     # 光：窗在后面偏左，前面一点补光；反光里能看到窗棂
     xm = tl.x_of((7.5+12.2)/2); wi = []
-    L = [(bl.area('主光', (xm-6, 7.5, 8.5), (xm+1, 0, 0), 4., 1650, (1, .95, .86)), 1650), (bl.area('补光', (xm+7, -7, 6.), (xm, 0, .3), 5., 300, (.80, .89, 1.)), 300)]
+    L = [(bl.area('主光', (xm-6, 7.5, 8.5), (xm+1, 0, 0), 4., 1650, (1, .95, .86)), 1650), (bl.area('补光', (xm+7, -7, 6.), (xm, 0, .3), 5., 400, (.90, .95, 1.)), 400)]
     for nm, loc, tg, w, h, e, n in (('窗1', (xm-9, 17, 7.5), (xm, -2, .3), 9, 8, 3.2, 5), ('窗2', (xm+4, 18, 8), (xm+3, -2, .3), 9, 8, 3.2, 5), ('窗3', (xm-7, -9, 9), (xm, 0, .3), 5, 5, 5., 4)): kit.window(nm, loc, tg, w, h, e, nx=n, ny=n)
     kit.ride(['主光', '补光', '窗1', '窗2', '窗3'], F, T, 7.5, 12.2); return dict(world=((.52, .66, .84), .42), lights=L)

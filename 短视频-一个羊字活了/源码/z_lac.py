@@ -9,11 +9,11 @@ LIT = [16.5, 17., 17.5]
 def nacre(t, hue, seedv, p):
     """贝壳的虹彩：每片一个底色，跟着看的角度变"""
     lw = t.n('ShaderNodeLayerWeight', [.40], out=None).outputs[1]; w = t.noise(t.vm('ADD', t.scale(p, 5.), t.scale(t.vec(1., 1., 1.), t.mul(seedv, 40.))), 1., 3, .6, 1.4); h = t.m('FRACT', t.add(t.add(t.mul(hue, .62), t.mul(w, .55)), t.mul(lw, .55)))
-    c = t.ramp(h, [(0, (.02, .80, .50)), (.17, (.02, .50, .95)), (.34, (.22, .16, 1.)), (.50, (.85, .10, .85)), (.66, (1., .20, .32)), (.83, (1., .72, .18)), (1, (.02, .80, .50))]); return t.mix(t.lin(w, .40, .80, .05, .42), c, (.95, .97, 1.))
+    c = t.ramp(h, [(0, (.02, .80, .50)), (.17, (.02, .50, .95)), (.34, (.22, .16, 1.)), (.50, (.85, .10, .85)), (.66, (1., .20, .32)), (.83, (1., .72, .18)), (1, (.02, .80, .50))]); return t.mix(t.lin(w, .40, .80, .03, .28), c, (.95, .97, 1.))
 def lacquer(t, img, uv, lit, p, inside=1., base=.035):
     """黑漆 + 贝片 + 描金；lit：点亮的程度"""
     im = t.n('ShaderNodeSeparateColor', [t.img(img, uv, 'EXTEND', cs='Non-Color')], out=None); hue, g, au = im.outputs[0], t.mul(im.outputs[1], inside), t.mul(im.outputs[2], inside); c = nacre(t, hue, hue, p); n = t.noise(p, 1.3, 2)
-    black = t.bsdf(t.mix(n, (.0035, .0025, .0035), (.010, .0045, .0055)), .05, Specular_IOR_Level=.62, Coat_Weight=.6, Coat_Roughness=.02); sh = t.bsdf(c, .24, Metallic=.75, Coat_Weight=1., Coat_Roughness=.03, Emission_Color=c, Emission_Strength=t.add(base, t.mul(lit, 2.6)))
+    black = t.bsdf(t.mix(n, (.0035, .0025, .0035), (.010, .0045, .0055)), .05, Specular_IOR_Level=.62, Coat_Weight=.6, Coat_Roughness=.02); sh = t.bsdf(c, .24, Metallic=.75, Coat_Weight=1., Coat_Roughness=.03, Emission_Color=c, Emission_Strength=t.add(base, t.mul(lit, 1.35)))
     gold = t.bsdf((1., .70, .26), .22, Metallic=1., Emission_Color=(1., .55, .16, 1), Emission_Strength=t.mul(lit, .55)); return t.mixs(au, t.mixs(g, black, sh), gold)
 def rings(t, x, y, F, T, name, k=5.4):
     """从落脚点荡开的亮圈：圈过处点亮，之后留着余光"""
@@ -53,7 +53,7 @@ def build(c):
         for f in F: q = max(T(f)-tt, 0); P.append((x1+v*np.cos(a)*(1-np.exp(-1.6*q))/1.1+1.2*q, v*np.sin(a)*(1-np.exp(-1.6*q))/1.1, max(.02+up*(1-np.exp(-2.2*q))/1.7-.16*q*q, -.05) if q > 0 else -.3)); R_.append(w_*q+a)
         kit.fkeys(o, 'location', F, P); kit.fkeys(o, 'rotation_euler', F, R_)
     # 光：一束冷白打在小羊身上，背后两片彩色柔光；漆面上映得出来
-    xm = tl.x_of((15.9+18.)/2); L = [(bl.area('漆主', (xm-2.5, -4.5, 6.5), (xm+.6, 0, .5), 2.6, 520, (.86, .94, 1.)), 520), (bl.area('漆轮廓', (xm-5., 3., 4.2), (xm+.3, 0, .7), 1.6, 420, (.55, .90, 1.)), 420), (bl.area('漆暖', (xm+6.5, 2.2, 3.2), (xm+.3, 0, .6), 1.4, 260, (1., .55, .75)), 260)]
+    xm = tl.x_of((15.9+18.)/2); L = [(bl.area('漆主', (xm-2.5, -4.5, 6.5), (xm+.6, 0, .5), 2.6, 300, (.90, .95, 1.)), 300), (bl.area('漆轮廓', (xm-5., 3., 4.2), (xm+.3, 0, .7), 1.6, 340, (.50, .88, 1.)), 340), (bl.area('漆暖', (xm+6.5, 2.2, 3.2), (xm+.3, 0, .6), 1.4, 300, (1., .50, .72)), 300)]
     def card(nm, loc, tg, w_, h, col, e):
         m_ = M(nm, lambda t: t.emit(col, t.mul(t.value(1., '亮度'), t.ss(t.m('ABSOLUTE', t.sub(t.xyz(t.coord('UV'))[1], .5)), .5, .1, 0., e)))); m_.cycles.emission_sampling = 'NONE'; o = bl.mesh(nm, [(-w_/2, -h/2, 0), (w_/2, -h/2, 0), (w_/2, h/2, 0), (-w_/2, h/2, 0)], [(0, 1, 2, 3)], m_, smooth=False, uv=[(0, 0), (1, 0), (1, 1), (0, 1)]); bl.look(o, loc, tg); o.visible_camera = o.visible_diffuse = o.visible_shadow = o.visible_transmission = False; return m_
     G = [(card('光片1', (xm-7, -5, 5), (xm, 0, .6), 3.0, 6, (.45, .85, 1.), 2.2), '亮度', 1.), (card('光片2', (xm+8, -4, 4), (xm, 0, .6), 2.4, 6, (1., .55, .85), 1.8), '亮度', 1.), (card('光片3', (xm, -7, 7), (xm, 0, .6), 6, 2.0, (.95, .98, 1.), 1.4), '亮度', 1.)]

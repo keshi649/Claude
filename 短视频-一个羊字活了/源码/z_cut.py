@@ -13,7 +13,7 @@ def cream(t):
 def build(c):
     F, T = c.frames, c.T; r1, r2, r3 = M('红纸', red), M('红纸深', lambda t: red(t, .62)), M('红纸浅', lambda t: red(t, 1.25, .35)); cp = M('宣纸', cream)
     def pale(a, b, e=.12): return lambda t: (lambda n: t.adds(t.mixs(.3, t.bsdf(t.mix(n, a, b), .8, normal=t.bump(n, .006, .6)), t.n('ShaderNodeBsdfTranslucent', [(*b, 1)])), t.emit(t.mix(n, a, b), e)))(t.noise(t.coord('Object'), 26., 5, .65))      # 灯箱里的纸透着光，不会发灰
-    w1, w2, w3 = M('白纸', pale((.95, .84, .70), (1., .95, .86), .20)), M('粉纸', pale((.92, .30, .18), (1., .46, .30), .14)), M('洒金纸', pale((.95, .58, .20), (1., .76, .36), .16)); rng = np.random.default_rng(17)
+    w1, w2, w3 = M('白纸', pale((.95, .84, .70), (1., .95, .86), .20)), M('粉纸', pale((.92, .30, .18), (1., .46, .30), .14)), M('洒金纸', pale((.95, .58, .20), (1., .76, .36), .16)); w4 = M('浅粉纸', pale((.96, .48, .42), (1., .70, .62), .15)); rng = np.random.default_rng(17)
     gd = M('灯金', lambda t: (lambda n: t.bsdf(t.mix(n, (.80, .46, .14), (1., .74, .34)), .28, Metallic=1.))(t.noise(t.coord('Object'), 8., 3))); g2 = M('洒金', lambda t: t.bsdf((.95, .56, .16), .42, Metallic=.45, Emission_Color=(1., .45, .10, 1), Emission_Strength=.07)); wd = M('灯木', lambda t: (lambda n: t.bsdf(t.mix(n, (.13, .012, .008), (.30, .030, .016)), .22, Coat_Weight=.8, Coat_Roughness=.08))(t.noise(t.vm('MULTIPLY', t.coord('Object'), (1., 9., 9.)), 2., 4)))
     # 地面、背板（透着光）、左墙的纸面
     bl.mesh('纸地', [(XA+.02, -2.3, 0), (XR, -2.3, 0), (XR, YB, 0), (XA+.02, YB, 0)], [(0, 1, 2, 3)], cp, smooth=False)
@@ -41,7 +41,7 @@ def build(c):
         q = np.random.default_rng(seed); g = []
         for k in range(3): a = (-.55, .0, .55)[k]+q.normal(0, .06); L = q.uniform(.55, .85); cc = openc([(0, 0), (a*.4, L*.5), (a, L)], 14); g.append(ribbon(cc, .035)); g.append(place([(flower_cut(seed*5+k), '', 0)], a, L+.16, .27+.05*(k == 1), k)[0][0]); lf = leaf_cut(.40, .11, .3); g += [af.translate(af.rotate(lf, s*52, origin=(0, 0)), *cc[len(cc)//3+4*k]) for s in (-1, 1)]
         return unary_union(g+[box(-.35, 0, .35, .035)])
-    for i in range(3): mesh_of('丛%d' % i, lambda i=i: bush(i+1), w1); mesh_of('前丛%d' % i, lambda i=i: bush(i+7), r2)
+    for i in range(3): mesh_of('丛%d' % i, lambda i=i: bush(i+1), w4); mesh_of('前丛%d' % i, lambda i=i: bush(i+7), r2)
     for i, x in enumerate(np.arange(XA+.8, XR-.4, .98)): pop('花丛%d' % i, G['丛%d' % (i % 3)], x+rng.uniform(-.2, .2), 1.05+rng.uniform(-.12, .15), rng.uniform(.72, 1.0), None, 0, rng.choice([-1, 1]))
     for i, x in enumerate(np.arange(XA+.6, XR-.3, 1.9)): pop('前花%d' % i, G['前丛%d' % (i % 3)], x, -2.22+rng.uniform(-.06, .06), rng.uniform(.40, .52), .55, -.06, rng.choice([-1, 1]))
     # 太阳、云、喜鹊、挂着的窗花

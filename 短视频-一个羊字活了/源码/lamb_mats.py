@@ -49,7 +49,7 @@ def wood():
     def tex(t, dark=0.):
         p = t.attr('rest', 'Vector'); q = t.n('ShaderNodeMapping', out=None); t.set(q.inputs[0], p); q.inputs['Scale'].default_value = (1.1, 7., 7.); g = q.outputs[0]
         n = t.noise(g, 3.2, 6, .62, .35); rings = t.m('FRACT', t.mul(t.add(n, t.noise(g, 1.1, 2)), 5.)); fine = t.noise(t.vm('MULTIPLY', p, (9, 160, 160)), 1., 3)
-        c = t.ramp(n, [(.25, (.52, .285, .110)), (.5, (.74, .46, .205)), (.75, (.88, .62, .32))]); c = t.mixc('MULTIPLY', .55, c, t.ramp(rings, [(0, (.62, .50, .40)), (.35, (1, 1, 1)), (1, (.92, .88, .84))]))
+        c = t.ramp(n, [(.25, (.62, .375, .160)), (.5, (.86, .60, .30)), (.75, (.97, .77, .46))]); c = t.mixc('MULTIPLY', .50, c, t.ramp(rings, [(0, (.62, .50, .40)), (.35, (1, 1, 1)), (1, (.92, .88, .84))]))
         return t.mixc('MULTIPLY', .5, c, t.ramp(fine, [(.35, (.60, .52, .45)), (.6, (1, 1, 1))])), fine
     def body(t):
         c, fine = tex(t); h = curl_h(t); groove = t.mul(t.attr('wool'), t.ss(t.mul(t.attr('edge'), t.add(t.mul(t.attr('ridge'), .7), .3)), .46, .12))

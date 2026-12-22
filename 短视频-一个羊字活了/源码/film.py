@@ -58,8 +58,9 @@ def lamb(c, style, a, b):
         for k, o in L.p.items():
             t0 = next((q for p_, q in (('eye', 1.20), ('gli', 1.20), ('lid', 1.20), ('cord', 1.34), ('bell', 1.42), ('slot', 1.42), ('loop', 1.42)) if k.startswith(p_)), None)
             if t0: kit.hidekeys(o, F, [T(f) >= t0 and (e1 > X.get(k.rstrip('LR01'), .5)) for f, e1 in zip(F, ed1)])
+            elif T(F[0]) < 1.1 and not st1: kit.hidekeys(o, F, [T(f) >= 1.10 for f in F])                              # 还没现身就整只藏起来：几十层透明面叠着会算成黑块
     if style == 'lantern':          # 吞下珠子之前只是一盏没点的纸灯；火从嘴里滑到肚子，落地时整只亮起来
-        lit = [.30+float(ease(T(f), tl.LIT-.02, tl.LIT+.10))*(2.0+1.8*np.exp(-3.*max(T(f)-tl.LIT-.1, 0))) for f in F]; q = tl.pch([(tl.CATCH, .88, .955), (tl.CATCH+.14, .60, .88), (tl.CATCH+.28, .40, .68), (tl.LIT, .02, .56)]); P_ = np.array([q(T(f)) for f in F]); fk = [float(ease(T(f), tl.CATCH, tl.CATCH+.05))*(1.+.6*float(ease(T(f), tl.LIT, tl.LIT+.1))) for f in F]
+        lit = [.30+float(ease(T(f), tl.LIT-.02, tl.LIT+.10))*(2.0+1.8*np.exp(-3.*max(T(f)-tl.LIT-.1, 0))) for f in F]; q = tl.pch([(tl.CATCH, .88, .955), (tl.CATCH+.14, .60, .88), (tl.CATCH+.28, .40, .68), (tl.LIT, .02, .56)]); P_ = np.array([q(T(f)) for f in F]); lit = [2.7]*len(F) if os.environ.get('COVER') else lit; fk = [float(ease(T(f), tl.CATCH, tl.CATCH+.05))*(1.+.6*float(ease(T(f), tl.LIT, tl.LIT+.1))) for f in F]
         for k in ('body', 'horn', 'ear', 'lid'): kit.keyval(m[k], '灯芯', F, lit); kit.keyval(m[k], '火x', F, P_[:, 0]); kit.keyval(m[k], '火z', F, P_[:, 1]); kit.keyval(m[k], '火强', F, fk)
     if style == 'wool':
         lamb_bl.wool_coat(L, LM.fleece()); L.coat = [q for q in L.coat]
@@ -90,13 +91,14 @@ def bead_at(t):
 # ---------- 镜头 ----------
 CAM = [ # t,   偏移x  y   z   距离  方位  俯仰  焦距 光圈 翻滚
     (0.0,  (0., .30, 0., 11.4,  0, 89, 50, 1.8, -2.5)), (.5, (0., .28, 0., 10.8, 0, 89, 50, 1.8, -2.)), (1.35, (.32, .05, 0., 7.2, 0, 88.5, 50, 1.8, 0)), (1.85, (.45, .05, 0., 6.8, 0, 88, 50, 1.8, 0)), (2.65, (.42, .42, 0., 10.4, 0, 86, 50, 2.2, 0)), (3.05, (.70, .30, 0., 9.6, 0, 80, 50, 2., 0)),
-    (3.55, (1.0, 0, .25, 7.6, -4, 63, 50, 1.2, 0)), (4.05, (.95, 0, .70, 7.0, -12, 40, 50, 1.0, 0)), (4.6, (.95, 0, .55, 6.5, -13, 28, 50, .95, 0)), (5.8, (1.0, 0, .42, 6.1, 8, 33, 50, .95, 0)), (7.0, (1.0, 0, .48, 6.0, 24, 27, 50, .95, 0)),
+    (3.55, (1.0, 0, .25, 7.6, -4, 63, 50, 1.2, 0)), (4.05, (.95, 0, .70, 7.0, -12, 40, 50, 1.0, 0)), (4.6, (.95, 0, .60, 6.6, -13, 25, 50, .95, 0)), (5.8, (1.0, 0, .62, 6.5, 6, 20, 50, .95, 0)), (7.0, (1.0, 0, .62, 6.3, 22, 18, 50, .95, 0)),
     (7.7, (.95, 0, .66, 6.9, 14, 18, 50, .95, 0)), (8.6, (.95, 0, .52, 6.8, 14, 24, 50, .95, 0)), (10.2, (.90, 0, .50, 6.4, 18, 25, 50, .95, 0)), (11.3, (.90, 0, .60, 6.6, 20, 18, 50, .95, 0)),
     (12.0, (.45, 0, .62, 5.9, 47, 11, 50, 1.1, 0)), (12.75, (.80, 0, .60, 5.9, 24, 14, 50, .95, 0)), (13.9, (.80, 0, .60, 5.4, 6, 13, 50, .95, 0)), (14.7, (.55, 0, .74, 4.1, 28, 9, 50, 1.1, 0)), (15.5, (.90, 0, .62, 6.0, 14, 13, 50, .95, 0)),
     (16.5, (1.0, 0, .55, 6.4, -4, 9, 50, .95, 0)), (17.4, (.95, 0, .62, 6.0, 14, 9, 50, .95, 0)), (18.0, (.60, 0, .80, 5.9, 32, 8, 50, 1.0, 0)), (18.6, (1.0, 0, .80, 6.6, 6, 5, 50, 1.2, 0)), (19.15, (1.1, 0, .86, 6.9, 2, 4, 50, 1.4, 0)),
     (19.95, (1.5, 0, 1.15, 12.6, 6, 5, 50, 1.6, 0)), (20.72, (1.1, 0, .85, 8.2, 14, 6, 50, 1.2, 0)), (21.1, (1.0, 0, 1.05, 7.9, 15, -2, 47, 1.2, 0)), (tl.CATCH, (.62, 0, 1.18, 6.9, 13, -8, 45, 1.2, 0)), (21.98, (.75, 0, .95, 6.5, 8, 1, 43, 1.1, 0)), (22.4, (1.0, 0, 1.68, 7.3, 5, -5, 35, 1.1, 0)), (23.0, (.6, 0, 1.75, 8.0, 2, -4, 35, 1.2, 0)), (23.5, (-1.4, 1.2, .5, 13., 0, 42, 42, 1.6, 0)), (24.05, (-3.75, 2.07, -.55, 19.2, 0, 88.5, 50, 2.5, -1.)), (24.6, (-3.75, 2.07, -.55, 18.6, 0, 89, 50, 2.5, -2.)),
 ]
 CAM_END = [(24.0, (0., .30, 0., 12.35, 0, 89, 50, 1.8, -3.2)), (24.6, (0., .30, 0., 12.1, 0, 89, 50, 1.8, -3.0)), (26., (0., .30, 0., 11.4, 0, 89, 50, 1.8, -2.5))]          # 最后一格接得上第一格
+if os.environ.get('COVER'): CAM = [(a, (.50, 0, 1.98, 7.4, 9, -10, 40, 1.4, 0)) for a in (20., 21., 22., 23.)]; tl.FIRE = (20.98, 21.12, 21.05, 21.16, 21.0, 21.08, 20.92)          # 封面另摆一个机位：小羊居中、月亮衬在身后、烟花提前开
 def drift(z, before, F, T):
     """纸灯笼是盏漂在水上的灯：小羊跳出去以后，连灯带碎纸往左漂走，给俯拍腾地方"""
     if z != 'cut' or T(F[-1]) < 22.1: return
@@ -133,7 +135,7 @@ def main():
         g = t.lin(t.xyz(t.coord('Generated'))[2], -.1, .9); rgb = [t.value(.5, '天%s' % q) for q in 'RGB']; k = t.value(.3, '天强'); return t.n('ShaderNodeBackground', [t.scale(t.vec(*rgb), t.lin(g, 0, 1, .75, 1.15)), k])
     wd = bl.world(wfn); C = np.array([sum(W_[z][i]*np.array(env[z]['world'][0]) for z in env) for i in range(len(F))]); K = [sum(W_[z][i]*env[z]['world'][1] for z in env) for i in range(len(F))]
     for i, q in enumerate('RGB'): kit.keyval(wd, '天'+q, F, C[:, i])
-    kit.keyval(wd, '天强', F, K); bl.quality(w, spp, 3, fast=w < 700, blur=.32); os.makedirs(out, exist_ok=True); print('BUILD', round(time.time()-t0, 1), list(env), flush=True)
+    kit.keyval(wd, '天强', F, K); bl.quality(w, spp, 3, fast=w < 700, blur=.32); c.sc.cycles.transparent_max_bounces = 32 if T(F[0]) < 1.5 else 8; os.makedirs(out, exist_ok=True); print('BUILD', round(time.time()-t0, 1), list(env), flush=True)
     if os.environ.get('THREADS'): c.sc.render.threads_mode = 'FIXED'; c.sc.render.threads = int(os.environ['THREADS'])
     for f in range(f0, f1+1, step):
         p = '%s/%s%04d.png' % (out, 'e' if END else 'f', f); t = time.time()
