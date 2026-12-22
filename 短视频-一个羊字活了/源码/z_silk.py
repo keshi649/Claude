@@ -82,7 +82,8 @@ def build(c):
     bl.mesh('绢天', [(XS+5, 21, -1), (XE+22, 21, -1), (XE+22, 21, 14), (XS+5, 21, 14)], [(0, 1, 2, 3)], M('绢天', sky), smooth=False)
     q_ = np.linspace(0, 2*np.pi, 80, endpoint=False); bl.mesh('红日', np.c_[XE-1.5+1.9*np.cos(q_), np.full(80, 20.8), 5.6+1.9*np.sin(q_)], [tuple(range(80))], M('红日', lambda t: t.emit((.85, .055, .030), .9)), smooth=False)
     d = np.array([.60, -.62, -.62]); L = [(bl.sun('绣日', d, 3.4, 1.2, (1., .90, .74)), 3.4)]; xm = tl.x_of((11.8+16.)/2); L += [(bl.area('绣主', (xm-5, 6.5, 8.), (xm+1, .5, 0), 4., 560, (1, .95, .88)), 560), (bl.area('绣补', (xm+6, -8, 6.), (xm, 0, .3), 6., 330, (.90, .95, 1.)), 330), (bl.area('绣脸', (xm+3.4, -5.2, 3.0), (xm+.7, 0, .85), 2.2, 210, (1., .95, .88)), 210)]
-    for k, xc in enumerate(np.arange(XS+1, XE+1, 6.2)): q = np.array([xc, .8, 0]); kit.gobo('绣窗棂%d' % k, q-d*11, q, 6.2, 8., 4, 5, .13)
+    mg = kit.gobo_mat('绣窗棂料', F, [float(tl.sm((T(f)-10.70)/.55)) for f in F])          # 也挡着青花桌上的日光
+    for k, xc in enumerate(np.arange(XS+1, XE+1, 6.2)): q = np.array([xc, .8, 0]); kit.gobo('绣窗棂%d' % k, q-d*11, q, 6.2, 8., 4, 5, .13, mat=mg)
     # 天：一整幅旧绢，金褐底子，云气淡淡的，托着青绿的山
     def sky(t):
         p = t.coord('Object'); u, v, _ = t.xyz(t.coord('UV')); q = t.vec(t.mul(u, 9.), t.mul(v, 5.), 0.); n = t.noise(t.vm('MULTIPLY', q, (1., 3.4, 1.)), 1.1, 5, .58, .5); w_ = t.add(t.m('SINE', t.mul(u, 2600.)), t.m('SINE', t.mul(v, 900.))); c_ = t.mix(t.ss(n, .34, .66), (.44, .27, .115), (.80, .61, .335)); c_ = t.mix(t.mul(t.ss(v, .55, .10), .55), c_, (.93, .82, .60)); c_ = t.mixc('MULTIPLY', .10, c_, t.ramp(t.lin(w_, -2, 2), [(0, (.6, .6, .6)), (1, (1, 1, 1))]))

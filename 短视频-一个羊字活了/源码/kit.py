@@ -171,6 +171,9 @@ def gobo(name, loc, target, w, h, nx, ny, bar=.10, ring=True, clear=None, mat=No
                 bx(x-a, x+a, y-b-t/2, y-b+t/2); bx(x-a, x+a, y+b-t/2, y+b+t/2); bx(x-a-t/2, x-a+t/2, y-b, y+b); bx(x+a-t/2, x+a+t/2, y-b, y+b)
                 bx(x-t/2, x+t/2, y-cy/2, y-b); bx(x-t/2, x+t/2, y+b, y+cy/2); bx(x-cx/2, x-a, y-t/2, y+t/2); bx(x+a, x+cx/2, y-t/2, y+t/2)
     m = mat or bpy.data.materials.get('窗棂') or M('窗棂', lambda t: t.bsdf((.05, .03, .02), .8)); o = bl.mesh(name, P, F, m, smooth=False); bl.look(o, loc, target); o.visible_camera = o.visible_glossy = o.visible_diffuse = o.visible_transmission = False; return o
+def gobo_mat(name, frames, show):
+    """能从透明慢慢变实的窗棂料：窗棂也挡着隔壁那一段的日光，装上的那一帧影子不许突然冒出来。show：每一帧有多实（0~1）"""
+    m = M(name, lambda t: t.mixs(t.value(1., '棂现'), t.n('ShaderNodeBsdfTransparent', []), t.bsdf((.05, .03, .02), .8))); keyval(m, '棂现', frames, show); return m
 def clip_mat(m, new, glow=(1., .55, .18), e=5.):
     """给小羊的材质加一道“分界线”：rest.x > 界 的一边归新材质，另一边归旧材质，边上一条亮线"""
     nt = m.node_tree; t = bl.T(nt); o = [n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'][0]; src = o.inputs[0].links[0].from_socket

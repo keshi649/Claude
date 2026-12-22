@@ -90,9 +90,8 @@ def build(c):
         last = max(a for i, a in enumerate(tl.LANDS) if i % 2 == j and 4. < a < 8.2); kit.keyval(mi, '圈强'+nm, F, [1.-float(sm((T(f)-q[-1][0]-.80)/.18)) if q and q[-1][0] < last else 1. for f, q in zip(F, P)])          # 再落脚时这一圈会挪到新的地方：挪之前要先灭干净，不然一下子黑一大片
     # 光：夕阳从左后方穿过窗棂，斜斜打在字面上
     d = np.array([.66, -.52, -.55]); L = [(bl.sun('活字日', d, 11., .9, (1., .74, .45)), 11.), (bl.area('活字补', (tl.x_of(6.)-4, -8, 6), (tl.x_of(6.), 0, 0), 6, 620, (1., .88, .76)), 620)]
-    mg = M('活字窗棂料', lambda t: t.mixs(t.value(1., '棂现'), t.n('ShaderNodeBsdfTransparent', []), t.bsdf((.05, .03, .02), .8)))
+    mg = kit.gobo_mat('活字窗棂料', F, [float(sm((T(f)-1.45)/1.1)) for f in F])          # 也挡着案头的日光：1.45 秒起影子慢慢显出来
     for k, xc in enumerate(np.arange(X0, X1+4, 6.2)): p = np.array([xc, 1.5, 0]); kit.gobo('活字窗棂%d' % k, p-d*11, p, 6.2, 8.5, 4, 5, .16, mat=mg)
-    kit.keyval(mg, '棂现', F, [float(sm((T(f)-1.45)/1.1)) for f in F])          # 这排窗棂也挡着案头的日光：1.45 秒起影子慢慢显出来，不许突然冒出
     mote = M('浮尘', lambda t: t.emit((1., .80, .50), 2.2)); sp = bl.sphere('尘母', 1., (0, 0, -90), mote, 8, 6).data
     for k in range(70): p0 = np.array([rng.uniform(X0, X1+2), rng.uniform(-3.5, 6), rng.uniform(.3, 3.2)]); o = kit.inst('尘%d' % k, sp, p0, s=rng.uniform(.006, .016)); a = rng.uniform(0, 6, 3); kit.fkeys(o, 'location', F, [p0+.22*np.sin(np.array([.9, .7, .6])*T(f)+a) for f in F])
     return dict(world=((.66, .52, .42), .62), lights=L)
