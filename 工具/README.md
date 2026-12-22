@@ -16,6 +16,7 @@
 | `edge_check.py` | 查画面四边有没有露出黑边（像素缓冲没盖满画面），每秒抽两帧，按时刻打印哪一边；底下那条常被歌词挡住，单帧预览看不出来 | `python3 工具/edge_check.py 成片.mp4` |
 | `circle_check.py` | 锁圆转场的片子：在每张图里拟合圆，和标准圆比圆心、半径差几像素（好几圈边的东西可能认到里圈，差得多时看一眼叠圈图） | `python3 工具/circle_check.py 图或EXR… `（参数见文件开头） |
 | `ring_check.py` | 列出以某点为圆心的每一圈边在哪个半径，给盘子、锅、藻井这类有好几圈边的镜头用 | `python3 工具/ring_check.py 图或EXR… [--cx --cy --r]` |
+| `glitch_check.py` | 逐帧渲染的片子查坏帧：同一个镜头里某一帧突然不一样、闪一下，或者好几帧一模一样（漏渲） | `python3 工具/glitch_check.py 成片.mp4 --timeline 源码/timeline.py` |
 | `beat_check.py` | 逐个切点量离最近的声音起点差几毫秒，查画面和鼓点对没对上 | `python3 工具/beat_check.py 成片或音频 --timeline 源码/timeline.py` |
 | `sheet.py` | 把几张帧拼成一张图 | `python3 工具/sheet.py 输出.jpg 每行几张 缩放 帧…` |
 | `safe_overlay.py` | 给帧叠上遮挡区（`safe_check.sh` 会调用） | `python3 工具/safe_overlay.py 帧…` |
