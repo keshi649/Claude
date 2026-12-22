@@ -167,7 +167,7 @@ def camera(lens=50, fstop=2.8, focus=None):
     if fstop: c.dof.aperture_fstop = fstop
     if focus: c.dof.focus_distance = focus
     c.clip_start = .05; return o
-def quality(w=1440, spp=16, bounces=4, fast=False, exposure=0., look_='AgX - Medium High Contrast', fps=24, blur=.5, gi=1):
+def quality(w=1440, spp=16, bounces=4, fast=False, exposure=0., look_='AgX - Medium High Contrast', fps=24, blur=.5, gi=1, prefilter='FAST'):
     sc = bpy.context.scene; r, c = sc.render, sc.cycles
     r.resolution_x, r.resolution_y, r.resolution_percentage = w, w*9//16, 100; r.fps = fps
     c.device = 'CPU'; c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.adaptive_min_samples = 0
@@ -175,7 +175,7 @@ def quality(w=1440, spp=16, bounces=4, fast=False, exposure=0., look_='AgX - Med
     if gi: c.use_fast_gi = True; c.fast_gi_method = 'REPLACE'; c.ao_bounces_render = gi; sc.world.light_settings.distance = 6.
     c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 4.; c.blur_glossy = .6
     c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
-    c.denoising_prefilter = 'FAST'; c.denoising_quality = 'FAST' if fast else 'HIGH'
+    c.denoising_prefilter = prefilter; c.denoising_quality = 'FAST' if fast else 'HIGH'
     r.use_persistent_data = True; r.use_motion_blur = blur > 0; r.motion_blur_shutter = blur or .5
     sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = look_; sc.view_settings.exposure = exposure
     r.image_settings.file_format = 'PNG'; r.film_transparent = False

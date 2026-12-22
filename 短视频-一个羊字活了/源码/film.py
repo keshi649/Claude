@@ -142,7 +142,8 @@ def main():
     for a, c_, k_ in (('天', C, K), ('望', CS, KS)):
         for i, q in enumerate('RGB'): kit.keyval(wd, a+q, F, c_[:, i])
         kit.keyval(wd, a+'强', F, k_)
-    bl.quality(w, spp, 3, fast=w < 700, blur=.32); c.sc.cycles.transparent_max_bounces = 32 if T(F[0]) < 1.5 else 8; os.makedirs(out, exist_ok=True); print('BUILD', round(time.time()-t0, 1), list(env), flush=True)
+    bl.quality(w, spp, 3, fast=w < 700, blur=.32, prefilter='ACCURATE' if 'lamp' in env else 'FAST');          # 夜里到处是虚焦的灯和细绳：辅助图不先降噪，月亮上会留下一撮撮黑点
+    c.sc.cycles.transparent_max_bounces = 32 if T(F[0]) < 1.5 else 8; os.makedirs(out, exist_ok=True); print('BUILD', round(time.time()-t0, 1), list(env), flush=True)
     if os.environ.get('THREADS'): c.sc.render.threads_mode = 'FIXED'; c.sc.render.threads = int(os.environ['THREADS'])
     for f in range(f0, f1+1, step):
         p = '%s/%s%04d.png' % (out, 'e' if END else 'f', f); t = time.time()
