@@ -102,8 +102,10 @@ def titles(im, g):
     for ch, slot, t0, t1 in TEXT:
         if not t0 <= g < t1: continue
         q = g - t0; s = textsize(g)
-        if n == 'gate' and ch != '圆': a = ease(q, -1, 7); s = round(s * (1 + .10 * (1 - ease(q, -1, 9))), 1)
-        else: a = min(1, .55 + q * .45) if q < 2 else 1; s = round(s * (1 + .10 * max(0, 1 - q / 3)), 1) if q < 3 and ch != '圆' or q < 3 and n == 'caisson' else s
+        if ch == '圆':                                                  # 慢慢显出来；四个字凑齐的那一拍跳一下
+            a = ease(q, -1, 14); k = g - T0['caisson']; s = round(s * (1 + .15 * max(0, 1 - k / 5)), 1) if 0 <= k < 5 else s
+        elif n == 'gate': a = ease(q, -1, 7); s = round(s * (1 + .10 * (1 - ease(q, -1, 9))), 1)
+        else: a = min(1, .55 + q * .45); s = round(s * (1 + .10 * max(0, 1 - q / 3)), 1)
         M = np.maximum(M, place(ch, slot, s) * a)
     if M.max() <= 0: return im
     dark = INK.get(n, 0); sh = cv2.GaussianBlur(M, (0, 0), 13)[..., None]; col = C(.055, .045, .045) if dark else C(.985, .965, .925); im = im * (1 - np.clip(sh * (0 if dark else .85), 0, .55)) if not dark else im + (1 - im) * np.clip(sh * .55, 0, .35); return im * (1 - M[..., None]) + col * M[..., None]
@@ -127,7 +129,7 @@ def frame(g, clean=False):
     if n == 'gate':
         a = ease(f, 100, 116)
         if a > 0: w = label('甜菜 出品', 25, 'NotoSerifSC-SemiBold.otf', .30); im = stamp(im, w, CX - w.shape[1] / 2, 1000 - w.shape[0] / 2, (.10, .09, .13), .85 * a)
-    return look.grain(im, g, .020)
+    return look.grain(im, g, .013)
 def job(g): return (np.clip(frame(g), 0, 1) * 255 + .5).astype(np.uint8).tobytes()
 def gs(s):
     o = []

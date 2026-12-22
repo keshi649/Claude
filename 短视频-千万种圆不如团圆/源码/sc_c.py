@@ -168,7 +168,7 @@ def ink(N):
         t = n.node('ShaderNodeTexImage', image=bpy.data.images.load(f'{TEX}/ink.png', check_existing=True), extension='CLIP'); t.image.colorspace_settings.name = 'Non-Color'; n.put(n.xyz(u, v, 0), t.inputs[0]); s = n.node('ShaderNodeSeparateColor'); n.put(Sk(n, t.outputs[0]), s.inputs[0]); a, o = Sk(n, s.outputs[0]), Sk(n, s.outputs[1])
         p = value(n, prog, N, 'p'); shown = (a * 1.18).step(.0, .93) * (p - o).step(-.002, .004); fresh = shown * (1 - (p - o).step(.0, .42))
         fib = n.noise(n.map(n.co(), scale=(1, 7, 1)), 26, 5, .7); cl = n.noise(None, 3, 5, .6); b = n.mix((.80, .755, .665), (.90, .865, .79), fib * .6 + cl * .4); b = n.mix(b, (.60, .50, .34), n.noise(n.map(n.co(), scale=(1, 3, 1)), 60, 2).step(.70, .76) * .30)
-        c = n.mix(b, (.010, .010, .012), shown); return n.bsdf(base=c, rough=n.lerp(.92, .16, fresh), spec=n.lerp(.2, .6, fresh), normal=n.bump(fib + shown * -.4, .22, .006))
+        c = n.mix(b, (.0010, .0010, .0014), shown); return n.bsdf(base=c, rough=n.lerp(.92, .22, fresh), spec=(1 - shown) * .2 + fresh * .22 + .01, normal=n.bump(fib + shown * -.4, .22, .006))
     v, f, uv = grid(200, 120, -4, 4, -2.6, 2.6); v[:, 2] = .012 * np.sin(v[:, 0] * 1.7 + 1) * np.sin(v[:, 1] * 2.1); mesh('paper', v, f, mat('paper', paper))
     # 毛笔：笔肚蘸满墨，笔杆往外斜
     e = link(bpy.data.objects.new('br', None)); e2 = link(bpy.data.objects.new('br2', None)); e2.parent = e

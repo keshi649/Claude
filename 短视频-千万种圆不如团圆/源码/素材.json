@@ -1,0 +1,1055 @@
+[
+ {
+  "name": "bamboo_veneer",
+  "kind": "贴图",
+  "source": "https://polyhaven.com/a/bamboo_veneer",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "ph/bamboo_veneer/ao.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bamboo_veneer/bamboo_veneer_ao_2k.jpg",
+    "sha256": "3133a0e455c2cadd21b1529b8c8c9d8c610a50b3c842dc3c287bdb7060dd1c42",
+    "bytes": 1575620
+   },
+   {
+    "path": "ph/bamboo_veneer/diff.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bamboo_veneer/bamboo_veneer_diff_2k.jpg",
+    "sha256": "f706462756c039c104838cddf4877a3b899da5e5cd0573ec441d4e20f9843f4b",
+    "bytes": 2086606
+   },
+   {
+    "path": "ph/bamboo_veneer/disp.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bamboo_veneer/bamboo_veneer_disp_2k.jpg",
+    "sha256": "38b825bc91660207f8260287751d1b8b0cef025a046f521a879512491e094a65",
+    "bytes": 296234
+   },
+   {
+    "path": "ph/bamboo_veneer/nor.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bamboo_veneer/bamboo_veneer_nor_gl_2k.jpg",
+    "sha256": "dc8c9721c2dcf86d562d4d58d45746a737cd0d435f8d90526ac9d32572e08792",
+    "bytes": 1229290
+   },
+   {
+    "path": "ph/bamboo_veneer/rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bamboo_veneer/bamboo_veneer_rough_2k.jpg",
+    "sha256": "3ebdd94a173b94888d7bb5e14a561789cfc26c633826cd19a81ef4cf96f99783",
+    "bytes": 2572523
+   }
+  ]
+ },
+ {
+  "name": "cobblestone_floor_08",
+  "kind": "贴图",
+  "source": "https://polyhaven.com/a/cobblestone_floor_08",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "ph/cobblestone_floor_08/ao.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_floor_08/cobblestone_floor_08_ao_2k.jpg",
+    "sha256": "f409fa52dceac782dcb625af914fd592105595749651f396547e8355867b6a5c",
+    "bytes": 947118
+   },
+   {
+    "path": "ph/cobblestone_floor_08/diff.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_floor_08/cobblestone_floor_08_diff_2k.jpg",
+    "sha256": "9aaf7db7f660f03d0c5c129c11e83caa828fb8bca63f8cd5154d450ffc4c340f",
+    "bytes": 2289909
+   },
+   {
+    "path": "ph/cobblestone_floor_08/disp.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_floor_08/cobblestone_floor_08_disp_2k.jpg",
+    "sha256": "503cf1444d98526e4105b065112c36258c0063e0fa0a86c573c29f45eecebe88",
+    "bytes": 537774
+   },
+   {
+    "path": "ph/cobblestone_floor_08/nor.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_floor_08/cobblestone_floor_08_nor_gl_2k.jpg",
+    "sha256": "42dd5fc2da4a858f9c076c9ac5002857a1c064f8f4c4ffb12fafecffb84e96cc",
+    "bytes": 3948187
+   },
+   {
+    "path": "ph/cobblestone_floor_08/rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_floor_08/cobblestone_floor_08_rough_2k.jpg",
+    "sha256": "3bc645ec45543c704fe1042f7b81f9bad4f88a8567760c4898c82bc2a134e093",
+    "bytes": 1657928
+   }
+  ]
+ },
+ {
+  "name": "crepe_satin",
+  "kind": "贴图",
+  "source": "https://polyhaven.com/a/crepe_satin",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "ph/crepe_satin/ao.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/crepe_satin/crepe_satin_ao_2k.jpg",
+    "sha256": "4c614b533a9ccd9431b9ba2a65249ec2b8bdc474e5ff47bd2ca65b2d07f2c32d",
+    "bytes": 3328397
+   },
+   {
+    "path": "ph/crepe_satin/diff.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/crepe_satin/crepe_satin_diff_2k.jpg",
+    "sha256": "f835aa033c55d192391c26be643c54edca8e88ee4c5b05387a0de355b220628d",
+    "bytes": 3179570
+   },
+   {
+    "path": "ph/crepe_satin/disp.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/crepe_satin/crepe_satin_disp_2k.jpg",
+    "sha256": "51cf4a2b9964f487b955be974f7ffc65fbaac761e176253ec85292bdb4a02bd7",
+    "bytes": 3628281
+   },
+   {
+    "path": "ph/crepe_satin/metal.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/crepe_satin/crepe_satin_metal_2k.jpg",
+    "sha256": "dc6ed0686c215a42bdacd6f2eeb6e98c0779face1dd9cf8143e023215562fce7",
+    "bytes": 2601137
+   },
+   {
+    "path": "ph/crepe_satin/nor.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/crepe_satin/crepe_satin_nor_gl_2k.jpg",
+    "sha256": "e1c02b7ce403e2ed494972abd91370222db88e27949eb1c5ad38a1ebf9c580f1",
+    "bytes": 3644711
+   },
+   {
+    "path": "ph/crepe_satin/rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/crepe_satin/crepe_satin_rough_2k.jpg",
+    "sha256": "edd94bb3441afd328686abb765f21f70c10ceaeac88a267c0fffbf65dc9a4f1f",
+    "bytes": 4043250
+   }
+  ]
+ },
+ {
+  "name": "dark_wood",
+  "kind": "贴图",
+  "source": "https://polyhaven.com/a/dark_wood",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "ph/dark_wood/ao.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wood/dark_wood_ao_2k.jpg",
+    "sha256": "61baf0565db6746b7eabe84167e76ef6d234fe962e20c66f42087fdc44707911",
+    "bytes": 1946688
+   },
+   {
+    "path": "ph/dark_wood/diff.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wood/dark_wood_diff_2k.jpg",
+    "sha256": "ff811f97ab46f1148f2753451fd9d64abf0ab9101e85922ed9f45fc3595a3cf2",
+    "bytes": 2894186
+   },
+   {
+    "path": "ph/dark_wood/disp.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wood/dark_wood_disp_2k.jpg",
+    "sha256": "3143c0bbaddf5a515a72830b880e33ce792f16ab1a38fc67ee83299c128d998b",
+    "bytes": 2423747
+   },
+   {
+    "path": "ph/dark_wood/nor.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wood/dark_wood_nor_gl_2k.jpg",
+    "sha256": "624c7262c726cbc7da8ad02941dc6c95dec104fdc20e2804560ea112814b1d5d",
+    "bytes": 1603278
+   },
+   {
+    "path": "ph/dark_wood/rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wood/dark_wood_rough_2k.jpg",
+    "sha256": "09eb42a24aeadcd5dd04d19f89d8df4116fd9cdbd405d0dab17e263b54ece133",
+    "bytes": 2325418
+   }
+  ]
+ },
+ {
+  "name": "granite_tile",
+  "kind": "贴图",
+  "source": "https://polyhaven.com/a/granite_tile",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "ph/granite_tile/ao.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granite_tile/granite_tile_ao_2k.jpg",
+    "sha256": "7a4379c253da35cb689fbf8c38ea88cfe7294ab7c1c14e4fd602e44d6d39f6b0",
+    "bytes": 1827481
+   },
+   {
+    "path": "ph/granite_tile/diff.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granite_tile/granite_tile_diff_2k.jpg",
+    "sha256": "758f9b1cdce11bc6f6a805cdea18fb789639befe40608020ab6087c5c1cba1e5",
+    "bytes": 2938829
+   },
+   {
+    "path": "ph/granite_tile/disp.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granite_tile/granite_tile_disp_2k.jpg",
+    "sha256": "47f7a2871aac0ad2218440ee25f7ce8ec6b71ae7bbd66bd566d781479a3f373b",
+    "bytes": 1249779
+   },
+   {
+    "path": "ph/granite_tile/nor.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granite_tile/granite_tile_nor_gl_2k.jpg",
+    "sha256": "53a80f10b8a8b38ac6551e4a838d1ef77602e74858dfb2364f96be5450c3bc11",
+    "bytes": 2486724
+   },
+   {
+    "path": "ph/granite_tile/rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granite_tile/granite_tile_rough_2k.jpg",
+    "sha256": "cc05cf72ced0fdad6c6adb9d87c5b8cfc7afff7b045035974622378b38a558be",
+    "bytes": 2738066
+   }
+  ]
+ },
+ {
+  "name": "grey_stone_path",
+  "kind": "贴图",
+  "source": "https://polyhaven.com/a/grey_stone_path",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "ph/grey_stone_path/ao.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_stone_path/grey_stone_path_ao_2k.jpg",
+    "sha256": "398cedbd6ef309c2c42faae7199feed3a11947e29087b85e78774981d3403cf8",
+    "bytes": 2449639
+   },
+   {
+    "path": "ph/grey_stone_path/diff.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_stone_path/grey_stone_path_diff_2k.jpg",
+    "sha256": "bf405e4e8a2d720976f710c4bb6de7734bc0bea613657e6c9362d3716418cc51",
+    "bytes": 3569941
+   },
+   {
+    "path": "ph/grey_stone_path/disp.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_stone_path/grey_stone_path_disp_2k.jpg",
+    "sha256": "57cca4f213e1aea02cc860692f870c5286cafeaeb46b0955d184d8fd1561a68b",
+    "bytes": 1151457
+   },
+   {
+    "path": "ph/grey_stone_path/nor.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_stone_path/grey_stone_path_nor_gl_2k.jpg",
+    "sha256": "b4c84fd11853cceab87aa1d9e5fbe5699e12993bc2abbf06908a35b0dbf0c548",
+    "bytes": 3947495
+   },
+   {
+    "path": "ph/grey_stone_path/rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_stone_path/grey_stone_path_rough_2k.jpg",
+    "sha256": "0fd34993b18eb9bbeac0a10f39378b7f28445c4b7fc070d7f8ffadb41328fd1e",
+    "bytes": 2827473
+   }
+  ]
+ },
+ {
+  "name": "kitchen_wood",
+  "kind": "贴图",
+  "source": "https://polyhaven.com/a/kitchen_wood",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "ph/kitchen_wood/ao.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/kitchen_wood/kitchen_wood_ao_2k.jpg",
+    "sha256": "c189eb26d41a4e67e81a1f6a797f565cb9c6426ad652e4722fa858de405f4e50",
+    "bytes": 4042369
+   },
+   {
+    "path": "ph/kitchen_wood/diff.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/kitchen_wood/kitchen_wood_diff_2k.jpg",
+    "sha256": "da11d51f48e4a85959b6c45ac6a6f50e78bc0aac73f094ddbe1040d71633c4e6",
+    "bytes": 3557700
+   },
+   {
+    "path": "ph/kitchen_wood/disp.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/kitchen_wood/kitchen_wood_disp_2k.jpg",
+    "sha256": "2c2eea6f09a6abfc2f1c37969b36fa87832c17451a3dcb35d858fe4c0f31fa29",
+    "bytes": 1635172
+   },
+   {
+    "path": "ph/kitchen_wood/nor.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/kitchen_wood/kitchen_wood_nor_gl_2k.jpg",
+    "sha256": "4b861a9f40d9f3570cdf023ea873c8da74d710982406884e6f718769f1fac5f6",
+    "bytes": 2817756
+   },
+   {
+    "path": "ph/kitchen_wood/rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/kitchen_wood/kitchen_wood_rough_2k.jpg",
+    "sha256": "1e50a610725aa193a9b2f25daf3892d13121b02d8f290085f9d613d3a8c4a86d",
+    "bytes": 3520436
+   }
+  ]
+ },
+ {
+  "name": "large_grey_tiles",
+  "kind": "贴图",
+  "source": "https://polyhaven.com/a/large_grey_tiles",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "ph/large_grey_tiles/ao.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/large_grey_tiles/large_grey_tiles_ao_2k.jpg",
+    "sha256": "7afb8cb02611e1fc4d7e11530466a3774231b8a96716ab3de260ad2da0c3040c",
+    "bytes": 1515083
+   },
+   {
+    "path": "ph/large_grey_tiles/diff.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/large_grey_tiles/large_grey_tiles_diff_2k.jpg",
+    "sha256": "6ee421e93ecf3d68d4788356a9eba76e0aabab620a7055ef57af34da7898850f",
+    "bytes": 1864784
+   },
+   {
+    "path": "ph/large_grey_tiles/disp.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/large_grey_tiles/large_grey_tiles_disp_2k.jpg",
+    "sha256": "f4100df26d0e9b704bac561143570013df99650f695101bb617c69b282f1d83a",
+    "bytes": 311432
+   },
+   {
+    "path": "ph/large_grey_tiles/nor.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/large_grey_tiles/large_grey_tiles_nor_gl_2k.jpg",
+    "sha256": "87183caf28504115fa2001be3c7bbfbc2e1da4313a49ddab23ece6cd5286c03e",
+    "bytes": 2056176
+   },
+   {
+    "path": "ph/large_grey_tiles/rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/large_grey_tiles/large_grey_tiles_rough_2k.jpg",
+    "sha256": "a9c2cc6d8607f163797d5a41d9a2304eec18f6d29c9e31ce0c471a3646c11f09",
+    "bytes": 1596490
+   }
+  ]
+ },
+ {
+  "name": "marble_01",
+  "kind": "贴图",
+  "source": "https://polyhaven.com/a/marble_01",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "ph/marble_01/ao.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/marble_01/marble_01_ao_2k.jpg",
+    "sha256": "e0d535b591430f1ebfd8ffa38086949bb074ae470f6fec7f3dcd55f594f52d4e",
+    "bytes": 999921
+   },
+   {
+    "path": "ph/marble_01/diff.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/marble_01/marble_01_diff_2k.jpg",
+    "sha256": "d403786171716f86718bdd67eba923d4fb6125c0636bacef0e6a21dd5d623a48",
+    "bytes": 1269188
+   },
+   {
+    "path": "ph/marble_01/disp.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/marble_01/marble_01_disp_2k.jpg",
+    "sha256": "7f9b2a458bb6f5b5314380a26ab800d0e8b93cfc350351326328e539fed4988e",
+    "bytes": 231514
+   },
+   {
+    "path": "ph/marble_01/nor.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/marble_01/marble_01_nor_gl_2k.jpg",
+    "sha256": "d5e17ccb2913adbf28fcb781fddf0aa711259ddea6c1c918442f9a3589aa4660",
+    "bytes": 409581
+   },
+   {
+    "path": "ph/marble_01/rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/marble_01/marble_01_rough_2k.jpg",
+    "sha256": "1b970e033856c93ee7390d947da5340e101b489fc8c1463354ea9e6655ce039a",
+    "bytes": 281388
+   }
+  ]
+ },
+ {
+  "name": "old_planks_02",
+  "kind": "贴图",
+  "source": "https://polyhaven.com/a/old_planks_02",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "ph/old_planks_02/ao.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/old_planks_02/old_planks_02_ao_2k.jpg",
+    "sha256": "2a3e48b66397dca1a239179c93f29fcb7cb94e56bfa0966f0ffae4c5b1f151cd",
+    "bytes": 1162458
+   },
+   {
+    "path": "ph/old_planks_02/diff.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/old_planks_02/old_planks_02_diff_2k.jpg",
+    "sha256": "04191d71093db79b378b6b16d0f7c51560294cfd8b7c15d20456d154eb5811d7",
+    "bytes": 1430659
+   },
+   {
+    "path": "ph/old_planks_02/disp.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/old_planks_02/old_planks_02_disp_2k.jpg",
+    "sha256": "d9e03b179ef44bcecb22eef9f8cebfcdf01177cc67b0b7b6d48ebecefad7225e",
+    "bytes": 435819
+   },
+   {
+    "path": "ph/old_planks_02/nor.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/old_planks_02/old_planks_02_nor_gl_2k.jpg",
+    "sha256": "4a18fab38628fa7a800f3d3f6aa29bdaea4c01711738718ec6286fb392a1aa1f",
+    "bytes": 2347468
+   },
+   {
+    "path": "ph/old_planks_02/rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/old_planks_02/old_planks_02_rough_2k.jpg",
+    "sha256": "dee95674281f907175030c1ba90afbf2f6d2a7a429453bcf295f7fd1bbd93374",
+    "bytes": 909849
+   }
+  ]
+ },
+ {
+  "name": "rosewood_veneer1",
+  "kind": "贴图",
+  "source": "https://polyhaven.com/a/rosewood_veneer1",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "ph/rosewood_veneer1/ao.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rosewood_veneer1/rosewood_veneer1_ao_2k.jpg",
+    "sha256": "c05ae26180421abab1a56549a32f6fd0d9a9b1eb5426993f27fd5d874a272e70",
+    "bytes": 1932717
+   },
+   {
+    "path": "ph/rosewood_veneer1/diff.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rosewood_veneer1/rosewood_veneer1_diff_2k.jpg",
+    "sha256": "4aae1766165d5058ae0311d94d53fb0d5c7cb55d3314916e801b9505cf34ed8e",
+    "bytes": 3294736
+   },
+   {
+    "path": "ph/rosewood_veneer1/disp.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rosewood_veneer1/rosewood_veneer1_disp_2k.jpg",
+    "sha256": "423eff256c5fae7588f5d06a31196e3678118b36aef84f5318915df7d643d60a",
+    "bytes": 1960574
+   },
+   {
+    "path": "ph/rosewood_veneer1/nor.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rosewood_veneer1/rosewood_veneer1_nor_gl_2k.jpg",
+    "sha256": "9ae97e960494ffc5cd948ad89225f694a4624a228418f107bd7145d020dd728d",
+    "bytes": 1569067
+   },
+   {
+    "path": "ph/rosewood_veneer1/rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rosewood_veneer1/rosewood_veneer1_rough_2k.jpg",
+    "sha256": "33e775b991b2f2b4abe0ce61fed193599f336f7dc887847ca58068f92592c7e4",
+    "bytes": 947107
+   }
+  ]
+ },
+ {
+  "name": "rough_linen",
+  "kind": "贴图",
+  "source": "https://polyhaven.com/a/rough_linen",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "ph/rough_linen/ao.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_linen/rough_linen_ao_2k.jpg",
+    "sha256": "277399dfd364393c506fb35f7b868a2d3c0c388400439c327829cf787bc7c315",
+    "bytes": 3969492
+   },
+   {
+    "path": "ph/rough_linen/diff.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_linen/rough_linen_diff_2k.jpg",
+    "sha256": "e71016e08dfebea1dd4e8a2a675e3b617a889a782af782f1abb795906f4db1b4",
+    "bytes": 3607181
+   },
+   {
+    "path": "ph/rough_linen/disp.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_linen/rough_linen_disp_2k.jpg",
+    "sha256": "7d3764a5d574432b701b12bb047826de768a47200f7e70bf9430a6404a5f3688",
+    "bytes": 2906011
+   },
+   {
+    "path": "ph/rough_linen/metal.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_linen/rough_linen_metal_2k.jpg",
+    "sha256": "4135a43c46e574ab478dec54570eda4b302b93f3ed0b2373e2043bc49caca475",
+    "bytes": 1918204
+   },
+   {
+    "path": "ph/rough_linen/nor.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_linen/rough_linen_nor_gl_2k.jpg",
+    "sha256": "c5733ad50cfe0f90c546f3d4076590c1c78a4fd1a83c967cc9c92dc8175b99e6",
+    "bytes": 3849356
+   },
+   {
+    "path": "ph/rough_linen/rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_linen/rough_linen_rough_2k.jpg",
+    "sha256": "48400d48fa203882bf5d984d5beb2f95edb1550309924601c018f2c4f3f80731",
+    "bytes": 4655974
+   }
+  ]
+ },
+ {
+  "name": "rusty_metal_02",
+  "kind": "贴图",
+  "source": "https://polyhaven.com/a/rusty_metal_02",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "ph/rusty_metal_02/ao.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_02/rusty_metal_02_ao_2k.jpg",
+    "sha256": "84d6f92cfadd4880dc65f32ab8d00c4b614397f4a04c0a4f9a5a5b2971fa8879",
+    "bytes": 2103272
+   },
+   {
+    "path": "ph/rusty_metal_02/diff.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_02/rusty_metal_02_diff_2k.jpg",
+    "sha256": "4c887dd400ed8a5964377c65e20654262307d6888443eae85feb80cc6e72287a",
+    "bytes": 1952454
+   },
+   {
+    "path": "ph/rusty_metal_02/disp.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_02/rusty_metal_02_disp_2k.jpg",
+    "sha256": "55bc2a20c5d0c49e203613faac765b3b6a2ec4e3f7864b367031647f6ae58f88",
+    "bytes": 704302
+   },
+   {
+    "path": "ph/rusty_metal_02/nor.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_02/rusty_metal_02_nor_gl_2k.jpg",
+    "sha256": "a7aa9c3e4b6859c723c8e9dc5b96d7ed6eed863271358a91641c727555da75ce",
+    "bytes": 1307478
+   },
+   {
+    "path": "ph/rusty_metal_02/rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_02/rusty_metal_02_rough_2k.jpg",
+    "sha256": "1d0748dfe7754d8b18c1dea5a2dff2da30848787d35abeb916c34b804decca3a",
+    "bytes": 411581
+   }
+  ]
+ },
+ {
+  "name": "slate_floor",
+  "kind": "贴图",
+  "source": "https://polyhaven.com/a/slate_floor",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "ph/slate_floor/ao.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/slate_floor/slate_floor_ao_2k.jpg",
+    "sha256": "a96136aa83507b7c080594b26fcd1a93ec222b56a620c2b1d241eedc7d10af25",
+    "bytes": 3668195
+   },
+   {
+    "path": "ph/slate_floor/diff.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/slate_floor/slate_floor_diff_2k.jpg",
+    "sha256": "a50c8f5aa3a78195cc001997dfc7b2ff0aef8fca0d30b0fdab115c03ad949e71",
+    "bytes": 3009643
+   },
+   {
+    "path": "ph/slate_floor/disp.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/slate_floor/slate_floor_disp_2k.jpg",
+    "sha256": "b94df36545c0384829c1fee3a538e488c0ef1633b19fb383877f4168ac91d6fc",
+    "bytes": 1355474
+   },
+   {
+    "path": "ph/slate_floor/nor.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/slate_floor/slate_floor_nor_gl_2k.jpg",
+    "sha256": "cfa50bd8c911030d5aed7e611f7a07eef51829ccabf1c0a424c2e0fc605a5515",
+    "bytes": 3408456
+   },
+   {
+    "path": "ph/slate_floor/rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/slate_floor/slate_floor_rough_2k.jpg",
+    "sha256": "35b7f070aa4101522e1bf71fe221887d14c548fde1b06e9dc07b63b97c5423ac",
+    "bytes": 3444520
+   }
+  ]
+ },
+ {
+  "name": "stone_tiles_02",
+  "kind": "贴图",
+  "source": "https://polyhaven.com/a/stone_tiles_02",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "ph/stone_tiles_02/ao.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stone_tiles_02/stone_tiles_02_ao_2k.jpg",
+    "sha256": "601434863e2885565314160e62c311b1859c27aa761220455f018d086f87442c",
+    "bytes": 2053378
+   },
+   {
+    "path": "ph/stone_tiles_02/diff.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stone_tiles_02/stone_tiles_02_diff_2k.jpg",
+    "sha256": "02e056f5f5fbcbd90212bd4c7b8c1e979a10685a3291b6b25b19eeeb84f7d410",
+    "bytes": 3487320
+   },
+   {
+    "path": "ph/stone_tiles_02/disp.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stone_tiles_02/stone_tiles_02_disp_2k.jpg",
+    "sha256": "5501abc25461e9920ae09aa61e6b6af015918b8c39588b4ab2355501472733f8",
+    "bytes": 1240968
+   },
+   {
+    "path": "ph/stone_tiles_02/nor.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stone_tiles_02/stone_tiles_02_nor_gl_2k.jpg",
+    "sha256": "badd9a55dbf1b53217408f49303286d8a93f5e7074c6869b6f53a9a547a6a6ce",
+    "bytes": 3482959
+   },
+   {
+    "path": "ph/stone_tiles_02/rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stone_tiles_02/stone_tiles_02_rough_2k.jpg",
+    "sha256": "3b9e6650f97baa5e52fac3f5106666ee4c89c335440bc9255c2e1ab20b88de4c",
+    "bytes": 2251026
+   }
+  ]
+ },
+ {
+  "name": "white_plaster_02",
+  "kind": "贴图",
+  "source": "https://polyhaven.com/a/white_plaster_02",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "ph/white_plaster_02/ao.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_ao_2k.jpg",
+    "sha256": "4dd72e594056fae1653118bdc86638381c65605edcbdf37e6a27c762782d55fe",
+    "bytes": 2141148
+   },
+   {
+    "path": "ph/white_plaster_02/diff.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_diff_2k.jpg",
+    "sha256": "0ca5245ba70777d3e41ff4566c9f8d363855461891802c55cb7dc0f6f85f084e",
+    "bytes": 2568315
+   },
+   {
+    "path": "ph/white_plaster_02/disp.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_disp_2k.jpg",
+    "sha256": "7a477010377e267bbf3c650037f0659c9b5b0c7860f8056e0145600145ef66fc",
+    "bytes": 1007108
+   },
+   {
+    "path": "ph/white_plaster_02/nor.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_nor_gl_2k.jpg",
+    "sha256": "083579b03a8f31ec1886512e5972f3b893610bf26a2098f97910e0f46745cdc9",
+    "bytes": 3379814
+   },
+   {
+    "path": "ph/white_plaster_02/rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_plaster_02/white_plaster_02_rough_2k.jpg",
+    "sha256": "a3dc1911f6e25d88fdb0031fe0cfb602eec5496084c508774c60691bed087417",
+    "bytes": 1604444
+   }
+  ]
+ },
+ {
+  "name": "wood_table_worn",
+  "kind": "贴图",
+  "source": "https://polyhaven.com/a/wood_table_worn",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "ph/wood_table_worn/ao.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_table_worn/wood_table_worn_ao_2k.jpg",
+    "sha256": "df58964c1648d12332210f2a94491563b9d051f88cb574e467703db6fe40a3fd",
+    "bytes": 2139016
+   },
+   {
+    "path": "ph/wood_table_worn/diff.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_table_worn/wood_table_worn_diff_2k.jpg",
+    "sha256": "165cdba449d56ea8e9675116622b95d7af372b7d7c47b8a98a03fcc630f1d51c",
+    "bytes": 3108339
+   },
+   {
+    "path": "ph/wood_table_worn/disp.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_table_worn/wood_table_worn_disp_2k.jpg",
+    "sha256": "6cd07277b91fcbe6567d72b1a86f581ae26765f810ffabe4a4d1451e22c3c901",
+    "bytes": 1925141
+   },
+   {
+    "path": "ph/wood_table_worn/nor.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_table_worn/wood_table_worn_nor_gl_2k.jpg",
+    "sha256": "a90aaa321194fb41d6e44776c6ee88134e4be416051357a3c9e323cc447c4cf0",
+    "bytes": 3142587
+   },
+   {
+    "path": "ph/wood_table_worn/rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_table_worn/wood_table_worn_rough_2k.jpg",
+    "sha256": "4263780c4b7737b8714eefcbda1b43c28f8e1e0ee2b797c125521cbe6e3889dd",
+    "bytes": 2890891
+   }
+  ]
+ },
+ {
+  "name": "worn_plaster_wall",
+  "kind": "贴图",
+  "source": "https://polyhaven.com/a/worn_plaster_wall",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "ph/worn_plaster_wall/ao.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/worn_plaster_wall/worn_plaster_wall_ao_2k.jpg",
+    "sha256": "ab636e099f2b0bc03a2d8190bcb08580c2e515a36079577ae8dc7e71ff9f0cae",
+    "bytes": 1675976
+   },
+   {
+    "path": "ph/worn_plaster_wall/diff.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/worn_plaster_wall/worn_plaster_wall_diff_2k.jpg",
+    "sha256": "1cf28fcd1a0aa5873055fbfaf791e4a1528e03d3eeea8f66af23aba651e71f54",
+    "bytes": 3096042
+   },
+   {
+    "path": "ph/worn_plaster_wall/disp.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/worn_plaster_wall/worn_plaster_wall_disp_2k.jpg",
+    "sha256": "05d4df483465d2c3178f6652d147ff037981a7db7b3f862678ced211df0fa874",
+    "bytes": 387205
+   },
+   {
+    "path": "ph/worn_plaster_wall/nor.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/worn_plaster_wall/worn_plaster_wall_nor_gl_2k.jpg",
+    "sha256": "ffc110c57a6f98416a9cec390aeee80e1c6a3e6be627cfabfa041a55ccf96546",
+    "bytes": 2935964
+   },
+   {
+    "path": "ph/worn_plaster_wall/rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/worn_plaster_wall/worn_plaster_wall_rough_2k.jpg",
+    "sha256": "1063b53b2cba33f791b895f0d7ac0ee5f3434a54a674164e53405d9cf358f7b1",
+    "bytes": 1012956
+   }
+  ]
+ },
+ {
+  "name": "brown_photostudio_02",
+  "kind": "HDRI",
+  "source": "https://polyhaven.com/a/brown_photostudio_02",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "ph/brown_photostudio_02/brown_photostudio_02_2k.hdr",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/brown_photostudio_02_2k.hdr",
+    "sha256": "153ca0cb899575c00f5b23065958d250a0f73e8789c8cf5957ccea313baf2bb6",
+    "bytes": 6492863
+   }
+  ]
+ },
+ {
+  "name": "chinese_garden",
+  "kind": "HDRI",
+  "source": "https://polyhaven.com/a/chinese_garden",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "ph/chinese_garden/chinese_garden_2k.hdr",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/chinese_garden_2k.hdr",
+    "sha256": "41431caed936032e1a13bdb804e8a7769ffc685ca2155e7b4d4578604213857c",
+    "bytes": 7012316
+   }
+  ]
+ },
+ {
+  "name": "kloppenheim_02_puresky",
+  "kind": "HDRI",
+  "source": "https://polyhaven.com/a/kloppenheim_02_puresky",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "ph/kloppenheim_02_puresky/kloppenheim_02_puresky_2k.hdr",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kloppenheim_02_puresky_2k.hdr",
+    "sha256": "e06091a38c4c778b06123ba13dca8f2c91a21c13c14eec91048c5003815d21b8",
+    "bytes": 5563538
+   }
+  ]
+ },
+ {
+  "name": "lythwood_room",
+  "kind": "HDRI",
+  "source": "https://polyhaven.com/a/lythwood_room",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "ph/lythwood_room/lythwood_room_2k.hdr",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/lythwood_room_2k.hdr",
+    "sha256": "c01266ac94735d84524853e5aa4821723346a9beec8a87b3b0001e616711fd8e",
+    "bytes": 5817367
+   }
+  ]
+ },
+ {
+  "name": "old_room",
+  "kind": "HDRI",
+  "source": "https://polyhaven.com/a/old_room",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "ph/old_room/old_room_2k.hdr",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/old_room_2k.hdr",
+    "sha256": "a70e7c08b8185de2a52177e80a8b3a06937ce76f4ae7c2d73c965006c594de18",
+    "bytes": 6344761
+   }
+  ]
+ },
+ {
+  "name": "qwantani_dusk_2_puresky",
+  "kind": "HDRI",
+  "source": "https://polyhaven.com/a/qwantani_dusk_2_puresky",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "ph/qwantani_dusk_2_puresky/qwantani_dusk_2_puresky_2k.hdr",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/qwantani_dusk_2_puresky_2k.hdr",
+    "sha256": "440d1b5d29c79bea0985a13777642df6829e80399602a9d5f39bc20203ae6d1b",
+    "bytes": 4612798
+   }
+  ]
+ },
+ {
+  "name": "snowy_forest",
+  "kind": "HDRI",
+  "source": "https://polyhaven.com/a/snowy_forest",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "ph/snowy_forest/snowy_forest_2k.hdr",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/snowy_forest_2k.hdr",
+    "sha256": "89ded17d370c75a8e0b4a352d99337b10b77efa6e877414dc88a75b00d41b766",
+    "bytes": 7490780
+   }
+  ]
+ },
+ {
+  "name": "studio_kominka_02",
+  "kind": "HDRI",
+  "source": "https://polyhaven.com/a/studio_kominka_02",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "ph/studio_kominka_02/studio_kominka_02_2k.hdr",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/studio_kominka_02_2k.hdr",
+    "sha256": "0f73a3642b510534b267995700f148ae9adaf9d2a7dd718a1e40071dd7d06040",
+    "bytes": 5915398
+   }
+  ]
+ },
+ {
+  "name": "studio_small_09",
+  "kind": "HDRI",
+  "source": "https://polyhaven.com/a/studio_small_09",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "ph/studio_small_09/studio_small_09_2k.hdr",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/studio_small_09_2k.hdr",
+    "sha256": "36724313c0fc66dab126ff90f081b85a0b1ef47be65eda1417bd20b033f0573f",
+    "bytes": 6312947
+   }
+  ]
+ },
+ {
+  "name": "Plate with fish",
+  "kind": "馆藏",
+  "date": "mid-14th century",
+  "source": "https://www.metmuseum.org/art/collection/search/39638",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "museum/met_39638.jpg",
+    "url": "https://images.metmuseum.org/CRDImages/as/original/DP-14609-052.jpg",
+    "sha256": "c276347ee3de57e143f248c8f5f8571c7aaaf1acb360bd923833aeae7884f94c",
+    "bytes": 2564655
+   }
+  ]
+ },
+ {
+  "name": "Mirror with Phoenixes, Birds, Butterflies, and Floral Sprays",
+  "kind": "馆藏",
+  "date": "700s",
+  "source": "https://clevelandart.org/art/1973.74",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "museum/cma_1973.74.jpg",
+    "url": "https://openaccess-cdn.clevelandart.org/1973.74/1973.74_print.jpg",
+    "sha256": "0cd8bcc5c963d838c8b0a32098b100dbdcbcc47dd1c6628bd605fda5ff371628",
+    "bytes": 8286737
+   }
+  ]
+ },
+ {
+  "name": "Ceremonial Disk with Grain Pattern (Bi)",
+  "kind": "馆藏",
+  "date": "475–221 BCE",
+  "source": "https://clevelandart.org/art/1952.567",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "museum/cma_1952.567.jpg",
+    "url": "https://openaccess-cdn.clevelandart.org/1952.567/1952.567_print.jpg",
+    "sha256": "54cb101b5a52b52f5332eac91c1c5a078e4f0b78228aa01e2baca2300459d9fd",
+    "bytes": 793479
+   }
+  ]
+ },
+ {
+  "name": "Plate with Peony Decoration",
+  "kind": "馆藏",
+  "date": "late 1300s–early 1400s",
+  "source": "https://clevelandart.org/art/1977.6",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "museum/cma_1977.6.jpg",
+    "url": "https://openaccess-cdn.clevelandart.org/1977.6/1977.6_print.jpg",
+    "sha256": "8cda3bd3bfe7630628b11fa4751c4570e7ed78139678b92c9123fd73ba1229d7",
+    "bytes": 6683973
+   }
+  ]
+ },
+ {
+  "name": "Medallion",
+  "kind": "馆藏",
+  "date": "19th century",
+  "source": "https://www.metmuseum.org/art/collection/search/70251",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "museum/met_70251.jpg",
+    "url": "https://images.metmuseum.org/CRDImages/as/original/DP14447.jpg",
+    "sha256": "8632d3739831fde995ae19bcba732ef5b4679186d4a643dd38dc468cd2bd5f7e",
+    "bytes": 3318628
+   }
+  ]
+ },
+ {
+  "name": "Roof-tile end with dragon",
+  "kind": "馆藏",
+  "date": "",
+  "source": "https://www.metmuseum.org/art/collection/search/49228",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "museum/met_49228.jpg",
+    "url": "https://images.metmuseum.org/CRDImages/as/original/DP-32250-001.jpg",
+    "sha256": "961a57eed15fcaab3f3539e494adee9c96ae6801e66ba9b7e1bd379e0a744da0",
+    "bytes": 2201833
+   }
+  ]
+ },
+ {
+  "name": "Zhou Dunyi admiring lotus flowers",
+  "kind": "馆藏",
+  "date": "late 19th century",
+  "source": "https://www.metmuseum.org/art/collection/search/36172",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "museum/met_36172.jpg",
+    "url": "https://images.metmuseum.org/CRDImages/as/original/DP161441.jpg",
+    "sha256": "bbf56ecdf79dc35a056a1f4fb57ef0cd8e2fd5083ecd113a2501bb82483e047c",
+    "bytes": 3353194
+   }
+  ]
+ },
+ {
+  "name": "CGI Moon Kit 月面颜色",
+  "kind": "其他",
+  "source": "https://svs.gsfc.nasa.gov/4720",
+  "licence": "公有领域（NASA）",
+  "files": [
+   {
+    "path": "misc/moon_color.tif",
+    "url": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/lroc_color_16bit_srgb_8k.tif",
+    "sha256": "db7808e878b6a55eb409bb231eab8deb477f84b5c9d7396d76ff73e5d54992d9",
+    "bytes": 243289792
+   }
+  ]
+ },
+ {
+  "name": "CGI Moon Kit 月面高程",
+  "kind": "其他",
+  "source": "https://svs.gsfc.nasa.gov/4720",
+  "licence": "公有领域（NASA）",
+  "files": [
+   {
+    "path": "misc/moon_ldem.tif",
+    "url": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/ldem_16_uint.tif",
+    "sha256": "45a2b32d56e81ed30db07fead8abc842b249b6511219d9ca2c53f81bc2dc5d62",
+    "bytes": 33201026
+   }
+  ]
+ },
+ {
+  "name": "Blue Marble 白天的地球",
+  "kind": "其他",
+  "source": "https://visibleearth.nasa.gov/collection/1484/blue-marble",
+  "licence": "公有领域（NASA）",
+  "files": [
+   {
+    "path": "misc/earth_day.jpg",
+    "url": "https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-blue-marble.jpg",
+    "sha256": "228deba2e4b600146bdcb6cfa359b8ead6aacc2b1c13550a29cd82824cfa1c01",
+    "bytes": 1461877
+   }
+  ]
+ },
+ {
+  "name": "Black Marble 夜里的地球",
+  "kind": "其他",
+  "source": "https://earthobservatory.nasa.gov/features/NightLights",
+  "licence": "公有领域（NASA）",
+  "files": [
+   {
+    "path": "misc/earth_night.jpg",
+    "url": "https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-night.jpg",
+    "sha256": "355ab23dd1323315b393d7b91dd2d7ee223a1cbaaba2b48dc72ba90d371ced24",
+    "bytes": 715000
+   }
+  ]
+ },
+ {
+  "name": "Blender Human Base Meshes（只用了手）",
+  "kind": "其他",
+  "source": "https://www.blender.org/download/demo-files/",
+  "licence": "CC0",
+  "files": [
+   {
+    "path": "misc/hbm.zip",
+    "url": "https://download.blender.org/demo/asset-bundles/human-base-meshes/human-base-meshes-bundle-v1.4.1.zip",
+    "sha256": "811f43accbb31a88266d932f8f5563b2d13586fca0ba2693aad1f5fe582b3515",
+    "bytes": 50643039
+   }
+  ]
+ },
+ {
+  "name": "NotoSerifSC-Bold.otf",
+  "kind": "字体",
+  "source": "https://github.com/notofonts/noto-cjk",
+  "licence": "OFL 1.1",
+  "files": [
+   {
+    "path": "fonts/NotoSerifSC-Bold.otf",
+    "url": "https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@Serif2.003/Serif/SubsetOTF/SC/NotoSerifSC-Bold.otf",
+    "sha256": "24693d48bdb9152f0a06b02af625638a1097abd6de4010ebba027f6e82710527",
+    "bytes": 12094336
+   }
+  ]
+ },
+ {
+  "name": "NotoSerifSC-SemiBold.otf",
+  "kind": "字体",
+  "source": "https://github.com/notofonts/noto-cjk",
+  "licence": "OFL 1.1",
+  "files": [
+   {
+    "path": "fonts/NotoSerifSC-SemiBold.otf",
+    "url": "https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@Serif2.003/Serif/SubsetOTF/SC/NotoSerifSC-SemiBold.otf",
+    "sha256": "517d9736136b3b4e9aea742a7e1acda1922aea91a4425bd8db79281934055bf5",
+    "bytes": 11771476
+   }
+  ]
+ },
+ {
+  "name": "NotoSerifSC-Black.otf",
+  "kind": "字体",
+  "source": "https://github.com/notofonts/noto-cjk",
+  "licence": "OFL 1.1",
+  "files": [
+   {
+    "path": "fonts/NotoSerifSC-Black.otf",
+    "url": "https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@Serif2.003/Serif/SubsetOTF/SC/NotoSerifSC-Black.otf",
+    "sha256": "91dde57622845beeb663f300813999febdb7fcd5e451bde199d7c954a9740cb4",
+    "bytes": 11862600
+   }
+  ]
+ },
+ {
+  "name": "MaShanZheng.ttf",
+  "kind": "字体",
+  "source": "https://github.com/google/fonts",
+  "licence": "OFL 1.1",
+  "files": [
+   {
+    "path": "fonts/MaShanZheng.ttf",
+    "url": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/mashanzheng/MaShanZheng-Regular.ttf",
+    "sha256": "6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb",
+    "bytes": 5857936
+   }
+  ]
+ }
+]

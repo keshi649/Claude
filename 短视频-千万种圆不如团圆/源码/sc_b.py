@@ -72,7 +72,7 @@ def lacquer(N):
     s = sun((.62, -.50, -.62), 3.6, .02, 4700)
     s.rotation_mode = 'XYZ'; e = tuple(s.rotation_euler); anim(s, 'rotation_euler', lambda q: (e[0] + .010 * q, e[1], e[2] + .014 * q), N)
     # 一枝梅
-    br = phmat('br', 'pine_bark' if os.path.exists(f'{PH}/pine_bark') else 'dark_wood', scale=2, val=.5)
+    br = phmat('br', 'dark_wood', scale=2, val=.5)
     P = np.array([(1.18, 1.62, .06), (1.42, 1.05, .07), (1.40, .52, .06), (1.62, .02, .08), (1.60, -.55, .06), (1.86, -1.35, .07)]); P = smoothprof(P[:, :2], 14)
     pts = np.stack([P[:, 0], P[:, 1], .06 + .02 * np.sin(np.arange(len(P)) * .4)], -1); tube('b', pts, np.linspace(.030, .012, len(pts)), br, 10)
     pet = mat('pet', lambda n: n.bsdf(base=n.mix((.92, .62, .66), (.78, .12, .20), n.maprange(n.sep(n.co())[0], 0, .06, 1, 0)), rough=.5, sss=.2, ssss=.02)); stm = mat('stm', base=(.95, .72, .22), rough=.5); rng = R(2)

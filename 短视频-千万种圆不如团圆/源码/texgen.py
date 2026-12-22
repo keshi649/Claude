@@ -164,8 +164,8 @@ def ink():
         for i in range(o):
             g = rr.normal(0, 1, n * 2 ** i + 4); v = v + amp * np.interp(u * n * 2 ** i, np.arange(len(g)), g); t += amp; amp *= .5
         return v / t
-    mid = 400 + 5 * np.sin(s * 5.2 + .6) - 10 * s                                       # 笔画中线
-    wid = 40 + 16 * np.sin(s * np.pi * .95 + .25) + 6 * np.sin(s * 9) ; wid = wid * sm(s, -.004, .018) * (1 - .62 * sm(s, .78, 1.0))
+    mid = 399 + 4 * np.sin(s * 5.2 + .6) - 5 * s                                       # 笔画中线
+    wid = 25 + 21 * np.sin(np.pi * np.clip((s - .10) / .72, 0, 1)) + 4 * np.sin(s * 9) ; wid = wid * sm(s, -.004, .018) * (1 - .62 * sm(s, .78, 1.0))
     q = (r - mid) / wid                                                                 # -1~1 横跨笔画
     e = .10 * n1(s, 60, 3, 5)
     body = sm(1.0 + e - np.abs(q), 0, .055)
