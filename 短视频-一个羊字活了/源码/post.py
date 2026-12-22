@@ -78,7 +78,7 @@ def _go(f): return P.frame(f).tobytes()
 if __name__ == '__main__':
     d, work, out = sys.argv[1:4]
     if '--still' in sys.argv: t = float(sys.argv[sys.argv.index('--still')+1]); cv2.imwrite(out, Post(d, work).frame(int(round(t*FPS)))); sys.exit()
-    wav = sys.argv[4] if len(sys.argv) > 4 else None; step = int(sys.argv[5]) if len(sys.argv) > 5 else 1; w = int(sys.argv[6]) if len(sys.argv) > 6 else 1920; crf = os.environ.get('CRF', '17')
+    wav = sys.argv[4] if len(sys.argv) > 4 else None; step = int(sys.argv[5]) if len(sys.argv) > 5 else 1; w = int(sys.argv[6]) if len(sys.argv) > 6 else 1920; crf = os.environ.get('CRF', '19')
     cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{w}x{w*9//16}', '-r', str(FPS/step), '-i', '-']+(['-i', wav] if wav else [])+['-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow' if w > 1000 else 'veryfast', '-crf', crf, '-profile:v', 'high', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709']+(['-c:a', 'aac', '-b:a', '256k', '-shortest'] if wav else [])+['-movflags', '+faststart', out]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     with Pool(int(os.environ.get('JOBS', 3)), _init, (d, work, w)) as pool:
