@@ -65,7 +65,7 @@ export const print = {
   },
 };
 export const home = { // 退回大殿。时间取 t-45.5，最后一帧和片头第一帧一模一样
-  name: 'home', start: 43.0, end: 45.5, grade: { bloom: 0.62, th: 0.82, vig: 0.42, con: 1.05, sat: 1.05 }, mb: (lt) => (lt < 0.5 ? 12 : lt < 1.1 ? 4 : 1),
+  name: 'home', start: 43.0, end: 45.5, grade: { bloom: 0.62, th: 0.82, vig: 0.42, con: 1.05, sat: 1.05 }, mb: (lt) => (lt < 0.5 ? 12 : lt < 1.1 ? 8 : 1),
   init(E) { const s = (this.scene = new THREE.Scene()); this.camera = persp(34); this.layers = [{ scene: s, camera: this.camera }]; this.h = hall(E, s); this.em = glow(3.0, [1, 0.6, 0.2], 0); this.em.position.set((PANEL[0] - 0.5) * 16, (PANEL[1] - 0.5) * PLH, 1.8); s.add(this.em); },
   frame(lt, t, E) { const q = t - 45.5; this.h.set(q); const k = lerp(0.64, 0, easeOut(inv(-0.12, 2.2, lt), 2.6)); hallCam(this.camera, k, 0); const u = this.h.pl.u; u.relit.value = 1; u.bump.value = 0.55; u.amb.value = 1.0; const g = 1.2 * Math.exp(-lt * 2.2); u.lp.value.set(PANEL[0], PANEL[1], 0.12); u.lr.value = 0.13; u.lc.value.setRGB(g, 0.6 * g, 0.24 * g); this.em.u.g.value = 0.35 * Math.exp(-lt * 3); },
 };

@@ -3,11 +3,11 @@ import * as THREE from 'three';
 import { Monster } from './monster.js';
 export const DURATION = 5;
 const K = [
-  { m: 'bronze', bg: 'p2_relief.jpg', z: 1.0, b: 1.5, g: 0.95, c: [0, 0], light: { keyDir: [-0.5, 0.75, 0.6], keyCol: [0.95, 0.85, 0.62], skyCol: [0.10, 0.17, 0.15], gndCol: [0.16, 0.09, 0.04], rimDir: [0, 0.4, -1], rimCol: [3.0, 1.7, 0.6] } },
-  { m: 'clay', bg: 'p4_army.jpg', z: 1.05, b: 1.2, g: 0.95, c: [0, 0.02], light: { keyDir: [-0.3, 0.9, 0.6], keyCol: [2.3, 1.7, 1.1], skyCol: [0.6, 0.45, 0.32], gndCol: [0.42, 0.28, 0.16], rimDir: [0, 0.7, -1], rimCol: [2.4, 1.6, 0.85] } },
-  { m: 'mural', bg: 'p5_mural.jpg', z: 1.9, b: 0.8, g: 0.92, c: [-0.06, 0.05], light: { keyDir: [-0.4, 0.8, 0.6], keyCol: [1.35, 1.25, 1.1], skyCol: [0.6, 0.6, 0.6], gndCol: [0.4, 0.33, 0.28] } },
-  { m: 'qinghua', bg: 'p7_pattern.jpg', z: 1.9, b: 0.6, g: 0.98, c: [0.08, -0.16], light: { keyDir: [-0.5, 0.8, 0.6], keyCol: [1.25, 1.2, 1.1], skyCol: [0.55, 0.58, 0.63], gndCol: [0.35, 0.3, 0.25], rimDir: [0, 0.4, -1], rimCol: [0.9, 0.95, 1.1] } },
-  { m: 'fur', bg: 'p9b_sky.jpg', z: 1.05, b: 1.0, g: 1.35, c: [0, 0], light: { keyDir: [-0.35, 0.85, 0.6], keyCol: [2.3, 1.6, 1.0], skyCol: [0.30, 0.30, 0.42], gndCol: [0.6, 0.26, 0.10], rimDir: [0, 0.4, -1], rimCol: [4.2, 2.4, 1.0] } },
+  { m: 'bronze', bg: 'p2_relief.webp', z: 1.0, b: 1.5, g: 0.95, c: [0, 0], light: { keyDir: [-0.5, 0.75, 0.6], keyCol: [0.95, 0.85, 0.62], skyCol: [0.10, 0.17, 0.15], gndCol: [0.16, 0.09, 0.04], rimDir: [0, 0.4, -1], rimCol: [3.0, 1.7, 0.6] } },
+  { m: 'clay', bg: 'p4_army.webp', z: 1.05, b: 1.2, g: 0.95, c: [0, 0.02], light: { keyDir: [-0.3, 0.9, 0.6], keyCol: [2.3, 1.7, 1.1], skyCol: [0.6, 0.45, 0.32], gndCol: [0.42, 0.28, 0.16], rimDir: [0, 0.7, -1], rimCol: [2.4, 1.6, 0.85] } },
+  { m: 'mural', bg: 'p5_mural.webp', z: 1.9, b: 0.8, g: 0.92, c: [-0.06, 0.05], light: { keyDir: [-0.4, 0.8, 0.6], keyCol: [1.35, 1.25, 1.1], skyCol: [0.6, 0.6, 0.6], gndCol: [0.4, 0.33, 0.28] } },
+  { m: 'qinghua', bg: 'p7_pattern.webp', z: 1.9, b: 0.6, g: 0.98, c: [0.08, -0.16], light: { keyDir: [-0.5, 0.8, 0.6], keyCol: [1.25, 1.2, 1.1], skyCol: [0.55, 0.58, 0.63], gndCol: [0.35, 0.3, 0.25], rimDir: [0, 0.4, -1], rimCol: [0.9, 0.95, 1.1] } },
+  { m: 'fur', bg: 'p9b_sky.webp', z: 1.05, b: 1.0, g: 1.35, c: [0, 0], light: { keyDir: [-0.35, 0.85, 0.6], keyCol: [2.3, 1.6, 1.0], skyCol: [0.30, 0.30, 0.42], gndCol: [0.6, 0.26, 0.10], rimDir: [0, 0.4, -1], rimCol: [4.2, 2.4, 1.0] } },
 ];
 export async function setup(E, Q) {
   await E.load(Object.fromEntries(K.map((k, i) => ['c' + i, k.bg])));

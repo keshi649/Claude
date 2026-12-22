@@ -25,18 +25,19 @@ export function reliefPlate(E, o = {}) {
 // ---------------- ① 大殿 ----------------
 export const PANEL = [0.505, 0.54]; // 正面那块方浮雕在图里的中心
 export function hall(E, scene) { // 片头、片尾共用同一个布景
-  const o = {}; o.pl = new Plate(E.tex.wide, { w: 16, h: PLH, depth: E.tex.wide_d, amt: 2.6, seg: 240 }); o.pl.u.flick.value = 0.30; scene.add(o.pl);
+  const o = {}; o.pl = new Plate(E.tex.wide, { w: 16, h: PLH, depth: E.tex.wide_d, amt: 2.6, seg: 240 }); scene.add(o.pl); // 不用底图自带的 flick：它按 9×5 的格子各闪各的，光柱这种大块亮处会露出格子边
   o.be = beams(16, PLH, { c: [1, 0.74, 0.42], gain: 0.17, src: [0.86, 1.12], n: 10, aim: 0.62 }); o.be.position.z = 1.2; scene.add(o.be);
   o.dust = new Flakes(420, { box: [15, 9, 6], cen: [0, 0, 3], wind: [-0.18, -0.10, 0.12], size: 0.030, c1: [1, 0.80, 0.50], add: true, gain: 0.9, face: 1, near: 2 }); scene.add(o.dust);
   const R = rng(14), F = [[0.142, 0.325], [0.247, 0.318], [0.738, 0.318], [0.780, 0.375]]; const L = []; F.forEach(([x, y]) => { for (let i = 0; i < 26; i++) L.push({ p: [(x - 0.5) * 16, (y - 0.5) * PLH, 1.6], v: [(R() - 0.5) * 0.5, 0.5 + 0.9 * R(), 0.1], t0: -4 + R() * 3, life: 1.2 + R(), s: 0.022 + 0.02 * R(), per: 1.6 + 2 * R() }); }); o.emb = new Sparks(L, { g: 0.5, drag: 0.6, turb: 0.12, stretch: 0.02 }); scene.add(o.emb);
-  o.set = (t) => { o.pl.u.time.value = t; o.be.u.time.value = t; o.dust.u.time.value = t; o.emb.u.time.value = t; }; return o;
+  o.fl = F.map(([x, y]) => { const g = glow(1.15, [1, 0.50, 0.16], 0.4); g.position.set((x - 0.5) * 16, (y - 0.5) * PLH + 0.14, 1.6); scene.add(g); return g; }); // 只有四盏灯的火苗在闪
+  o.set = (t) => { o.pl.u.time.value = t; o.be.u.time.value = t; o.dust.u.time.value = t; o.emb.u.time.value = t; o.fl.forEach((g, i) => { g.u.g.value = 0.40 * (1 + 0.30 * noise1(t * 9, i + 3) + 0.18 * noise1(t * 23, i + 11)); }); }; return o;
 }
 const D34 = PLH / (2 * Math.tan((17 * Math.PI) / 180));
 // 机位：k=0 全景（片头第一帧 = 片尾最后一帧），k=1 顶到浮雕上
 export function hallCam(cam, k, sway = 0) { const px = (PANEL[0] - 0.5) * 16, py = (PANEL[1] - 0.5) * PLH; const z = D34 * Math.pow(0.16, k) * 0.97 + 1.2 * k; cam.position.set(px * k + 0.10 * sway, py * k + 0.02 * sway, z); cam.lookAt(px * k, py * k, 0); }
 const LAMPS = [[0.247, 0.318, 0.72], [0.142, 0.325, 0.79], [0.738, 0.318, 1.36], [0.780, 0.375, 1.44]]; // 四盏灯的位置，和火星飞到的时刻
 export const wide = {
-  name: 'wide', start: 0, end: 2.0, grade: { bloom: 0.62, th: 0.82, vig: 0.42, con: 1.05, sat: 1.05 }, mb: (lt) => (lt > 1.5 ? 20 : lt < 0.55 ? 4 : 1),
+  name: 'wide', start: 0, end: 2.0, grade: { bloom: 0.62, th: 0.82, vig: 0.42, con: 1.05, sat: 1.05 }, mb: (lt) => (lt > 1.5 ? 20 : lt < 0.55 ? 12 : 1),
   init(E) {
     const s = (this.scene = new THREE.Scene()); this.camera = persp(34); this.layers = [{ scene: s, camera: this.camera }]; this.h = hall(E, s);
     this.sp = glow(0.62, [1, 0.62, 0.22], 2.8); this.sp.u.core.value = 7; s.add(this.sp); const L = [], R = rng(8); this.rb = new Ribbon(48, { w: 0.115 }); s.add(this.rb);
@@ -94,7 +95,7 @@ const SH_V = `attribute vec3 ce; attribute vec4 rn; attribute float sd; uniform 
   void main(){ vec3 d=ce-src; float r=length(d.xy); vec3 dir=normalize(vec3(d.xy*(.75+.5*rn.x)+normalize(d.xy+.01)*1.3,1.3+2.4*rn.y-r*.14)); float sp=(1.8+12.*rn.z*rn.z)*smoothstep(-2.,7.,9.-r); vec3 off=dir*sp*k+vec3(0.,-2.2*k*k,0.); off.z=min(off.z,4.2+2.*rn.w); mat3 M=rot(normalize(rn.xyz*2.-1.+.01),(rn.w*9.-4.5)*kr*(1.2-.05*r)); vec3 p=M*(position-ce)+ce+off; vN=normalize(mat3(modelMatrix)*(M*normal)); vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz; vU=uv; vS=sd; vR=rn.x; gl_Position=projectionMatrix*viewMatrix*w; }`;
 export const boom = {
   name: 'boom', start: 4.0, end: 5.0, grade: { bloom: 0.8, th: 0.95, vig: 0.4, con: 1.05, sat: 1.08 },
-  mb: (lt) => (lt < 0.3 || lt > 0.72 ? 3 : 1),
+  mb: (lt) => (lt < 0.3 || lt > 0.72 ? 12 : 1),
   init(E) {
     const s = (this.scene = new THREE.Scene()), D = PLH / (2 * Math.tan((34 * Math.PI) / 360)); this.D = D; this.camera = persp(34); this.layers = [{ scene: s, camera: this.camera }];
     // 后面：大殿（虚的）+ 金光

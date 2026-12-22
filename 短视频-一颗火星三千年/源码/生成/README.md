@@ -18,4 +18,5 @@
 3. 出图：把 `图像任务.json` 里要重出的几条存成 `queue/名字.json`，`./runq.sh`；或直接 `venv/bin/python gen_img.py 任务.json`。1920×1088 一张约 4 分钟，同一个提示词的编码会存下来，换种子重出不用再编码。
    - 带 `refs` 的要先把参考图放好：`work/ref_horn_s.png`（小怪的样子，`参考/` 里有），其余几张是从前一版图里裁出来再标好的，也在 `参考/`（转成 png）。
 4. 整理成贴图：`prep*.py`（抹假字、拼浮雕、量眼睛、去掉画死的烟花）、`key.py` / `key_fix.py`（抠零件）、`depth.py`（深度图）。这些脚本里写死了坐标，换了种子就要重新量。
+   最后压成 WebP 再放进 `../图/`（39 张从 34 MB 压到 12 MB，画面看不出差别）：Pillow 的 `save(…, quality=90, method=5, alpha_quality=100, exact=True)`；`_d`（深度）、`_w`（眼白）两种不能有损，留 PNG。文件名在 `../js/timeline.js` 里。
 5. 出配乐：`venv/bin/python gen_music.py 配乐任务.json`，52 秒一条约 80 秒。换了配乐要重新量第一拍的位置，改 `../audio/mix.py` 里的 `at`。

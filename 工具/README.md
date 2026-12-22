@@ -14,6 +14,7 @@
 | `review.sh` | 每秒 1 帧拼成图，通看一遍 | `bash 工具/review.sh 成片.mp4 输出目录` |
 | `safe_check.sh` | 抽几帧叠上平台遮挡区，看关键的字有没有被挡 | `bash 工具/safe_check.sh 成片.mp4 输出目录 时刻…` |
 | `edge_check.py` | 查画面四边有没有露出黑边（像素缓冲没盖满画面），每秒抽两帧，按时刻打印哪一边；底下那条常被歌词挡住，单帧预览看不出来 | `python3 工具/edge_check.py 成片.mp4` |
+| `bigsheet.py` | 定稿前用大图通看：每张 12 帧，横屏每帧 800 像素宽。接缝、重影、飘着的硬边在 `review.sh` 的小图里看不出来 | `python3 工具/bigsheet.py 成片.mp4 输出目录 [每秒几帧] [起] [止]` |
 | `blip_check.py` | 逐帧找"只闪一帧"的坏帧、忽然的跳变、停住不动的帧；切点漏出上一个镜头、某一帧少画东西，抽帧拼图看不出来 | `python3 工具/blip_check.py 成片.mp4` |
 | `sound_label.py` | 听合成的音效像不像：用 CLAP 给每一段声音和一串标签比相似度（要先下模型，见文件开头） | `python 工具/sound_label.py 音效.wav 起:止:名字 …` |
 | `sheet.py` | 把几张帧拼成一张图 | `python3 工具/sheet.py 输出.jpg 每行几张 缩放 帧…` |

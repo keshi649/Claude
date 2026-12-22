@@ -48,7 +48,7 @@ export function transitions(E) {
   return [
     { a: 'pitrun', b: 'mural', t0: 8.62, t1: 9.32, draw: run(wall) },
     { a: 'mural', b: 'scroll', t0: 13.74, t1: 14.52, draw: run(paint) },
-    { a: 'scroll', b: 'vase', t0: 19.68, t1: 20.78, draw: run(wave), mb: (t) => (t < 20.12 ? 4 : 1) },
+    { a: 'scroll', b: 'vase', t0: 19.68, t1: 20.78, draw: run(wave), mb: (t) => (t < 20.12 ? 16 : 1), every: (t) => (t < 19.85 ? 1 : 4), bAt: 0.28 }, // 头几帧江里的浪自己也扑得快，每次采样都要重画；浪头盖满以后 4 次才重画一遍。0.28 以前瓶子全让浪盖着，不画
     { a: 'crash', b: 'puppet', t0: 25.40, t1: 25.95, draw: run(white) },
     { a: 'puppet', b: 'iron', t0: 29.86, t1: 30.72, draw: run(burn) },
     { a: 'iron', b: 'ride', t0: 32.30, t1: 32.80, draw: run(curtain) },

@@ -1,7 +1,6 @@
 node_modules/
 package-lock.json
 out/
-图/
 __pycache__/
 *.wav
 *.log

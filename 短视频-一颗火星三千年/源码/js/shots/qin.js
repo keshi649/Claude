@@ -11,7 +11,7 @@ const T17 = Math.tan((17 * Math.PI) / 180);
 export const DUSTLIT = { keyDir: [0.25, 0.95, 0.35], keyCol: [1.75, 1.25, 0.72], skyCol: [0.42, 0.31, 0.20], gndCol: [0.36, 0.23, 0.12], rimDir: [0, 0.8, -1], rimCol: [2.4, 1.6, 0.85] };
 
 export const army = {
-  name: 'army', start: 5.0, end: 6.0, grade: { bloom: 0.55, th: 0.85, vig: 0.4, con: 1.05, sat: 1.05 }, mb: (lt) => (lt < 0.28 ? 3 : 1),
+  name: 'army', start: 5.0, end: 6.0, grade: { bloom: 0.55, th: 0.85, vig: 0.4, con: 1.05, sat: 1.05 }, mb: (lt) => (lt < 0.28 ? 12 : 1),
   init(E) {
     const s = (this.scene = new THREE.Scene()); this.camera = persp(34); this.layers = [{ scene: s, camera: this.camera }];
     this.D = 60; const h = 2 * this.D * T17 * 1.16; this.bg = new Plate(E.tex.army, { w: (h * 16) / 9, h, depth: E.tex.army_d, amt: 14, seg: 240 }); s.add(this.bg);
@@ -65,7 +65,7 @@ export function runRight(m, t, o = {}) { // 秦、唐共用：同一时刻必须
   m.pose({ ...runPose(ph, { amp: 1.05, hop: 0.85 }), armLf: 0.3 * Math.sin(ph * TAU), look: 0.35, eye: Math.sin(t * 2.1) > 0.985 ? 0.1 : 1.05, ...(o.pose || {}) }); return ph;
 }
 export const pitrun = {
-  name: 'pitrun', start: 7.0, end: 9.0, grade: { bloom: 0.55, th: 0.88, vig: 0.44, con: 1.14, sat: 1.14 }, mb: (lt) => (lt < 0.45 ? 14 : 4),
+  name: 'pitrun', start: 7.0, end: 9.0, grade: { bloom: 0.55, th: 0.88, vig: 0.44, con: 1.14, sat: 1.14 }, mb: () => 14,
   init(E) {
     const s = (this.scene = new THREE.Scene()); this.camera = persp(RUN.fov); this.layers = [{ scene: s, camera: this.camera }];
     this.bgs = [0, 1].map((i) => { const p = new Plate(E.tex.pit, { w: 47 * 2.353, h: 47 }); p.position.set(0, 9, -42); if (i) p.scale.x = -1; s.add(p); return p; });

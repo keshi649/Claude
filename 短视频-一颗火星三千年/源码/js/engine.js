@@ -56,10 +56,10 @@ export class Engine {
     return target;
   }
   blit(a, b) { this.r.setRenderTarget(b); this.r.setClearColor(0, 1); this.r.clear(true, false, false); this.pass(this.mCopy, b, { tA: a.texture, k: 1 }); }
-  compose(t) { // 一个时刻的画面（线性），画到 this.mix
+  compose(t, keep) { // 一个时刻的画面（线性），画到 this.mix。keep：转场里两边的场景沿用上一次画好的，只重画转场本身
     const S = this.shots; let a = null; for (const s of S) if (t >= s.start && t < s.end) a = s; a ||= S[S.length - 1];
     const tr = this.trans.find((x) => t >= x.t0 && t < x.t1);
-    if (tr) { const A = S.find((s) => s.name === tr.a), B = S.find((s) => s.name === tr.b); this.drawShot(A, t, this.scn[0]); this.drawShot(B, t, this.scn[1]); tr.draw(this, this.scn[0].texture, this.scn[1].texture, (t - tr.t0) / (tr.t1 - tr.t0), t, this.mix); this.cur = (t - tr.t0) / (tr.t1 - tr.t0) < 0.5 ? A : B; }
+    if (tr) { const A = S.find((s) => s.name === tr.a), B = S.find((s) => s.name === tr.b); const p = (t - tr.t0) / (tr.t1 - tr.t0); if (!keep) { this.drawShot(A, t, this.scn[0]); if (p >= (tr.bAt || 0)) this.drawShot(B, t, this.scn[1]); } tr.draw(this, this.scn[0].texture, this.scn[1].texture, p, t, this.mix); this.cur = p < 0.5 ? A : B; }
     else { this.drawShot(a, t, this.scn[0]); this.blit(this.scn[0], this.mix); this.cur = a; }
   }
   fxAt(t) {
@@ -74,7 +74,7 @@ export class Engine {
   render(t, frame = Math.round(t * this.fps)) {
     const r = this.r; let src = this.mix; const s0 = this.shots.find((s) => t >= s.start && t < s.end) || this.shots[this.shots.length - 1];
     const tr = this.trans.find((x) => t >= x.t0 && t < x.t1); const n = Math.max(1, Math.round(this.mbOff ? 1 : (tr && tr.mb ? tr.mb(t) : s0.mb ? s0.mb(t - s0.start, t) : 1)));
-    if (n > 1) { r.setRenderTarget(this.acc); r.setClearColor(0, 1); r.clear(true, false, false); const lo = tr ? 0 : s0.start, hi = tr ? 1e9 : s0.end - 1e-4; /* 硬切那一帧别把上一个镜头也叠进来 */ for (let i = 0; i < n; i++) { this.compose(Math.min(hi, Math.max(lo, t + ((i + 0.5) / n - 0.5) * 0.55 / this.fps))); this.pass(this.mCopy, this.acc, { tA: this.mix.texture, k: 1 / n }); } src = this.acc; } else this.compose(t);
+    if (n > 1) { r.setRenderTarget(this.acc); r.setClearColor(0, 1); r.clear(true, false, false); const lo = tr ? 0 : s0.start, hi = tr ? 1e9 : s0.end - 1e-4; /* 硬切那一帧别把上一个镜头也叠进来 */ const ev = tr && tr.every ? tr.every(t) : 1; for (let i = 0; i < n; i++) { this.compose(Math.min(hi, Math.max(lo, t + ((i + 0.5) / n - 0.5) * 0.55 / this.fps)), i % ev > 0); this.pass(this.mCopy, this.acc, { tA: this.mix.texture, k: 1 / n }); } src = this.acc; } else this.compose(t);
     const g = Object.assign({ bloom: 0.5, th: 0.9, expo: 1, sat: 1.04, con: 1.04, vig: 0.35, grain: 0.035, chroma: 0.25, tint: [1, 1, 1] }, this.cur.grade || {});
     // 辉光：一级级缩小再糊
     this.pass(this.mBright, this.bl[0][0], { tA: src.texture, th: g.th });
