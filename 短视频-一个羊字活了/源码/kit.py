@@ -28,13 +28,13 @@ def linear(ob):
             for bag in st.channelbags:
                 for fc in bag.fcurves:
                     for k in fc.keyframe_points: k.interpolation = 'LINEAR'
-def petals(name, mats, n, frames, tof, box, seed=0, size=(.055, .10), fall=.42, wind=(.35, -.10), floor=.012, span=(0., 9.)):
-    """飘着的花瓣：慢慢落、打着转，落到地面就躺平。box = (x0, x1, y0, y1, z0, z1)；span：这段时间里算落了多久"""
+def petals(name, mats, n, frames, tof, box, seed=0, size=(.055, .10), fall=.42, wind=(.35, -.10), floor=.012, span=(0., 9.), move=None):
+    """飘着的花瓣：慢慢落、打着转，落到地面就躺平。box = (x0, x1, y0, y1, z0, z1)；span：这段时间里算落了多久；move：{第几片: (挪 x, y, z)}，从主角眼睛前面飘过的那几片抬到画面外"""
     import bl; rng = np.random.default_rng(seed); u, v = np.meshgrid(np.linspace(-1, 1, 5), np.linspace(0, 1, 7), indexing='ij'); w = np.sin(np.pi*np.clip(v*.92+.04, 0, 1))**.62*(1-.18*(v > .93)); P = np.stack([(v-.45)*1.15, u*w*.46, .16*(u*w)**2+.10*(v-.45)**2], -1).reshape(-1, 3); i = np.arange(35).reshape(5, 7); fc = np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4)
     base = [bl.mesh('%s片%d' % (name, k), P, fc, m) for k, m in enumerate(mats)]
     for b in base: b.hide_render = True
     for k in range(n):
-        p0 = np.array([rng.uniform(*box[0:2]), rng.uniform(*box[2:4]), rng.uniform(*box[4:6])]); s = rng.uniform(*size); ph = rng.uniform(0, 6.28, 6); w_ = rng.uniform(1.6, 3.4, 3)*rng.choice([-1, 1], 3); vz = fall*rng.uniform(.7, 1.35); yaw = rng.uniform(0, 6.28); o = inst('%s%d' % (name, k), base[k % len(base)].data, s=s); L, R = [], []
+        p0 = np.array([rng.uniform(*box[0:2]), rng.uniform(*box[2:4]), rng.uniform(*box[4:6])])+np.array((move or {}).get(k, (0, 0, 0)), float); s = rng.uniform(*size); ph = rng.uniform(0, 6.28, 6); w_ = rng.uniform(1.6, 3.4, 3)*rng.choice([-1, 1], 3); vz = fall*rng.uniform(.7, 1.35); yaw = rng.uniform(0, 6.28); o = inst('%s%d' % (name, k), base[k % len(base)].data, s=s); L, R = [], []
         for f in frames:
             q = float(np.clip(tof(f), *span))-span[0]; z = p0[2]-vz*q; qe = min(q, max((p0[2]-floor)/vz, 0)); a = min(1., max(z-floor, 0)/.25); L.append((p0[0]+wind[0]*qe+.16*np.sin(1.3*qe+ph[0]), p0[1]+wind[1]*qe+.12*np.sin(1.1*qe+ph[1]), max(z, floor)+.05*a*np.sin(2.6*qe+ph[2]))); R.append((a*(1.1*np.sin(w_[0]*qe+ph[3])), a*(1.1*np.sin(w_[1]*qe+ph[4])), yaw+.8*w_[2]*qe*.5))
         fkeys(o, 'location', frames, L); fkeys(o, 'rotation_euler', frames, R)

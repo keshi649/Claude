@@ -51,7 +51,7 @@ def build(c):
                 q = T(f)-t_hit; d = float(sm(q/.10)*np.exp(-1.6*max(q, 0))) if q > 0 else 0.; a = a0+sg*(1.15*T(f)+(1.5*(1-np.exp(-3.*q)) if q > 0 else 0.)); r = r0+.05*np.sin(1.7*T(f)+a0)+.07*d; L.append((r*np.cos(a), r*np.sin(a), z)); R.append((0, 0, a+sg*(np.pi/2+.10)+.20*np.sin((9.+9*d)*T(f)+a0)))
             kit.fkeys(o, 'location', F, L); kit.fkeys(o, 'rotation_euler', F, R)
     for k, r in enumerate(c.bowls): school(r, .395, (2, 3, 2)[k % 3], .50, tl.HOP[k], '碗%d' % k)
-    kit.petals('落梅', kit.petal_mats('梅', [(.80, .06, .07), (.95, .30, .30), (1., .62, .58)]), 170, F, T, (tl.X['bowl']-1.5, tl.X['silk']+3., -3.4, 6.5, .2, 5.4), 31, (.085, .150), span=(6.8, 13.5))
+    kit.petals('落梅', kit.petal_mats('梅', [(.80, .06, .07), (.95, .30, .30), (1., .62, .58)]), 170, F, T, (tl.X['bowl']-1.5, tl.X['silk']+3., -3.4, 6.5, .2, 5.4), 31, (.085, .150), span=(6.8, 13.5), move={k: (0, 0, 9) for k in (12, 49, 84, 112)})
     # 四周的碗和瓶子
     rng = np.random.default_rng(11); pts = [(x, 0, .95) for x in HX]; x0, x1 = tl.X['bowl']-1.5, tl.X['silk']+3.5
     def ok(x, y, r): return all((x-a)**2+(y-b)**2 > (r+q+.03)**2 for a, b, q in pts)

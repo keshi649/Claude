@@ -17,6 +17,7 @@
 | `sheet.py` | 把几张帧拼成一张图 | `python3 工具/sheet.py 输出.jpg 每行几张 缩放 帧…` |
 | `safe_overlay.py` | 给帧叠上遮挡区（`safe_check.sh` 会调用） | `python3 工具/safe_overlay.py 帧…` |
 | `jump_check.py` | 查三维渲染的连续帧有没有跳光、跳色：相邻两帧的亮度和颜色差比前后都大就报出来，分批渲的接缝另外列。要用装了 cv2 的 python | `python3 工具/jump_check.py 帧目录 [前缀] [接缝帧号,…]` |
+| `flicker_check.py` | 查三维渲染逐帧降噪以后会不会“冒泡”（平的地方一闪一闪）：按光流把前后帧对齐，量中间这帧多出来多少。中位数小于 1（满分 255）看不出来，大于 2 就是有一层东西在爬。也要用装了 opencv 的 python |
 | `asr_full.py` | 整条转写成片 | `/home/user/tts/venv/bin/python 工具/asr_full.py 成片.mp4` |
 | `line_asr.py` | 按时间轴逐句转写成片，按拼音和原稿比 | `/home/user/tts/venv/bin/python 工具/line_asr.py 源码 成片.mp4` |
 | `seg_asr.py` | 转写成片里的几小段 | `/home/user/tts/venv/bin/python 工具/seg_asr.py 成片.mp4 起:止 …` |

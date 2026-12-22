@@ -16,7 +16,7 @@ def inked(t):
     p = t.coord('Object'); r = t.n('ShaderNodeObjectInfo', out=None).outputs['Random']; n = t.noise(t.vm('ADD', p, t.scale(t.vec(1., 1., 1.), t.mul(r, 30.))), 15., 4, .62); w = t.ss(n, .60, .70)
     red = t.m('GREATER_THAN', r, .955); c = t.mix(red, (.020, .015, .014), (.55, .020, .014)); g = t.value(0., '金圈总'); q = t.n('ShaderNodeNewGeometry', out=None).outputs['Position']; x, y, z = t.xyz(q)
     for nm in 'AB':       # 小羊落脚，一圈金光从字面上荡开
-        ti = t.value(9., '圈时'+nm); d = t.sub(x, t.value(0., '圈心'+nm)); rr = t.m('SQRT', t.add(t.mul(d, d), t.mul(y, y))); e = t.sub(rr, t.mul(ti, 4.6)); g = t.add(g, t.mul(t.m('EXPONENT', t.mul(t.mul(e, e), -5.)), t.mul(t.m('EXPONENT', t.mul(ti, -2.2)), t.ss(ti, .97, .55))))          # 两拍之内要灭干净：再落脚时这一圈会挪到新的地方
+        ti = t.value(9., '圈时'+nm); d = t.sub(x, t.value(0., '圈心'+nm)); rr = t.m('SQRT', t.add(t.mul(d, d), t.mul(y, y))); e = t.sub(rr, t.mul(ti, 4.6)); g = t.add(g, t.mul(t.m('EXPONENT', t.mul(t.mul(e, e), -5.)), t.mul(t.m('EXPONENT', t.mul(ti, -2.2)), t.value(1., '圈强'+nm))))
     b = t.bsdf(t.mix(w, c, (.30, .15, .065)), t.lin(n, .3, .7, .20, .45), Specular_IOR_Level=.6); return t.adds(b, t.emit((1., .40, .07), t.mul(g, 1.9)))
 def wave(x, y, t):
     """字盘的起伏：近处低、远处高；落脚处荡开一圈圈浪；前面的字赶在小羊到之前升起来"""
@@ -87,6 +87,7 @@ def build(c):
     bpy.data.objects['字柜'].visible_shadow = False
     for j, nm in enumerate('AB'):
         P = [[(a, tl.x_of(a)+.2) for i, a in enumerate(tl.LANDS) if i % 2 == j and 4. < a < 8.2 and a <= T(f)] for f in F]; kit.keyval(mi, '圈心'+nm, F, [q[-1][1] if q else 0. for q in P]); kit.keyval(mi, '圈时'+nm, F, [T(f)-q[-1][0] if q else 9. for f, q in zip(F, P)])
+        last = max(a for i, a in enumerate(tl.LANDS) if i % 2 == j and 4. < a < 8.2); kit.keyval(mi, '圈强'+nm, F, [1.-float(sm((T(f)-q[-1][0]-.80)/.18)) if q and q[-1][0] < last else 1. for f, q in zip(F, P)])          # 再落脚时这一圈会挪到新的地方：挪之前要先灭干净，不然一下子黑一大片
     # 光：夕阳从左后方穿过窗棂，斜斜打在字面上
     d = np.array([.66, -.52, -.55]); L = [(bl.sun('活字日', d, 11., .9, (1., .74, .45)), 11.), (bl.area('活字补', (tl.x_of(6.)-4, -8, 6), (tl.x_of(6.), 0, 0), 6, 620, (1., .88, .76)), 620)]
     mg = M('活字窗棂料', lambda t: t.mixs(t.value(1., '棂现'), t.n('ShaderNodeBsdfTransparent', []), t.bsdf((.05, .03, .02), .8)))
