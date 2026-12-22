@@ -16,7 +16,7 @@ def mirror(N):
     cam('top', r=1, lens=100, z0=.09, dof=0, fstop=2)
     silk('silk', (.235, .004, .010), (6.4, 4.2), amp=.24, freq=1.7, seed=6, flat=.98, sub=560, rough=.30, sheen=.12)
     def f(n):
-        x, y, z = n.sep(n.co()); k = n.math('MINIMUM', 1, .965 / n.math('SQRT', x * x + y * y + 1e-6)); uv = n.xyz(x * k * .49 + .5, y * k * .49 + .5, 0)      # 最外一圈取 .965 处的颜色：照片边上露着白底
+        x, y, z = n.sep(n.co()); r = n.math('SQRT', x * x + y * y + 1e-6); k = n.math('MINIMUM', 1, (1.93 - r) / r); uv = n.xyz(x * k * .49 + .5, y * k * .49 + .5, 0)      # 照片最边上露着白底：r 超过 .965 的地方往回对折着取色
         c = n.img(f'{TEX}/mirror.jpg', uv, ext='EXTEND'); l = n.bw(c)
         metal = l.step(.10, .34); r_ = n.noise(None, 26, 4, .6)
         c2 = n.mix(n.hsv(c, s=.9, v=.9), n.hsv(c, s=1.45, v=1.7), metal)
