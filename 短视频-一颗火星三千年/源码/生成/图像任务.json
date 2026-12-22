@@ -1,0 +1,263 @@
+[
+ {
+  "name": "p2_relief",
+  "prompt": "Macro photograph of the surface of an ancient Chinese Shang dynasty ritual bronze vessel, dark green verdigris patina, densely covered with intricate raised leiwen square-spiral patterns and symmetrical taotie motifs, sharp cast relief. In the center, cast in high relief as part of the bronze, is the boxy creature from the reference image: one very wide rectangular blocky body with no separate head, two small vertical rectangular eyes set wide apart, two short stubby block arms, four short stubby legs, two curled ram horns, a fluffy wool tuft on top. Its eyes are closed, asleep, and it hugs a carp fish against its belly. Everything is made of the same aged green bronze. Dramatic raking side light, deep shadows in the grooves, ultra detailed.",
+  "w": 1920,
+  "h": 1088,
+  "seed": 11,
+  "refs": [
+   "work/ref_horn_s.png"
+  ]
+ },
+ {
+  "name": "p1_wide",
+  "prompt": "A colossal ancient Chinese Shang dynasty square bronze ritual vessel with four ram heads with curled horns on its corners, the Four-Goat Square Zun, green verdigris patina, intricate leiwen patterns, standing on a carved stone altar in the center of a vast dark ancient temple hall. Strong shafts of warm golden light fall from the upper right through drifting dust, giant carved bronze columns and stone reliefs on both sides, hanging silk banners, burning oil lamps, symmetrical composition, eye level, epic cinematic film still, rich detail everywhere.",
+  "w": 1920,
+  "h": 1088,
+  "seed": 5,
+  "refs": []
+ },
+ {
+  "name": "p4_army",
+  "prompt": "Endless ranks of life-size Qin dynasty terracotta warriors standing in formation inside an excavated earthen pit, front view, facing the camera, symmetrical, very low camera angle near the ground, an empty dusty earthen floor in the foreground center, clay armor with fine rivets, individual faces with mustaches and topknots, warm shafts of light from above, floating dust, cinematic film still, photorealistic, extremely rich detail.",
+  "w": 1920,
+  "h": 1088,
+  "seed": 7,
+  "refs": []
+ },
+ {
+  "name": "p5_mural",
+  "prompt": "A very wide Tang dynasty Dunhuang Mogao cave mural, graceful flying apsaras with long swirling ribbons playing pipa and flute among swirling auspicious clouds, lotus blossoms, jeweled trees and distant palace towers, flat mineral pigments of azurite blue, malachite green, cinnabar red and ochre with gold leaf, aged plaster with fine cracks and flaking paint, warm light, every inch richly painted.",
+  "w": 2560,
+  "h": 1088,
+  "seed": 3,
+  "refs": []
+ },
+ {
+  "name": "p6_wide",
+  "prompt": "A Thousand Li of Rivers and Mountains, Song dynasty blue-green landscape painting on aged golden silk, layered azurite blue and malachite green peaks with golden outlines, winding river with small sailing boats, waterfalls, pine trees, pavilions and bridges, drifting mist, white cranes, panoramic, extremely rich fine brushwork.",
+  "w": 2560,
+  "h": 1088,
+  "seed": 4,
+  "refs": []
+ },
+ {
+  "name": "p7_pattern",
+  "prompt": "Flat orthographic scan of a Ming dynasty blue and white porcelain painting, cobalt blue underglaze on pure white glaze, a mighty five-clawed dragon chasing a flaming pearl over great curling sea waves and swirling clouds, dense breaking wave crests along the bottom, lotus scroll border along the top, hand painted brush strokes with cobalt pooling, no perspective, continuous horizontal frieze.",
+  "w": 2560,
+  "h": 1088,
+  "seed": 6,
+  "refs": []
+ },
+ {
+  "name": "p9_night",
+  "prompt": "Night festival in an ancient Chinese town, a grand multi-tiered city gate tower and pagodas outlined with warm lights, hundreds of red lanterns, a river with stone arch bridge and glowing reflections, a dense cheering crowd seen from behind in the foreground as dark silhouettes, golden molten iron sparks raining down in the distance, deep blue night sky, smoky golden haze, epic wide shot, cinematic, extremely rich detail.",
+  "w": 1920,
+  "h": 1088,
+  "seed": 8,
+  "refs": []
+ },
+ {
+  "name": "p10_print",
+  "prompt": "Traditional Chinese Yangliuqing New Year woodblock print, in the center the boxy creature from the reference image: one very wide rectangular blocky body with no separate head, two small vertical rectangular eyes set wide apart, two short stubby block arms, four short stubby legs, two curled ram horns, a fluffy wool tuft on top in orange with golden horns, smiling with rosy cheeks, joyfully hugging a huge red carp, surrounded by pink lotus flowers, green lotus leaves, lotus pods and peonies, golden swirling clouds, bats and coins, ornate red and gold decorative border, flat vivid colors, bold black outlines, festive, symmetrical, extremely rich detail.",
+  "w": 1920,
+  "h": 1088,
+  "seed": 9,
+  "refs": [
+   "work/ref_horn_s.png"
+  ]
+ },
+ {
+  "name": "s_deer",
+  "prompt": "One white deer, the Nine-Colored Deer of Dunhuang, leaping at full gallop to the right, strict side profile, front legs stretched forward and hind legs stretched back, white body with rows of colorful spots in azurite, malachite, cinnabar and ochre, tall elegant branching antlers, long arched neck, Tang dynasty Dunhuang mural painting style, flat mineral pigments of azurite blue, malachite green, cinnabar red, ochre and gold leaf, fine reddish-brown ink outlines, slightly aged pigment texture, full body, isolated on a plain solid flat bright green background, nothing else in the picture, no text, no border.",
+  "w": 1280,
+  "h": 896,
+  "seed": 21,
+  "refs": []
+ },
+ {
+  "name": "s_apsara1",
+  "prompt": "One graceful flying apsara (feitian) flying horizontally to the right, playing a pipa, very long swirling colorful silk ribbons trailing behind to the left, Tang dynasty Dunhuang mural painting style, flat mineral pigments of azurite blue, malachite green, cinnabar red, ochre and gold leaf, fine reddish-brown ink outlines, slightly aged pigment texture, full figure, isolated on a plain solid flat bright green background, nothing else in the picture, no text, no border.",
+  "w": 1280,
+  "h": 896,
+  "seed": 22,
+  "refs": []
+ },
+ {
+  "name": "s_apsara2",
+  "prompt": "One graceful flying apsara (feitian) descending diagonally to the left, scattering flower petals from a tray, very long swirling colorful silk ribbons trailing up behind, Tang dynasty Dunhuang mural painting style, flat mineral pigments of azurite blue, malachite green, cinnabar red, ochre and gold leaf, fine reddish-brown ink outlines, slightly aged pigment texture, full figure, isolated on a plain solid flat bright green background, nothing else in the picture, no text, no border.",
+  "w": 1280,
+  "h": 896,
+  "seed": 23,
+  "refs": []
+ },
+ {
+  "name": "s_clouds",
+  "prompt": "Four separate stylized Chinese auspicious xiangyun clouds with curling spirals and long tails, arranged in a two by two grid with wide gaps, Tang dynasty Dunhuang mural painting style, flat mineral pigments of azurite blue, malachite green, cinnabar red, ochre and gold leaf, fine reddish-brown ink outlines, slightly aged pigment texture, isolated on a plain solid flat bright green background, nothing else in the picture, no text, no border.",
+  "w": 1152,
+  "h": 1152,
+  "seed": 24,
+  "refs": []
+ },
+ {
+  "name": "s_lotus",
+  "prompt": "One fully open lotus blossom seen from slightly above, many layered pink, white and azurite petals with gold rims, golden seed pod in the center, Tang dynasty Dunhuang mural painting style, flat mineral pigments of azurite blue, malachite green, cinnabar red, ochre and gold leaf, fine reddish-brown ink outlines, slightly aged pigment texture, isolated on a plain solid flat bright green background, nothing else in the picture, no text, no border.",
+  "w": 896,
+  "h": 896,
+  "seed": 25,
+  "refs": []
+ },
+ {
+  "name": "s_instr",
+  "prompt": "Four ancient Chinese musical instruments floating separately in a two by two grid with wide gaps, each tied with fluttering colorful silk ribbons: a pipa lute, a red waist drum, a phoenix-headed konghou harp, a sheng mouth organ, Tang dynasty Dunhuang mural painting style, flat mineral pigments of azurite blue, malachite green, cinnabar red, ochre and gold leaf, fine reddish-brown ink outlines, slightly aged pigment texture, isolated on a plain solid flat bright green background, nothing else in the picture, no text, no border.",
+  "w": 1152,
+  "h": 1152,
+  "seed": 26,
+  "refs": []
+ },
+ {
+  "name": "s_peakA",
+  "prompt": "One tall cluster of steep mountain peaks in the style of the Song dynasty painting A Thousand Li of Rivers and Mountains, bright azurite blue and malachite green with fine golden outlines, gongbi brushwork, tiny pavilions and pine trees on the ridges, a thin waterfall, the base is flat and fades to ochre, whole mountain visible from base to summit, isolated on a plain solid flat pure white background, nothing else in the picture, no shadow, no text, no border.",
+  "w": 1024,
+  "h": 1152,
+  "seed": 31,
+  "refs": []
+ },
+ {
+  "name": "s_peakB",
+  "prompt": "One wide mountain range with five overlapping peaks in the style of the Song dynasty painting A Thousand Li of Rivers and Mountains, bright azurite blue and malachite green with fine golden outlines, gongbi brushwork, a winding path, a small village and pine groves at the foot, the base is flat and fades to ochre, whole range visible, isolated on a plain solid flat pure white background, nothing else in the picture, no shadow, no text, no border.",
+  "w": 1408,
+  "h": 896,
+  "seed": 32,
+  "refs": []
+ },
+ {
+  "name": "s_peakC",
+  "prompt": "One slender dramatic leaning rock peak in the style of the Song dynasty painting A Thousand Li of Rivers and Mountains, bright azurite blue and malachite green with fine golden outlines, gongbi brushwork, a temple pavilion on top and a wooden bridge at the foot, the base is flat and fades to ochre, whole mountain visible, isolated on a plain solid flat pure white background, nothing else in the picture, no shadow, no text, no border.",
+  "w": 896,
+  "h": 1152,
+  "seed": 33,
+  "refs": []
+ },
+ {
+  "name": "s_crane",
+  "prompt": "One red-crowned crane flying to the right with wings fully spread, side view, Song dynasty gongbi painting, white feathers, black neck and black wing tips, red crown, fine golden outlines, isolated on a plain solid flat bright green background, nothing else in the picture, no text, no border.",
+  "w": 1152,
+  "h": 832,
+  "seed": 34,
+  "refs": []
+ },
+ {
+  "name": "s_boat",
+  "prompt": "One small Song dynasty wooden sailing boat with a tall bamboo-ribbed sail and an awning, side view, gongbi painting with golden outlines, isolated on a plain solid flat pure white background, nothing else in the picture, no shadow, no text, no border.",
+  "w": 896,
+  "h": 896,
+  "seed": 35,
+  "refs": []
+ },
+ {
+  "name": "s_wave",
+  "prompt": "One gigantic curling ocean wave seen from the front, towering and breaking towards the viewer, with many white foam claws and spiral crests, traditional Chinese blue and white porcelain painting style mixed with Song dynasty blue-green painting, cobalt and azurite blue with fine golden outlines, the wave fills the width of the picture and its base is flat, isolated on a plain solid flat pure white background, nothing else in the picture, no shadow, no text, no border.",
+  "w": 1536,
+  "h": 896,
+  "seed": 71,
+  "refs": []
+ },
+ {
+  "name": "p4b_side",
+  "prompt": "Very wide side view along endless rows of life-size Qin dynasty terracotta warriors and terracotta horses standing in an excavated earthen trench, all facing right, rammed earth wall behind them, dusty golden light shafts, floating dust, cinematic film still, photorealistic, extremely rich detail.",
+  "w": 2560,
+  "h": 1088,
+  "seed": 41,
+  "refs": []
+ },
+ {
+  "name": "p8_study",
+  "prompt": "Elegant Ming dynasty scholar's study interior, a carved rosewood table across the bottom of the picture with an empty table top in the center, latticed window with soft daylight and bamboo outside, hanging ink scrolls, shelves full of ceramics, books and scrolls, a bronze incense burner with curling smoke, brushes, warm cinematic film still, shallow depth of field, photorealistic, rich detail.",
+  "w": 1920,
+  "h": 1088,
+  "seed": 42,
+  "refs": []
+ },
+ {
+  "name": "s_bwdragon",
+  "prompt": "One long five-clawed Chinese dragon flying to the right, whole undulating body with scales, fierce whiskered face, Ming dynasty blue and white porcelain painting, cobalt blue brush strokes with pooling, isolated on a plain solid flat pure white background, nothing else in the picture, no shadow, no text, no border.",
+  "w": 1536,
+  "h": 768,
+  "seed": 43,
+  "refs": []
+ },
+ {
+  "name": "p_puppet",
+  "prompt": "A traditional Chinese shadow puppet theater screen seen from the front, a huge glowing warm cream cotton screen lit from behind fills the picture, colorful translucent cut-leather scenery on it: ornate palace eaves and red pillars on the left, a twisted pine tree and rocks on the right, a carved table, swirling clouds at the top, waves along the bottom, the center is empty, dark carved wooden frame at the edges, extremely rich detail.",
+  "w": 1920,
+  "h": 1088,
+  "seed": 44,
+  "refs": []
+ },
+ {
+  "name": "s_pupmon",
+  "prompt": "A traditional Chinese shadow puppet made of translucent dyed leather with intricate cut-out flower and cloud patterns, depicting the boxy creature from the reference image: one very wide rectangular blocky body with no separate head, two small vertical rectangular eyes set wide apart, two short stubby block arms, four short stubby legs in a row, two curled golden ram horns, a fluffy white wool tuft on top. Orange body, golden horns, black outlines, jointed limbs, flat, isolated on a plain solid flat pure white background, nothing else in the picture, no shadow, no text, no border.",
+  "w": 1024,
+  "h": 896,
+  "seed": 46,
+  "refs": [
+   "work/ref_horn_s.png"
+  ]
+ },
+ {
+  "name": "s_fish",
+  "prompt": "A giant glowing Chinese carp lantern, strict side view facing right, made of red, orange and gold translucent silk over a bamboo frame, brightly lit from within, detailed golden scales, big round eye, long flowing translucent fins and a huge flowing tail, isolated on a plain solid pure black background, nothing else in the picture.",
+  "w": 1536,
+  "h": 896,
+  "seed": 47,
+  "refs": []
+ },
+ {
+  "name": "p9b_sky",
+  "prompt": "Epic high aerial view over a vast ancient Chinese city at night during the Lantern Festival, thousands of red and golden lights along canals and rooftops, pagodas, hundreds of floating sky lanterns, enormous golden willow fireworks filling the deep blue sky, glowing smoke, reflections on the river, cinematic, extremely rich detail.",
+  "w": 2560,
+  "h": 1088,
+  "seed": 48,
+  "refs": []
+ },
+ {
+  "name": "p4c_a",
+  "prompt": "Close-up of three Qin dynasty terracotta warrior statues standing shoulder to shoulder, seen from slightly below, facing the camera, heads and armored shoulders filling the frame, stern faces with mustaches and topknots, weathered reddish clay with fine cracks and dust, their eyes are wide open and are smooth blank round white eyeballs without any iris or pupil, more warriors out of focus behind them, earthen pit, warm shafts of light from above, floating dust, cinematic film still, photorealistic, extremely rich detail.",
+  "w": 1920,
+  "h": 1088,
+  "seed": 61,
+  "refs": []
+ },
+ {
+  "name": "p10_fix_r",
+  "prompt": "Edit this Chinese woodblock print. Keep everything else exactly the same: same lines, same colors, same composition, same flowers, same monster, same fish body and head. Remove the big red tail fin that sticks out on the right side in front of the mouth of the fish, and show green lotus leaves and stems on cream paper in its place. Remove the orange furry animal sitting in the golden clouds, leave only the golden clouds there. Replace the golden coin with a green lotus pod.",
+  "w": 960,
+  "h": 1088,
+  "seed": 3,
+  "refs": [
+   "work/ref_print_r.png"
+  ]
+ },
+ {
+  "name": "s_monkey2",
+  "prompt": "A flat two-dimensional traditional Chinese shadow puppet, piying, of the Monkey King Sun Wukong, drawn in exactly the same flat style as the reference images: bold black outlines, thin flat translucent dyed leather, bright red, green and golden yellow, dense carved lace patterns of flowers and clouds cut through it. Full body in strict side profile facing left, a monkey face with a red and white heart-shaped opera mask and a round golden eye, a golden crown with two very long pheasant tail feathers sweeping backwards, golden scale armor, a tiger skin skirt, red trousers, black boots, one knee lifted, one arm stretched out to the left with a closed fist, a long tail. Completely flat like a paper cut-out, no shading, no volume, isolated on a plain solid flat pure white background, nothing else in the picture, no shadow, no text, no border.",
+  "w": 1024,
+  "h": 1152,
+  "seed": 71,
+  "refs": [
+   "work/ref_pup_b.png",
+   "work/ref_pup_a.png"
+  ]
+ },
+ {
+  "name": "p5b_mural",
+  "prompt": "A very wide Tang dynasty Dunhuang Mogao cave mural in exactly the same painting style, color palette and aged plaster as the reference image, but showing a completely different scene: heavenly music and dance on a jeweled terrace above a lotus pond. In the center a dancer whirls with very long ribbons, on both sides rows of small seated musicians play drums, harps, flutes and lutes, floating lotus thrones, jeweled trees, white cranes and swirling azurite clouds between them, distant palace towers at the top, flat mineral pigments of azurite blue, malachite green, cinnabar red and ochre with gold leaf, fine cracks and flaking paint, even warm light, every inch richly painted, no text.",
+  "w": 2560,
+  "h": 1088,
+  "seed": 21,
+  "refs": [
+   "work/ref_mural.png"
+  ]
+ }
+]

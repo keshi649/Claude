@@ -1,0 +1,38 @@
+[
+ {
+  "name": "g1",
+  "seed": 11,
+  "key": "D major",
+  "prompt": "Playful epic Chinese adventure score, 120 bpm, driving pipa ostinato, plucked guzheng, pizzicato strings, taiko and tanggu drums, woodblocks, bright dizi flute melody, pentatonic, mischievous and heroic, animated film soundtrack, instrumental, no vocals, high quality cinematic studio recording, wide stereo, punchy drums",
+  "lyrics": "[Intro - pipa ostinato, drums enter]\n\n[Verse - pipa and guzheng groove, taiko]\n\n[Verse - dizi melody on top]\n\n[Pre-Chorus - strings build]\n\n[Chorus - full orchestra, erhu melody]\n\n[Outro]",
+  "dur": 52,
+  "bpm": 120
+ },
+ {
+  "name": "g2",
+  "seed": 12,
+  "key": "B minor",
+  "prompt": "Chinese cinematic action score, 120 bpm, war drums, staccato strings, pipa tremolo riff, guzheng glissando, xiao and dizi, building momentum, animated blockbuster soundtrack, pentatonic, instrumental, no vocals, high quality cinematic studio recording, wide stereo, punchy drums",
+  "lyrics": "[Intro - pipa ostinato, drums enter]\n\n[Verse - pipa and guzheng groove, taiko]\n\n[Verse - dizi melody on top]\n\n[Pre-Chorus - strings build]\n\n[Chorus - full orchestra, erhu melody]\n\n[Outro]",
+  "dur": 52,
+  "bpm": 120
+ },
+ {
+  "name": "f1",
+  "seed": 21,
+  "key": "D major",
+  "prompt": "Triumphant Chinese New Year festival anthem, 120 bpm, soaring suona and erhu melody, full Chinese orchestra with western symphony, thunderous big drums, bright cymbals and gongs, brass, choir pads, joyful, heroic, fireworks, grand finale, instrumental, no vocals, high quality cinematic studio recording, wide stereo, punchy drums",
+  "lyrics": "[Chorus - suona hook, full orchestra, big drums, gongs]\n\n[Chorus - bigger, choir]\n\n[Bridge - pipa solo]\n\n[Final Chorus - triumphant]\n\n[Outro - single gong, soft bells]",
+  "dur": 52,
+  "bpm": 120
+ },
+ {
+  "name": "o3",
+  "seed": 43,
+  "key": "D major",
+  "dur": 24,
+  "bpm": 120,
+  "prompt": "Chinese lion dance percussion mixed with Peking opera luogu, 120 bpm, tanggu drum, naobo cymbals, bent opera gong, woodblock, suona stab, shadow puppet theatre, playful fight, percussion ensemble, instrumental, no vocals, punchy, high quality studio recording",
+  "lyrics": "[Percussion - gong and cymbals groove]\n\n[Percussion - faster]\n\n[Final hit]"
+ }
+]

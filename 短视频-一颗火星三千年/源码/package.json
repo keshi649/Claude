@@ -1,0 +1,7 @@
+{
+  "name": "huoxing-sanqiannian",
+  "private": true,
+  "description": "小怪穿过三千年：three.js + 无头 Chromium 逐帧渲染",
+  "scripts": { "render": "node render.js" },
+  "dependencies": { "three": "0.186.1" }
+}
