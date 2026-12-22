@@ -85,7 +85,7 @@ def linear(n, f):
     return im
 
 # ---------------------------------------------------------------- 字
-ANG = (-33.0, -11.0, 11.0, 33.0); GAP = 40.0
+ANG = (-33.0, -11.0, 11.0, 33.0); GAP, SIZE = 46.0, 94.0      # 每一镜都一样大、一样远：字和圆一起锁住
 @cache
 def glyph(ch, size, font='NotoSerifSC-Bold.otf'):
     ss = 4; f = ImageFont.truetype(f'{FT}/{font}', int(size * ss)); w = int(size * ss * 1.6); im = Image.new('L', (w, w), 0); d = ImageDraw.Draw(im); x0, y0, x1, y1 = d.textbbox((0, 0), ch, font=f); em = size * ss; d.text((w / 2 - em / 2, w / 2 - em * .62 - em * .26), ch, font=f, fill=255); a = np.asarray(im, np.float32) / 255; ys, xs = np.nonzero(a > .5); return np.roll(a, (int(w / 2 - (ys.min() + ys.max()) / 2), int(w / 2 - (xs.min() + xs.max()) / 2)), (0, 1))
@@ -93,15 +93,11 @@ def glyph(ch, size, font='NotoSerifSC-Bold.otf'):
 def place(ch, slot, size):
     """把一个字放到圆的上沿：字底贴着圆，按所在角度转过去。"""
     ss = 4; g = glyph(ch, 120); w = g.shape[0]; k = size / 120 / ss; t = math.radians(ANG[slot]); r = R + GAP + size / 2; px_, py_ = CX + r * math.sin(t), CY - r * math.cos(t); co, si = math.cos(t) * k, math.sin(t) * k; M = np.array([[co, -si, px_ - .5 - co * w / 2 + si * w / 2], [si, co, py_ - .5 - si * w / 2 - co * w / 2]], np.float32); g = cv2.GaussianBlur(g, (0, 0), max(.01, .42 / k)); return np.clip(cv2.warpAffine(g, M, (W, H), flags=cv2.INTER_LINEAR), 0, 1)
-SIZE0, SIZE1 = 90.0, 104.0
-def textsize(g):
-    """每切一个镜头字就大一点点，最后一镜停住。"""
-    i0 = ORDER.index('tulou'); i1 = ORDER.index('gate'); i = min(ORDER.index(SHOTAT[min(g, TOTAL - 1)]), i1); return round(SIZE0 + (SIZE1 - SIZE0) * (i - i0) / (i1 - i0), 1)
 def titles(im, g):
     n = SHOTAT[g]; M = np.zeros((H, W), np.float32)
     for ch, slot, t0, t1 in TEXT:
         if not t0 <= g < t1: continue
-        q = g - t0; s = textsize(g)
+        q = g - t0; s = SIZE
         if ch == '圆':                                                  # 慢慢显出来；四个字凑齐的那一拍跳一下
             a = ease(q, -1, 14); k = g - T0['caisson']; s = round(s * (1 + .15 * max(0, 1 - k / 5)), 1) if 0 <= k < 5 else s
         elif n == 'gate': a = ease(q, -1, 7); s = round(s * (1 + .10 * (1 - ease(q, -1, 9))), 1)
@@ -128,7 +124,8 @@ def frame(g, clean=False):
     im = titles(im, g); w = label('甜菜', 27, 'NotoSerifSC-SemiBold.otf', .22); im = stamp(im, w, 1824 - w.shape[1], 58, (1, .985, .95), .62, .9)
     if n == 'gate':
         a = ease(f, 100, 116)
-        if a > 0: w = label('甜菜 出品', 25, 'NotoSerifSC-SemiBold.otf', .30); im = stamp(im, w, CX - w.shape[1] / 2, 1000 - w.shape[0] / 2, (.10, .09, .13), .85 * a)
+        if a > 0:
+            for t, z, y, tr in (('甜菜 出品', 28, 966, .30), ('画面、配乐、音效：Claude 用代码生成', 20, 1006, .10)): w = label(t, z, 'NotoSerifSC-SemiBold.otf', tr); im = stamp(im, w, CX - w.shape[1] / 2, y - w.shape[0] / 2, (.10, .09, .13), .85 * a)
     return look.grain(im, g, .013)
 def job(g): return (np.clip(frame(g), 0, 1) * 255 + .5).astype(np.uint8).tobytes()
 def gs(s):

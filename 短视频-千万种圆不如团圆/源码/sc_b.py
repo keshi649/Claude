@@ -121,7 +121,7 @@ def lotus(N):
     def pond(n):
         w = n.noise(n.map(n.co(), scale=(1, 1.5, 1)), 1.6, 3, .5, w=value(n, lambda f: f * .03, N))
         g = n.bsdf(base=(.006, .030, .028), rough=.04, spec=.7, ior=1.33, normal=n.bump(w, .5, .06))
-        return n.mixs(g, n.transparent((.30, .50, .43)), .70)
+        return n.mixs(g, n.mixs(n.transparent((.60, .74, .68)), n.transparent((.96, 1, .98)), n.raypath('Is Shadow Ray')), .76)      # 光进水不染色，只在看出来的时候偏一点绿，锦鲤才是红白的
     plane('pond', 12, mat('pond', pond), loc=(0, 0, -.02))
     plane('deep', 14, mat('deep', lambda n: n.bsdf(base=n.mix((.004, .022, .020), (.012, .05, .036), n.noise(None, 1.2, 4)), rough=1)), loc=(0, 0, -.9))
     def koi(seed, x, y, rot, s, v, z=-.16):
@@ -317,10 +317,15 @@ def coin(N):
     plane('table', 12, phmat('wood', 'old_planks_02', scale=.30, val=.38, bump=.03, tint=(1, .85, .7)))
     # 旁边几摞，同一个模子
     rng = R(4)
-    for k in range(4): inst(ob, (-2.15 - .02 * k + rng.uniform(-.05, .05), 1.25 - k * .02 + rng.uniform(-.05, .05), .01 + .11 * k), (rng.uniform(-.03, .03), rng.uniform(-.03, .03), rng.uniform(0, 6)), .92)
+    ul = [inst(ob, (-2.15 - .02 * k + rng.uniform(-.05, .05), 1.25 - k * .02 + rng.uniform(-.05, .05), .01 + .11 * k), (rng.uniform(-.03, .03), rng.uniform(-.03, .03), rng.uniform(0, 6)), .92) for k in range(4)]
     for k in range(5): inst(ob, (2.12 + rng.uniform(-.08, .08), -.98 + rng.uniform(-.08, .08), .01 + .11 * k), (rng.uniform(-.05, .05), rng.uniform(-.05, .05), rng.uniform(0, 6)), .92)
     inst(ob, (1.72, .95, .06), (.10, -.08, 1), .92)
-    world(hdri='brown_photostudio_02', strength=.10); sweep(N, (-3.6, -1.6), (-.6, 3.4), 230, .4, 4300, 1.5, size_y=1.2); area((3, -2.2, 2.4), 18, 1.4, 8000, (0, 0, 0))
+    world(hdri='brown_photostudio_02', strength=.10); lt = sweep(N, (-3.6, -1.6), (-.6, 3.4), 520, .5, 4300, 2.5, size_y=1.6)
+    # 左上那摞正好在扫光的镜面反射位置，会白成一片：不让这盏灯照它，另给一盏侧光
+    ex = bpy.data.collections.new('ex')
+    for o in ul: ex.objects.link(o)
+    for q in ex.collection_objects: q.light_linking.link_state = 'EXCLUDE'
+    lt.light_linking.receiver_collection = ex; area((-5.4, 2.6, 2.2), 260, .8, 4300, (-2.1, 1.2, .3)); area((3, -2.2, 2.4), 18, 1.4, 8000, (0, 0, 0))
 
 @shot(spp=36, scale=.85)
 def bowl(N):
