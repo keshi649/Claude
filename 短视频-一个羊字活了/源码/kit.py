@@ -29,15 +29,16 @@ def show(ob, frames, on):
     for f, v in zip(frames, on): ob.hide_render = not v; ob.keyframe_insert('hide_render', frame=f)
 
 class Cam:
+    X = None
     """镜头：对着小羊旁边一点，按 (目标偏移 xyz, 距离, 方位角, 俯仰角, 焦距, 光圈, 翻滚) 的关键点走"""
     def __init__(s, run, ks, lens=50): s.run = run; import tl; s.f = tl.pch([(t, *v) for t, v in ks]); s.ob = bl.camera(lens, .4)
     def jz(s, t):
         return float(np.mean([max(s.run.body(t+q)['z'], 0) for q in np.linspace(-.12, .12, 7)]))
     def at(s, t, X=None):
-        import tl; tx, ty, tz, D, az, el, lens, fs, roll = s.f(t); x = tl.x_of(t) if X is None else X; gz = float(np.mean([tl.ground(x+k) for k in (-1.4, -.7, 0, .7, 1.4)])); tg = np.array([x+tx, ty, gz+tz+.62*(s.jz(t) if t > 3.6 else 0)]); a, e = np.radians(az), np.radians(el)
+        import tl; tx, ty, tz, D, az, el, lens, fs, roll = s.f(t); x = tl.x_of(t) if X is None else X; gz = float(np.mean([tl.ground(x+k) for k in (-1.4, -.7, 0, .7, 1.4)])); tg = np.array([x+tx, ty, gz+tz+.62*(s.jz(t) if t > 3.6 and X is None else 0)]); a, e = np.radians(az), np.radians(el)
         return tg+D*np.array([np.sin(a)*np.cos(e), -np.cos(a)*np.cos(e), np.sin(e)]), tg, lens, fs, np.radians(roll)
     def key(s, f, t, focus):
-        p, tg, lens, fs, roll = s.at(t); hit = max((a for a in s.run.lands if a <= t), default=-9.); q = t-hit; dz = -.020*np.exp(-11*q)*np.sin(34*q)*(t > 2.); w = np.array([np.sin(t*1.9+.4)+.5*np.sin(t*4.3), 0, np.sin(t*2.3)+.5*np.sin(t*5.1+1.)])*.010
+        p, tg, lens, fs, roll = s.at(t, s.X); hit = max((a for a in s.run.lands if a <= t), default=-9.); q = t-hit; dz = -.020*np.exp(-11*q)*np.sin(34*q)*(t > 2.)*(s.X is None); w = np.array([np.sin(t*1.9+.4)+.5*np.sin(t*4.3), 0, np.sin(t*2.3)+.5*np.sin(t*5.1+1.)])*.010
         bl.look(s.ob, p+w+[0, 0, dz], np.array(tg)+[0, 0, dz*.7]+w*.4, roll); s.ob.keyframe_insert('location', frame=f); 
         q = s.ob.rotation_quaternion
         if hasattr(s, 'q0') and q.dot(s.q0) < 0: s.ob.rotation_quaternion = -q
@@ -118,16 +119,24 @@ def rbox(sx, sy, sz, b=.012):
     for k in (0, 1):
         for i in range(4): j = (i+1) % 4; F.append((4*k+i, 4*k+4+i, 4*k+4+j, 4*k+j))
     return np.array(P), F
-def gobo(name, loc, target, w, h, nx, ny, bar=.10, ring=True):
-    """真的窗棂：挡在太阳前面，把格子影子投进布景；镜头看不见"""
+def gobo(name, loc, target, w, h, nx, ny, bar=.10, ring=True, clear=None):
+    """真的窗棂：挡在太阳前面，把格子影子投进布景；镜头看不见。clear=(i0, i1, j0, j1)：中间这几格打通，留一大块亮处"""
     P, F = [], []
     def bx(x0, x1, y0, y1): k = len(P); P.extend([(x0, y0, 0), (x1, y0, 0), (x1, y1, 0), (x0, y1, 0)]); F.append((k, k+1, k+2, k+3))
     cx, cy = w/nx, h/ny
-    for i in range(nx+1): x = -w/2+i*cx; bx(x-bar/2, x+bar/2, -h/2, h/2)
-    for j in range(ny+1): y = -h/2+j*cy; bx(-w/2, w/2, y-bar/2, y+bar/2)
+    i0, i1, j0, j1 = clear or (0, 0, 0, 0)
+    for i in range(nx+1):
+        x = -w/2+i*cx
+        if i0 < i < i1: bx(x-bar/2, x+bar/2, -h/2, -h/2+j0*cy); bx(x-bar/2, x+bar/2, -h/2+j1*cy, h/2)
+        else: bx(x-bar/2, x+bar/2, -h/2, h/2)
+    for j in range(ny+1):
+        y = -h/2+j*cy
+        if j0 < j < j1: bx(-w/2, -w/2+i0*cx, y-bar/2, y+bar/2); bx(-w/2+i1*cx, w/2, y-bar/2, y+bar/2)
+        else: bx(-w/2, w/2, y-bar/2, y+bar/2)
     if ring:
         for i in range(nx):
             for j in range(ny):
+                if i0 <= i < i1 and j0 <= j < j1: continue
                 x, y = -w/2+(i+.5)*cx, -h/2+(j+.5)*cy; a, b = cx*.27, cy*.27; t = bar*.62
                 bx(x-a, x+a, y-b-t/2, y-b+t/2); bx(x-a, x+a, y+b-t/2, y+b+t/2); bx(x-a-t/2, x-a+t/2, y-b, y+b); bx(x+a-t/2, x+a+t/2, y-b, y+b)
                 bx(x-t/2, x+t/2, y-cy/2, y-b); bx(x-t/2, x+t/2, y+b, y+cy/2); bx(x-cx/2, x-a, y-t/2, y+t/2); bx(x+a, x+cx/2, y-t/2, y+t/2)

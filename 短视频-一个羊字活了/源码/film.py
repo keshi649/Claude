@@ -8,7 +8,7 @@ from gait import ease
 from lamb_bl import Lamb
 
 ORDER = ['ink', 'type', 'bowl', 'silk', 'lac', 'cut', 'lamp']
-SEE = dict(ink=(-1, 4.9), type=(2.7, 9.3), bowl=(6.3, 13.5), silk=(10.7, 17.3), lac=(15.0, 19.0), cut=(17.0, 21.2), lamp=(19.2, 24.7))     # 每段布景什么时候可能被镜头看见
+SEE = dict(ink=(-1, 4.9), type=(2.7, 9.3), bowl=(6.3, 13.5), silk=(10.7, 17.3), lac=(15.0, 19.0), cut=(17.0, 23.4), lamp=(19.2, 24.7))     # 每段布景什么时候可能被镜头看见
 STYLE = [('ink', -1, 4.), ('wood', 4., 8.), ('porcelain', 8., 12.), ('wool', 12., 16.), ('pearl', 16., 18.), ('paper', 18., tl.BREAK), ('lantern', tl.BREAK, 27.)]
 GLOW = dict(wood=(1., .55, .18), porcelain=(.35, .65, 1.), wool=(1., .85, .55), pearl=(.5, .95, .85), paper=(1., .25, .15), lantern=(1., .6, .2))
 def weight(z, t):
@@ -32,7 +32,7 @@ def blink(t):
 def extra(t):
     """开场：甩甩头、看珠子、蹲一下再冲出去"""
     e = {}; sh = float(ease(t, 1.15, 1.25)*(1-ease(t, 1.45, 1.62))); e['headroll'] = .30*sh*np.sin(2*np.pi*(t-1.15)*7); e['ear'] = .55*sh*np.sin(2*np.pi*(t-1.15)*7+1.)
-    e['crouch'] = float(ease(t, 1.66, 1.88)*(1-ease(t, 1.94, 2.08)))*1.; e['neck'] = -.22*float(ease(t, 1.5, 1.7)*(1-ease(t, 1.95, 2.1))); return e
+    e['crouch'] = float(ease(t, 1.66, 1.88)*(1-ease(t, 1.94, 2.08)))*1.; e['neck'] = -.22*float(ease(t, 1.5, 1.7)*(1-ease(t, 1.95, 2.1)))+.24*float(ease(t, 21.12, 21.40)*(1-ease(t, 21.56, 21.86))); return e
 def lamb(c, style, a, b):
     m = {**LM.common(), **getattr(LM, style)()}; F, T = c.frames, c.T; st0 = style != 'ink' and any(abs(T(f)-a) < .45 for f in F); st1 = style != 'lantern' and any(abs(T(f)-b) < .45 for f in F)
     L = Lamb(c.npz, style, mats=m)
@@ -53,6 +53,14 @@ def lamb(c, style, a, b):
     for k, o in L.p.items():
         kind = next((q for q in X if k.startswith(q)), None)
         if st0 or st1: x = X.get(kind, None); on = [(e0 < 1.15 and e1 > -.75) if (x is None or kind in ('horn', 'ear')) else (e0 < x < e1) for e0, e1 in zip(ed0, ed1)]; kit.hidekeys(o, F, on)
+    if style == 'ink':
+        for k in ('body', 'horn', 'ear', 'lid'): kit.keyval(m[k], '现', F, [float(ease(T(f), 1.12, 1.27)) for f in F]); kit.keyval(m[k], '底', F, [.95*float(ease(T(f), 1.16, 1.34)) for f in F])
+        for k, o in L.p.items():
+            t0 = next((q for p_, q in (('eye', 1.20), ('gli', 1.20), ('lid', 1.20), ('cord', 1.34), ('bell', 1.42), ('slot', 1.42), ('loop', 1.42)) if k.startswith(p_)), None)
+            if t0: kit.hidekeys(o, F, [T(f) >= t0 and (e1 > X.get(k.rstrip('LR01'), .5)) for f, e1 in zip(F, ed1)])
+    if style == 'lantern':          # 吞下珠子之前只是一盏没点的纸灯；火从嘴里滑到肚子，落地时整只亮起来
+        lit = [.30+float(ease(T(f), tl.LIT-.02, tl.LIT+.10))*(2.0+1.8*np.exp(-3.*max(T(f)-tl.LIT-.1, 0))) for f in F]; q = tl.pch([(tl.CATCH, .88, .955), (tl.CATCH+.14, .60, .88), (tl.CATCH+.28, .40, .68), (tl.LIT, .02, .56)]); P_ = np.array([q(T(f)) for f in F]); fk = [float(ease(T(f), tl.CATCH, tl.CATCH+.05))*(1.+.6*float(ease(T(f), tl.LIT, tl.LIT+.1))) for f in F]
+        for k in ('body', 'horn', 'ear', 'lid'): kit.keyval(m[k], '灯芯', F, lit); kit.keyval(m[k], '火x', F, P_[:, 0]); kit.keyval(m[k], '火z', F, P_[:, 1]); kit.keyval(m[k], '火强', F, fk)
     if style == 'wool':
         lamb_bl.wool_coat(L, LM.fleece()); L.coat = [q for q in L.coat]
         for o, md, sid in L.coat:
@@ -64,6 +72,9 @@ def lamb(c, style, a, b):
 
 # ---------- 红珠子 ----------
 LEAD, BR = 1.8, .112
+def mouth(t, dx=0.):
+    """小羊嘴边那一点（世界坐标 x、z）"""
+    s = tl.run.state(t, extra(t)); p = np.array(s['P']['head'])@np.array([.88+dx, 0, .955, 1.]); return s['x']+p[0], float(s['z'])+p[2]
 def bead_at(t):
     """红珠子的位置（全片一张表）"""
     if t < 2.35:               # 纸上：从左边滚进来，0.5 秒撞在字上，弹到右边等着
@@ -73,36 +84,47 @@ def bead_at(t):
     if 8 <= t < 11.8: hp, base = .62, .52
     if t >= 11.8: hp, base = .38, .02
     if t >= 18: hp, base = .55, .02
-    if t > 21.75: k = [(21.75, tl.x_of(21.75)+LEAD, .60), (22.0, 72.05, 1.75), (22.24, 72.12, 1.98), (22.30, 72.05, 1.93)]; return np.array([*(lambda q: (q[0], 0., q[1]))(tl.pch(k)(t))])      # 珠子高高抛起来，小羊跳起来一口吞下
+    if t > 20.55: k = [(20.55, tl.x_of(20.55)+LEAD, .55), (20.75, tl.x_of(20.75)+1.95, .95), (21.05, tl.x_of(21.05)+1.78, 2.25), (21.30, tl.x_of(21.30)+1.36, 3.02), (tl.CATCH, *mouth(tl.CATCH, .07)), (tl.CATCH+.06, *mouth(tl.CATCH+.06, -.06))]; q = tl.pch(k)(t); return np.array([q[0], 0., q[1]])      # 珠子高高抛起来，小羊跳到最高处一口吞下
     return np.array([x, -.46*(1-u), BR+.01+(base+hp*hop)*u])
 
 # ---------- 镜头 ----------
 CAM = [ # t,   偏移x  y   z   距离  方位  俯仰  焦距 光圈 翻滚
-    (0.0,  (0., .30, 0., 11.4,  0, 89, 50, 1.8, -2.5)), (.5, (0., .28, 0., 10.8, 0, 89, 50, 1.8, -2.)), (1.35, (.35, .02, 0., 7.4, 0, 88.5, 50, 1.8, 0)), (2.0, (.55, .02, 0., 6.9, 0, 87, 50, 1.8, 0)), (3.05, (1.05, .02, 0., 7.6, 0, 82, 50, 1.6, 0)),
-    (3.55, (1.05, 0, .25, 7.5, -4, 66, 50, 1.2, 0)), (4.05, (.95, 0, .70, 7.0, -12, 40, 50, 1.0, 0)), (4.6, (.95, 0, .55, 6.5, -13, 28, 50, .95, 0)), (5.8, (1.0, 0, .42, 6.1, 8, 33, 50, .95, 0)), (7.0, (1.0, 0, .48, 6.0, 24, 27, 50, .95, 0)),
+    (0.0,  (0., .30, 0., 11.4,  0, 89, 50, 1.8, -2.5)), (.5, (0., .28, 0., 10.8, 0, 89, 50, 1.8, -2.)), (1.35, (.32, .05, 0., 7.2, 0, 88.5, 50, 1.8, 0)), (1.85, (.45, .05, 0., 6.8, 0, 88, 50, 1.8, 0)), (2.65, (.42, .42, 0., 10.4, 0, 86, 50, 2.2, 0)), (3.05, (.70, .30, 0., 9.6, 0, 80, 50, 2., 0)),
+    (3.55, (1.0, 0, .25, 7.6, -4, 63, 50, 1.2, 0)), (4.05, (.95, 0, .70, 7.0, -12, 40, 50, 1.0, 0)), (4.6, (.95, 0, .55, 6.5, -13, 28, 50, .95, 0)), (5.8, (1.0, 0, .42, 6.1, 8, 33, 50, .95, 0)), (7.0, (1.0, 0, .48, 6.0, 24, 27, 50, .95, 0)),
     (7.7, (.95, 0, .66, 6.9, 14, 18, 50, .95, 0)), (8.6, (.95, 0, .52, 6.8, 14, 24, 50, .95, 0)), (10.2, (.90, 0, .50, 6.4, 18, 25, 50, .95, 0)), (11.3, (.90, 0, .60, 6.6, 20, 18, 50, .95, 0)),
     (12.0, (.45, 0, .62, 5.9, 47, 11, 50, 1.1, 0)), (12.75, (.80, 0, .60, 5.9, 24, 14, 50, .95, 0)), (13.9, (.80, 0, .60, 5.4, 6, 13, 50, .95, 0)), (14.7, (.55, 0, .74, 4.1, 28, 9, 50, 1.1, 0)), (15.5, (.90, 0, .62, 6.0, 14, 13, 50, .95, 0)),
     (16.5, (1.0, 0, .55, 6.4, -4, 9, 50, .95, 0)), (17.4, (.95, 0, .62, 6.0, 14, 9, 50, .95, 0)), (18.0, (.60, 0, .80, 5.9, 32, 8, 50, 1.0, 0)), (18.6, (1.0, 0, .80, 6.6, 6, 5, 50, 1.2, 0)), (19.15, (1.1, 0, .86, 6.9, 2, 4, 50, 1.4, 0)),
-    (19.95, (1.5, 0, 1.15, 12.6, 6, 5, 50, 1.6, 0)), (20.7, (1.1, 0, .85, 8.2, 14, 7, 50, 1.2, 0)), (21.3, (1.1, 0, .75, 7.8, 20, 9, 50, 1.0, 0)), (22.0, (.8, 0, .95, 6.8, 14, 5, 50, .95, 0)), (22.45, (1.0, 0, 1.75, 7.2, 6, -5, 35, 1.1, 0)), (23.0, (.6, 0, 1.75, 8.0, 2, -4, 35, 1.2, 0)), (23.5, (-1.4, 1.2, .5, 13., 0, 42, 42, 1.6, 0)), (24.05, (-3.75, 2.07, -.55, 19.2, 0, 88.5, 50, 2.5, -1.)), (24.6, (-3.75, 2.07, -.55, 18.6, 0, 89, 50, 2.5, -2.)),
+    (19.95, (1.5, 0, 1.15, 12.6, 6, 5, 50, 1.6, 0)), (20.72, (1.1, 0, .85, 8.2, 14, 6, 50, 1.2, 0)), (21.1, (1.0, 0, 1.05, 7.9, 15, -2, 47, 1.2, 0)), (tl.CATCH, (.62, 0, 1.18, 6.9, 13, -8, 45, 1.2, 0)), (21.98, (.75, 0, .95, 6.5, 8, 1, 43, 1.1, 0)), (22.4, (1.0, 0, 1.68, 7.3, 5, -5, 35, 1.1, 0)), (23.0, (.6, 0, 1.75, 8.0, 2, -4, 35, 1.2, 0)), (23.5, (-1.4, 1.2, .5, 13., 0, 42, 42, 1.6, 0)), (24.05, (-3.75, 2.07, -.55, 19.2, 0, 88.5, 50, 2.5, -1.)), (24.6, (-3.75, 2.07, -.55, 18.6, 0, 89, 50, 2.5, -2.)),
 ]
+CAM_END = [(24.0, (0., .30, 0., 12.35, 0, 89, 50, 1.8, -3.2)), (24.6, (0., .30, 0., 12.1, 0, 89, 50, 1.8, -3.0)), (26., (0., .30, 0., 11.4, 0, 89, 50, 1.8, -2.5))]          # 最后一格接得上第一格
+def drift(z, before, F, T):
+    """纸灯笼是盏漂在水上的灯：小羊跳出去以后，连灯带碎纸往左漂走，给俯拍腾地方"""
+    if z != 'cut' or T(F[-1]) < 22.1: return
+    r = bl.link(bpy.data.objects.new('灯船', None))
+    for o in list(bpy.data.objects):
+        if o.name not in before and o is not r and o.parent is None: o.parent = r
+    kit.fkeys(r, 'location', F, [(-11.5*float(ease(T(f), 22.15, 23.9)), 0, .02*np.sin(T(f)*1.5)*float(ease(T(f), 21.5, 22.5))) for f in F])
 class Ctx: pass
 def main():
     out, f0, f1 = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); w = int(sys.argv[4]) if len(sys.argv) > 4 else 480; spp = int(sys.argv[5]) if len(sys.argv) > 5 else 8; step = int(sys.argv[6]) if len(sys.argv) > 6 else 1
     c = Ctx(); c.work = W = os.environ.get('WORK', '/tmp/claude-0/s/908184175694/scratchpad/work'); c.tex = W+'/tex'; t0 = time.time(); c.frames = list(range(f0-1, f1+2)); c.T = lambda f: f/tl.FPS; c.sc = bl.reset(); F, T = c.frames, c.T
     c.npz = W+('/lamb.npz' if w > 700 else '/lamb_lo.npz'); a, b = T(f0), T(f1); only = os.environ.get('ONLY', '').split(',') if os.environ.get('ONLY') else None; env = {}
+    END = a > 24.99*0+tl.DUR; f0, f1 = (f0-1000, f1-1000) if END else (f0, f1)
+    if END: c.frames = F = list(range(f0-1, f1+2)); import z_ink; env['ink'] = z_ink.build(c, True)          # 帧号 +1000：片尾那个镜头（回到纸上）
     for z in ORDER:
-        if a <= SEE[z][1] and b >= SEE[z][0] and (not only or z in only) and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'z_%s.py' % z)): env[z] = importlib.import_module('z_'+z).build(c)
+        if not END and a <= SEE[z][1] and b >= SEE[z][0] and (not only or z in only) and os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'z_%s.py' % z)): n0 = set(o.name for o in bpy.data.objects); env[z] = importlib.import_module('z_'+z).build(c); drift(z, n0, F, T)
     for s, x, y in STYLE:
-        if a < y+.40 and b > x-.40: lamb(c, s, x, y)
+        if not END and a < y+.40 and b > x-.40: lamb(c, s, x, y)
     bd = bl.sphere('红珠', BR, mat=kit.bead_mat(), seg=48, rings=24); kit.fkeys(bd, 'location', F, [bead_at(T(f)) for f in F]); kit.fkeys(bd, 'rotation_euler', F, [(0, tl.x_of(T(f))/BR*.35, 0) for f in F])
     if any(tl.x_of(T(f))+LEAD > tl.X['silk'] and T(f) < 16.4 for f in F) and 'silk' in env:
         b2 = bl.sphere('线球', BR, mat=kit.bead_mat('thread'), seg=48, rings=24); kit.fkeys(b2, 'location', F, [bead_at(T(f)) for f in F]); kit.fkeys(b2, 'rotation_euler', F, [(.4, tl.x_of(T(f))/BR*.35, .3) for f in F]); on = [tl.X['silk'] < bead_at(T(f))[0] < tl.X['lac'] for f in F]; kit.hidekeys(b2, F, on); kit.hidekeys(bd, F, [not q for q in on])
-    kit.fkeys(bd, 'scale', F, [[1-float(ease(T(f), 22.22, 22.30))]*3 for f in F]) if T(F[-1]) > 21.5 else None
-    cam = kit.Cam(tl.run, CAM)
-    for f in F: t = T(f); s = tl.run.state(t); u = lay(t); fp = np.array([s['x']+.45, YG*(1-u)-.12*u, (s['z']+.9)*u]); cam.key(f, t, fp)
+    kit.fkeys(bd, 'scale', F, [[1-float(ease(T(f), tl.CATCH, tl.CATCH+.07))]*3 for f in F]) if T(F[-1]) > 21.2 else None
+    if END: bd.hide_render = True
+    cam = kit.Cam(tl.run, CAM_END if END else CAM); cam.X = 0. if END else None
+    for f in F: t = T(f); s = tl.run.state(t); u = 0. if END else lay(t); fp = np.array([(0. if END else s['x'])+.45, YG*(1-u)-.12*u, (s['z']+.9)*u]); cam.key(f, t, fp)
     kit.linear(cam.ob); kit.linear(cam.ob.data)
     # 灯光和天光随段落交接
-    tot = [max(1e-3, sum(weight(z, T(f)) for z in env)) for f in F]; W_ = {z: [weight(z, T(f))/q for f, q in zip(F, tot)] for z in env}
+    tot = [max(1e-3, sum(weight(z, T(f)) for z in env)) for f in F]; W_ = {z: [1. if END else weight(z, T(f))/q for f, q in zip(F, tot)] for z in env}
     for z, e in env.items():
         for ob, k in e.get('lights', []): kit.fkeys(ob.data, 'energy', F, [k*q if np.isscalar(k) else k[i]*q for i, q in enumerate(W_[z])])
         for ob, k in e.get('free', []): kit.fkeys(ob.data, 'energy', F, k)
@@ -113,5 +135,5 @@ def main():
     for i, q in enumerate('RGB'): kit.keyval(wd, '天'+q, F, C[:, i])
     kit.keyval(wd, '天强', F, K); bl.quality(w, spp, 3, fast=w < 700, blur=.32); os.makedirs(out, exist_ok=True); print('BUILD', round(time.time()-t0, 1), list(env), flush=True)
     for f in range(f0, f1+1, step):
-        p = '%s/f%04d.png' % (out, f); t = time.time(); c.sc.frame_set(f); bl.shot(p); print('FRAME', f, round(time.time()-t, 1), flush=True)
+        p = '%s/%s%04d.png' % (out, 'e' if END else 'f', f); t = time.time(); c.sc.frame_set(f); bl.shot(p); print('FRAME', f, round(time.time()-t, 1), flush=True)
 if __name__ == '__main__': main()

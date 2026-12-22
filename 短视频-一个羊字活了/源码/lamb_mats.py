@@ -118,8 +118,9 @@ def lantern():
         lw = t.n('ShaderNodeLayerWeight', [.5], out=None).outputs[1]; core = t.m('POWER', t.sub(1., lw), 1.5); n = t.noise(t.attr('rest', 'Vector'), 60, 3)
         c = t.mix(core, tint, hot); c = t.mixc('MULTIPLY', .30, c, t.ramp(n, [(.3, (.65, .55, .45)), (.7, (1, 1, 1))])); lit = t.value(1., '灯芯')
         e = t.mul(t.mul(t.add(.10, t.mul(core, .60)), k), lit)
-        if rib is not None: c = t.mix(rib, c, (.10, .025, .006)); e = t.mul(e, t.sub(1., t.mul(rib, .78)))
-        return t.adds(t.bsdf(c, .55, Coat_Weight=.2, Coat_Roughness=.3), t.emit(c, e))
+        d = t.vm('SUBTRACT', t.attr('rest', 'Vector'), t.vec(t.value(0., '火x'), 0., t.value(0., '火z'))); d2 = t.n('ShaderNodeVectorMath', [d, d], operation='DOT_PRODUCT', out=None).outputs[1]; fire = t.mul(t.m('EXPONENT', t.mul(d2, -26.)), t.mul(t.value(0., '火强'), 2.6))
+        if rib is not None: c = t.mix(rib, c, (.10, .025, .006)); q = t.sub(1., t.mul(rib, .78)); e = t.mul(e, q); fire = t.mul(fire, q)
+        return t.adds(t.adds(t.bsdf(c, .55, Coat_Weight=.2, Coat_Roughness=.3), t.emit(c, e)), t.emit((1., .30, .05), fire))
     def body(t):
         x, y, z = t.xyz(t.attr('rest', 'Vector')); w = t.attr('wool')
         hoop = t.ss(t.m('ABSOLUTE', t.sub(t.m('FRACT', t.mul(t.add(x, .04), 9.)), .5)), .435, .475); seam = t.ss(t.m('ABSOLUTE', y), .007, .003)
@@ -132,10 +133,10 @@ def ink():
     """水墨：压扁了贴在纸上。墨色 = 轮廓 + 羊毛卷的笔触 + 淡淡一层渲染，其余透出纸"""
     def den(t, base):
         p = t.attr('rest', 'Vector'); n = t.noise(p, 16, 4, .6); f = t.noise(p, 140, 3, .7); d = t.add(base, t.mul(t.sub(n, .5), .55)); d = t.mul(d, t.lin(f, .28, .55, .55, 1.))
-        d = t.m('MINIMUM', t.m('MAXIMUM', d, 0.), 1.); ink_ = t.n('ShaderNodeBsdfDiffuse', [(.018, .017, .019, 1), .5]); return t.mixs(d, t.n('ShaderNodeBsdfTransparent', []), ink_)
+        d = t.mul(t.m('MINIMUM', t.m('MAXIMUM', d, 0.), 1.), t.value(1., '现')); ink_ = t.n('ShaderNodeBsdfDiffuse', [(.018, .017, .019, 1), .5]); return t.mixs(d, t.mixs(t.value(0., '底'), t.n('ShaderNodeBsdfTransparent', []), t.n('ShaderNodeBsdfDiffuse', [(.90, .855, .755, 1), .5])), ink_)
     def rim(t, pw=2.2): nx, ny, nz = t.xyz(t.attr('rn', 'Vector')); return t.m('POWER', t.sub(1., t.m('ABSOLUTE', ny)), pw)
     def body(t):
-        nx, ny, nz = t.xyz(t.attr('rn', 'Vector')); r = rim(t, 3.4); w = t.attr('wool')
-        curl = t.mul(w, t.mul(t.ss(t.add(t.attr('ridge'), t.mul(t.sub(t.attr('cellrnd'), .5), .5)), .42, .10), t.ss(t.attr('cellr'), 1.02, .5))); belly = t.mul(t.ss(nz, .1, -.9), .30)
-        d = t.add(t.mul(r, .95), t.add(t.mul(curl, .72), belly)); d = t.m('MAXIMUM', d, t.m('MAXIMUM', t.mul(t.attr('hoof'), 1.25), t.m('MAXIMUM', t.mul(t.attr('mouth'), 1.3), t.mul(t.attr('nose'), .95)))); return den(t, d)
+        nx, ny, nz = t.xyz(t.attr('rn', 'Vector')); r = rim(t, 1.9); w = t.attr('wool')
+        curl = t.mul(w, t.mul(t.ss(t.add(t.attr('ridge'), t.mul(t.sub(t.attr('cellrnd'), .5), .5)), .42, .10), t.ss(t.attr('cellr'), 1.02, .5))); belly = t.mul(t.ss(nz, .15, -.9), .42)
+        d = t.add(t.mul(r, 1.25), t.add(t.mul(curl, .95), belly)); d = t.m('MAXIMUM', d, t.m('MAXIMUM', t.mul(t.attr('hoof'), 1.25), t.m('MAXIMUM', t.mul(t.attr('mouth'), 1.3), t.mul(t.attr('nose'), .95)))); return den(t, d)
     return dict(body=M('墨身', body), horn=M('墨角', lambda t: den(t, t.lin(t.attr('ring'), 0, 1, 1.15, .55))), ear=M('墨耳', lambda t: den(t, t.lin(t.attr('inner'), .05, .75, 1.05, .16))), lid=M('墨眼皮', lambda t: den(t, .9)))

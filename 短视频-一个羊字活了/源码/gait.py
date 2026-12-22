@@ -80,9 +80,9 @@ class Run:
             h = (-24-46*np.sin(np.pi*min(u*1.25, 1)))*D2*(1-ease(u, .55, 1))+10*D2*ease(u, .6, 1)
         # 大跳：前腿往前伸、后腿往后蹬
         if b['fly'] is not None and b['big'] > 0:
-            f = b['fly']; w = b['big']*np.sin(np.pi*f)**.55
-            if front: X, Z, Hh = .20-.02*(L[1] == 'R'), .165+.05*(L[1] == 'R'), -18*D2
-            else: X, Z, Hh = -.235+.03*(L[1] == 'R'), .125+.04*(L[1] == 'R'), -58*D2
+            f = b['fly']; w = b['big']*np.sin(np.pi*f)**.55; g_ = np.clip((s.jump.get(b['i'], 0)-1.2)/.6, 0, 1); r_ = L[1] == 'R'      # g_：特别高的那一跳，四肢全伸开
+            if front: X, Z, Hh = .27+.07*g_-.05*r_, .20+.07*g_+.05*r_, (-14-20*r_)*D2
+            else: X, Z, Hh = -.29-.07*g_+.05*r_, .16+.06*g_+.03*r_, (-66-10*g_)*D2
             x = x*(1-w)+X*w; z = z*(1-w)+Z*w; h = h*(1-w)+Hh*w
         if pk > 0:
             a, c = s.lands[b['i']], s.lands[b['i']+1]; u = (t-a)/(c-a); g = .30; d_ = {'FL': 0, 'FR': .02, 'HL': .03, 'HR': .05}[L]
@@ -110,7 +110,7 @@ class Run:
             G['ear%s2' % sd] = G['ear%s1' % sd] @ about(JOINT['ear%s2' % sd], R('p', -e2*.60-fl*.5) @ R('r', y*e2*.4))
         for L in LEGS:
             par = 'chest' if L[0] == 'F' else 'pelvis'; H = apply(G[par], JOINT[L+'1']); j1, j2, j3 = JOINT[L+'1'], JOINT[L+'2'], JOINT[L+'3']
-            T, h = s.foot(L, t, b, H); T[2] += (float(s.ground(X+T[0]))-gz) if k > 0 else 0
+            T, h = s.foot(L, t, b, H); T[2] += max(b['z'], 0)*max(b['big'] if b['fly'] is not None else 0, b['pk']); T[2] += (float(s.ground(X+T[0]))-gz) if k > 0 else 0
             K, A = leg(H, T, np.linalg.norm(j2-j1), np.linalg.norm(j3-j2), 1 if L[0] == 'F' else -1)
             G[L+'1'] = aim(j1, j2, H, K); G[L+'2'] = aim(j2, j3, K, A); G[L+'3'] = Tr(A) @ R('p', h) @ Tr(-j3)
         return dict(P=G, x=X, z=gz, bell=(I(s.bx)-pitch*.6, I(s.by)), b=b)
