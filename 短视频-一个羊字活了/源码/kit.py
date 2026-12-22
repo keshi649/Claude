@@ -48,8 +48,11 @@ def koi_mesh(name, mats):
     for i in range(n-1):
         for j in range(m): Fc.append((i*m+j, i*m+(j+1) % m, (i+1)*m+(j+1) % m, (i+1)*m+j))
     P = [(np.array(V), Fc, 0)]
-    def fin(pts): p = np.array(pts, float); return np.c_[p, np.zeros(len(p))], [tuple(range(len(p)))], 1
-    P += [fin([(-.46, 0), (-.62, .10), (-.80, .17), (-.88, .13), (-.74, .03), (-.70, 0), (-.74, -.03), (-.88, -.13), (-.80, -.17), (-.62, -.10)]), fin([(.20, .08), (.10, .24), (-.02, .27), (.02, .16), (.08, .08)]), fin([(.20, -.08), (.08, -.08), (.02, -.16), (-.02, -.27), (.10, -.24)])]
+    def fin(pts):
+        p = np.array(pts, float)
+        for k in range(3): q = np.roll(p, -1, 0); p = np.stack([.75*p+.25*q, .25*p+.75*q], 1).reshape(-1, 2)      # 削角三遍：硬折线变成软的鳍边
+        return np.c_[p, np.zeros(len(p))], [tuple(range(len(p)))], 1
+    P += [fin([(-.42, .03), (-.55, .07), (-.68, .17), (-.88, .27), (-1.02, .25), (-.98, .17), (-.84, .07), (-.74, 0), (-.84, -.07), (-.98, -.17), (-1.02, -.25), (-.88, -.27), (-.68, -.17), (-.55, -.07), (-.42, -.03)]), fin([(.24, .07), (.19, .20), (.08, .31), (-.05, .35), (-.10, .27), (-.02, .16), (.08, .06)]), fin([(.08, -.06), (-.02, -.16), (-.10, -.27), (-.05, -.35), (.08, -.31), (.19, -.20), (.24, -.07)])]
     me = joinmesh(name, P); [me.materials.append(q) for q in mats]; me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool)); return me
 def show(ob, frames, on):
     """显隐（渲染用）"""
@@ -87,7 +90,7 @@ def window(name, loc, target, w, h, e, col=(1, .97, .92), nx=5, ny=6):
 def bead_mat(kind='glass'):
     if kind == 'glass':       # 玛瑙一样的红珠：深红、透亮
         def f(t):
-            lw = t.n('ShaderNodeLayerWeight', [.35], out=None).outputs[1]; c = t.mix(lw, (.80, .012, .010), (.30, .002, .003)); return t.bsdf(c, .06, Coat_Weight=1., Coat_Roughness=.01, Emission_Color=(1, .03, .02, 1), Emission_Strength=.10)
+            lw = t.n('ShaderNodeLayerWeight', [.35], out=None).outputs[1]; c = t.mix(lw, (.80, .012, .010), (.30, .002, .003)); return t.bsdf(c, .06, Coat_Weight=1., Coat_Roughness=.01, Emission_Color=t.mix(lw, (1., .045, .018), (1., .008, .004)), Emission_Strength=t.value(.10, '珠亮'))
     if kind == 'thread':
         def f(t):
             x, y, z = t.xyz(t.coord('Object')); w = t.m('SINE', t.mul(t.add(z, t.mul(t.noise(t.coord('Object'), 6, 1), .05)), 420.)); return t.bsdf(t.mix(t.lin(w, -1, 1), (.42, .008, .010), (.90, .04, .03)), .5, normal=t.bump(w, .004, .8), Sheen_Weight=.6)

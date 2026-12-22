@@ -270,7 +270,7 @@ if __name__ == '__main__':
     with ThreadPoolExecutor(2) as ex: a, b = ex.submit(score), ex.submit(effects); m, s = a.result()[:N], b.result()[:N]
     m = comp(m*.8); m = m+.22*sosfilt(butter(1, 5200, 'high', fs=SR, output='sos'), m, axis=0); m = m*10**((-16.4-lufs(m))/20); s = comp(s*10**((-22-lufs(s))/20), -27., 2.6); s = s*10**((-19.6-lufs(s))/20)      # 音效压平一点：小声的蹄声、铃声听得见，撕纸、烟花不至于盖过音乐
     e = np.ones(N); k = int(.35*SR); e[-k:] = np.cos(np.linspace(0, np.pi/2, k))**.8; x = (m+s)*e[:, None]; x = hp(x.T, 28).T if False else sosfilt(butter(2, 28, 'high', fs=SR, output='sos'), x, axis=0)
-    for _ in range(3): x = limit(x*10**((-14.3-lufs(x))/20))
+    for _ in range(3): x = limit(x*10**((-16.0-lufs(x))/20))
     save(W+'/mix.wav', x); save(W+'/music.wav', m); save(W+'/sfx.wav', s); f = np.abs(np.fft.rfft(x.mean(1)))**2; q = np.fft.rfftfreq(N, 1/SR); E = lambda a, b: 100*f[(q >= a) & (q < b)].sum()/f.sum()
     print('响度 %.1f LUFS  峰值 %.2f dBTP  <60 %.0f%%  60-250 %.0f%%  250-2k %.0f%%  2k+ %.0f%%' % (lufs(x), 20*np.log10(np.abs(resample_poly(x, 4, 1, axis=0)).max()), E(0, 60), E(60, 250), E(250, 2000), E(2000, 24000)))
     for t0 in range(0, 26, 2): print('%2d-%2d 秒 %.1f LUFS（音乐 %.1f 音效 %.1f）' % (t0, t0+2, *(lufs(q[t0*SR:(t0+2)*SR]) for q in (x, m, s))))

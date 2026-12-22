@@ -83,4 +83,5 @@ def build(c):
         kit.fkeys(o, 'location', F, L_); kit.fkeys(o, 'rotation_euler', F, R_)
     xm = tl.x_of((18.+20.4)/2); L = [(bl.area('纸主', (xm-3.5, -6.5, 6.2), (xm+.8, .6, .6), 2.2, 760, (1., .93, .82)), 760), (bl.area('纸补', (xm+6, -7, 3.5), (xm+.5, 0, 1), 5., 260, (1., .88, .78)), 260)]
     lp = bl.area('灯里', (XR-3.2, 1.2, H-.15), (XR-3.4, .6, 0), 2.6, 0, (1., .62, .28)); lp.data.shape = 'SQUARE'; free = [(lp, [330*float(sm((T(f)-19.4)/.7)) for f in F])]
+    xq = tl.x_of((19.2+20.9)/2); lq = bl.area('灯里补', (xq-1.0, -2.15, 1.5), (xq+.3, 0, .55), 1.6, 0, (1., .80, .62)); free.append((lq, [62*float(sm((T(f)-19.55)/.5))*(1-float(sm((T(f)-20.70)/.25))) for f in F])); kit.ride(['灯里补'], F, T, 19.2, 20.9)      # 镜头拉远以后，补一盏跟着小羊走的灯，别让它黑下去
     kit.ride(['纸主', '纸补'], F, T, 18., 20.4); return dict(world=((1., .88, .74), .52), lights=L, free=free)

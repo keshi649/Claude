@@ -19,7 +19,7 @@ FIRE = (22.02, 22.25, 22.5, 22.72, 23.0, 23.25, 23.5)  # 烟花
 WATER = .30                                            # 碗里水面的高度
 def ground(x):
     a = sm((np.asarray(x, float)-(X['bowl']-.9))/2.2)*WATER; b = sm((np.asarray(x, float)-(X['silk']-1.0))/2.4)*WATER; return a-b
-run = Run(LANDS, x_of, ground, JUMP, 0., DUR, idle=lambda t: 1-ease(t, 1.95, 2.25)+ease(t, 22.06, 22.30), look=lambda t: (.42*ease(t, 22.25, 22.60)*(1-ease(t, 23.5, 23.9)), 0.), pronk=lambda t: ease(t, 8.05, 8.35)*(1-ease(t, 11.75, 12.05)))
+run = Run(LANDS, x_of, ground, JUMP, 0., DUR, idle=lambda t: 1-ease(t, 1.95, 2.25)+ease(t, 22.06, 22.30), look=lambda t: (.42*ease(t, 22.25, 22.60)+.66*ease(t, 23.30, 23.85), 0.), pronk=lambda t: ease(t, 8.05, 8.35)*(1-ease(t, 11.75, 12.05)))
 def pch(ks):
     """关键点 → 光滑曲线（不过冲）"""
     ks = np.array(ks, float); f = PchipInterpolator(ks[:, 0], ks[:, 1:]); return lambda t: f(np.clip(t, ks[0, 0], ks[-1, 0]))

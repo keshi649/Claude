@@ -66,8 +66,9 @@ def build(c):
     for a in FL:
         for k in range(5):
             y0 = (-rng.uniform(1.25, 2.1) if k == 0 else rng.uniform(1.0, 4.2)); v0 = rng.uniform(3.7, 5.1)+.12*max(y0, 0); D = 2*v0/G; x0 = tl.x_of(a)+rng.uniform(-.2, 2.3); vx = min(rng.uniform(1.0, 2.8), (X1-.9-x0)/D); t0 = a+.02+.05*max(y0, 0)
-            if x0+vx*D > X1-.7 or not any(-.1 < T(f)-t0 < D+.1 for f in F): rng.uniform(size=6); continue
-            tilt, sp_, yaw, r0 = rng.uniform(.95, 1.35), rng.uniform(-2.2, 2.2), rng.uniform(-.5, .5), rng.uniform(.3, .8)*rng.choice([-1, 1]); w = kit.inst('飞%d' % n_, B['飞'+'羊美善祥福群鲜羔'[int(rng.integers(8))]], s=rng.uniform(1., 1.22)); n_ += 1; Q = [T(f)-t0 for f in F]
+            tilt, sp_, yaw, r0, ci, sc_ = rng.uniform(.95, 1.35), rng.uniform(-2.2, 2.2), rng.uniform(-.5, .5), rng.uniform(.3, .8)*rng.choice([-1, 1]), int(rng.integers(8)), rng.uniform(1., 1.22)      # 先把随机数都抽完再判断看不看得见：分批渲时每批才对得上
+            if x0+vx*D > X1-.7 or not any(-.1 < T(f)-t0 < D+.1 for f in F): continue
+            w = kit.inst('飞%d' % n_, B['飞'+'羊美善祥福群鲜羔'[ci]], s=sc_); n_ += 1; Q = [T(f)-t0 for f in F]
             kit.fkeys(w, 'location', F, [(x0+vx*q, y0+.25*q*np.sign(y0), -.45+v0*q-G/2*q*q) for q in Q]); kit.fkeys(w, 'rotation_euler', F, [(tilt*np.sin(np.pi*np.clip(q/D, 0, 1))**.7, r0*np.sin(np.pi*np.clip(q/D, 0, 1)), yaw+sp_*(q-D/2)*.45) for q in Q]); kit.hidekeys(w, F, [0. < q < D for q in Q])
     # 刚印好的斗方：小羊快到时从字上揭起来，往上飘，正面转向镜头
     cu = lambda u, v: (lambda a, b: np.stack([(a-b)*.7071, (a+b)*.7071, .16*((a-b)**2*.5-.08)+.05*np.sin(4.*(a+b)+1.)], 1))(u-.5, v-.5); so = bl.grid('斗方形', 18, 18, cu); so.hide_render = True; N = 17

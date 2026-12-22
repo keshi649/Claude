@@ -26,7 +26,8 @@ def flat(t):
 def lay(t): return float(ease(t, 3.50, 4.20))          # 0：躺在纸面上；1：站起来
 def edge(tb, t): return tl.x_of(tb)-tl.x_of(t)         # 分界线在小羊身上的位置（世界里不动，小羊穿过去）
 def blink(t):
-    for b in (1.30, 1.72, 5.3, 9.62, 13.2, 14.7, 19.3, 22.6):
+    if t < 1.56: return 1-float(ease(t, 1.40, 1.52))          # 刚从墨里现身时闭着眼，甩着头睁开
+    for b in (1.80, 5.3, 9.62, 13.2, 14.7, 19.3, 22.6):
         if abs(t-b) < .10: return 1-abs(t-b)/.10
     return 0.
 def extra(t):
@@ -121,6 +122,7 @@ def main():
     if any(tl.x_of(T(f))+LEAD > tl.X['silk'] and T(f) < 16.4 for f in F) and 'silk' in env:
         b2 = bl.sphere('线球', BR, mat=kit.bead_mat('thread'), seg=48, rings=24); kit.fkeys(b2, 'location', F, [bead_at(T(f)) for f in F]); kit.fkeys(b2, 'rotation_euler', F, [(.4, tl.x_of(T(f))/BR*.35, .3) for f in F]); on = [tl.X['silk'] < bead_at(T(f))[0] < tl.X['lac'] for f in F]; kit.hidekeys(b2, F, on); kit.hidekeys(bd, F, [not q for q in on])
     kit.fkeys(bd, 'scale', F, [[1-float(ease(T(f), tl.CATCH, tl.CATCH+.07))]*3 for f in F]) if T(F[-1]) > 21.2 else None
+    kit.keyval(bd.data.materials[0], '珠亮', F, [.10+.62*float(ease(T(f), 20.35, 20.80)) for f in F])                              # 到了夜里，珠子自己发亮
     if END: bd.hide_render = True
     cam = kit.Cam(tl.run, CAM_END if END else CAM); cam.X = 0. if END else None
     for f in F: t = T(f); s = tl.run.state(t); u = 0. if END else lay(t); fp = np.array([(0. if END else s['x'])+.45, YG*(1-u)-.12*u, (s['z']+.9)*u]); cam.key(f, t, fp)

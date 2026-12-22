@@ -139,4 +139,4 @@ def ink():
         nx, ny, nz = t.xyz(t.attr('rn', 'Vector')); r = rim(t, 1.9); w = t.attr('wool')
         curl = t.mul(w, t.mul(t.ss(t.add(t.attr('ridge'), t.mul(t.sub(t.attr('cellrnd'), .5), .5)), .42, .10), t.ss(t.attr('cellr'), 1.02, .5))); belly = t.mul(t.ss(nz, .15, -.9), .42)
         d = t.add(t.mul(r, 1.25), t.add(t.mul(curl, .95), belly)); d = t.m('MAXIMUM', d, t.m('MAXIMUM', t.mul(t.attr('hoof'), 1.25), t.m('MAXIMUM', t.mul(t.attr('mouth'), 1.3), t.mul(t.attr('nose'), .95)))); return den(t, d)
-    return dict(body=M('墨身', body), horn=M('墨角', lambda t: den(t, t.lin(t.attr('ring'), 0, 1, 1.15, .55))), ear=M('墨耳', lambda t: den(t, t.lin(t.attr('inner'), .05, .75, 1.05, .16))), lid=M('墨眼皮', lambda t: den(t, .9)))
+    return dict(body=M('墨身', body), horn=M('墨角', lambda t: den(t, t.lin(t.attr('ring'), 0, 1, 1.15, .55))), ear=M('墨耳', lambda t: den(t, t.lin(t.attr('inner'), .05, .75, 1.05, .16))), lid=M('墨眼皮', lambda t: den(t, t.lin(t.xyz(t.coord('Object'))[2], .020, .005, .10, 1.5))))

@@ -24,11 +24,20 @@ def yang_points(font, size, sp):
     for k in range(40000):
         p = rng.uniform((x0, y0), (x1, y1))
         if all((p[0]-a)**2+(p[1]-b)**2 > sp*sp for a, b in P) and g.contains(Point(*p)): P.append(tuple(p))
-    return np.array(P)
+    from scipy.spatial import cKDTree; from shapely import contains_xy
+    P = np.array(P); q = rng.uniform((x0, y0), (x1, y1), (60000, 2)); q = q[contains_xy(g, q[:, 0], q[:, 1])]
+    for k in range(90):
+        i = cKDTree(P).query(q)[1]; m = np.bincount(i, minlength=len(P)); P = np.c_[np.bincount(i, q[:, 0], len(P)), np.bincount(i, q[:, 1], len(P))]/np.maximum(m, 1)[:, None]
+        if k in (15, 25, 35, 45, 55):          # 挨得太近的两盏并成一盏
+            pr = sorted(cKDTree(P).query_pairs(sp*.86), key=lambda e: np.hypot(*(P[e[0]]-P[e[1]]))); gone = set()
+            for a, b in pr:
+                if a not in gone and b not in gone: gone.add(b)
+            P = np.delete(P, sorted(gone), 0)
+    return P
 GO = lambda t: 9.5*float(sm((t-23.18)/.50))
 def build(c):
     F, T = c.frames, c.T; rng = np.random.default_rng(23); out = {}
-    import film as FM; cp_, tg_ = kit.Cam(tl.run, FM.CAM).at(tl.CATCH)[:2]; bz = tl.run.body(tl.CATCH)['z']; la = np.array([tl.x_of(tl.CATCH)+.18, 0, .78+bz]); dm = la-cp_; MO = cp_+dm*(72./dm[1]); MR = 9.6      # 大月亮正好衬在小羊身后
+    import film as FM; BR_ = FM.BR; cp_, tg_ = kit.Cam(tl.run, FM.CAM).at(tl.CATCH)[:2]; bz = tl.run.body(tl.CATCH)['z']; la = np.array([tl.x_of(tl.CATCH)+.18, 0, .78+bz]); dm = la-cp_; MO = cp_+dm*(72./dm[1]); MR = 9.6      # 大月亮正好衬在小羊身后
     def hides(p): q = np.array(p)-cp_; u = q/np.linalg.norm(q); v = (MO-cp_)/np.linalg.norm(MO-cp_); return np.arccos(np.clip(u@v, -1, 1)) < 1.22*MR/np.linalg.norm(MO-cp_)
     # 水
     def water(t):
@@ -59,7 +68,7 @@ def build(c):
         for d_ in (me, qd): o = kit.inst('河灯%d_%s' % (k, d_.name), d_, s=s); o.parent = r; o.rotation_euler = (0, 0, ph)
     # 锦鲤：围着“羊”字和小羊的灯慢慢转；睡莲叶贴在四边；水面上零星的蜡烛小灯
     def koi(t): p = t.coord('Object'); r = t.n('ShaderNodeObjectInfo', out=None).outputs['Random']; n = t.noise(t.vm('ADD', p, t.vec(t.mul(r, 40.), t.mul(r, 17.), 0.)), 4.2, 3, .55); c_ = t.mix(t.ss(n, t.lin(r, 0, 1, .40, .56), t.lin(r, 0, 1, .46, .62)), (1., .80, .58), (1., .10, .015)); return t.adds(t.bsdf(c_, .25, Coat_Weight=.6), t.emit(c_, .34))
-    kb = M('锦鲤', koi); kf = M('鱼鳍', lambda t: t.adds(t.mixs(.45, t.n('ShaderNodeBsdfTransparent', []), t.bsdf((1., .55, .30), .4)), t.emit((1., .30, .08), .20))); km_ = kit.koi_mesh('锦鲤', (kb, kf)); C0 = np.array([XF, 0])+CEN
+    kb = M('锦鲤', koi); kf = M('鱼鳍', lambda t: (lambda x, y, z: (lambda rib, far: t.mixs(t.mul(t.lin(rib, 0, 1, .42, .85), far), t.n('ShaderNodeBsdfTransparent', []), t.adds(t.bsdf((1., .74, .52), .4), t.emit((1., .56, .28), .30))))(t.ss(t.m('SINE', t.mul(t.n('ShaderNodeMath', [y, t.m('ABSOLUTE', t.add(x, .30))], operation='ARCTAN2'), 44.)), -.2, .8), t.lin(t.m('ABSOLUTE', t.add(x, .25)), .15, .78, 1., .45)))(*t.xyz(t.coord('Object')))); km_ = kit.koi_mesh('锦鲤', (kb, kf)); C0 = np.array([XF, 0])+CEN
     for k in range(17):
         ring = k % 3; R_ = (4.35, 5.6, 7.1)[ring]+rng.uniform(-.35, .35); a0 = 2*np.pi*k/17*3+rng.uniform(-.3, .3); w_ = (.55, .42, .30)[ring]*(1 if k % 2 else -1); s = rng.uniform(.95, 1.45); o = kit.inst('锦鲤%d' % k, km_, s=s); L_, R2 = [], []
         for f in F: t_ = T(f); a = a0+w_*(t_-22); x_, y_ = C0[0]+R_*1.12*np.cos(a), C0[1]+R_*.80*np.sin(a); sw = np.sin(t_*7.5+k); L_.append((x_, y_, WZ+.015)); R2.append((0, 0, np.arctan2(.80*np.cos(a)*w_, -1.12*np.sin(a)*w_)+.16*sw))
@@ -94,14 +103,14 @@ def build(c):
             kit.fkeys(r, 'rotation_euler', F, [(.05*np.sin(T(f)*1.5+ph), .07*np.sin(T(f)*1.2+ph*2), 0) for f in F]); k += 1
     # 鱼灯
     fs = fish(.25); def_ = lambda t: (lambda x, y, z: (lambda c_: t.adds(t.bsdf(c_, .5), t.emit(c_, .62)))(t.mix(t.lin(x, -.8, .45), (1., .06, .010), (1., .42, .06))))(*t.xyz(t.coord('Object'))); mf = M('鱼灯', def_); md = M('鱼灯骨', lambda t: t.bsdf((.35, .04, .01), .5)); fb = kit.joinmesh('鱼灯', [(*kit.meshdata(kit.extrude('鱼身', fs['body'], .26, .10, 3, None, .13)), 0), (*kit.meshdata(kit.extrude('鱼尾', unary_union([fs['tail']]+fs['fins']), .06, .02, 1, None, .03)), 0), (*kit.meshdata(kit.extrude('鱼鳞', unary_union(fs['scales']+[fs['gill'], fs['eye']]+fs['rays']), .285, .0, 1, None, .1425)), 1)]); fb.materials.append(mf); fb.materials.append(md)
-    for i, (x, y, z, s) in enumerate(((XF-3.44, 2.4, .4, 1.25), (XF+2.3, 7.7, 4.2, 1.5), (XF-.34, 9.0, 4.05, 1.7), (XF+3.39, 7.0, 1.59, 1.8), (XF+1.36, 9.0, .4, .95))):
+    for i, (x, y, z, s) in enumerate(((XF+1.44, 10., .84, 1.2), (XF+.18, 10., 4.12, 1.6), (XF+2.46, 10., 2.49, 1.9), (XF+.84, 6.64, 5.0, 1.7), (XF-.31, 8.95, 2.68, 1.0))):
         o = kit.inst('鱼灯%d' % i, fb, (x, y, z), (np.pi/2, 0, 0), s); kit.fkeys(o, 'location', F, [(x+.35*(T(f)-21), y+.2*np.sin(T(f)*.9+i)+1.2*GO(T(f)), z+.16*np.sin(T(f)*1.6+i*1.3)) for f in F]); kit.fkeys(o, 'rotation_euler', F, [(np.pi/2, .10*np.sin(T(f)*1.6+i*1.3+.6), .22*np.sin(T(f)*2.4+i)) for f in F])
     # 远处：亮着窗的楼台、拱桥、月亮、孔明灯、星星
     dk = M('夜楼', lambda t: t.bsdf((.012, .010, .018), .8)); wm = M('楼窗', lambda t: (lambda p, r: t.emit(t.mix(t.noise(p, 1.3, 2), (1., .22, .03), (1., .50, .13)), t.mul(t.ss(t.noise(t.vm('ADD', p, t.vec(t.mul(r, 50.), 0., 0.)), 1.05, 2, .5), .34, .66), 1.25)))(t.coord('Object'), t.n('ShaderNodeObjectInfo', out=None).outputs['Random'])); pv = kit.extrude('夜亭', pavilion(), .10, 0, 1, dk, .05); lt = kit.extrude('亭灯', unary_union([box(-.78, .16, .78, 1.24), box(-.40, 1.6, .40, 1.86)]), .02, 0, 1, wm, -.03)
     for i in range(15): x = XF-21+i*4.1+rng.uniform(-.8, .8); y, s_ = rng.uniform(40, 56), rng.uniform(2.2, 4.4); kit.inst('夜亭%d' % i, pv, (x, y, WZ), (np.pi/2, 0, 0), (s_*rng.uniform(.9, 1.3), s_, s_)); kit.inst('亭灯%d' % i, lt, (x, y+.2, WZ), (np.pi/2, 0, 0), (s_, s_, s_))
     br = poly([(-6, 0), (-5, .5)]+[(x, 2.4*np.cos(x/5*np.pi/2)+.4) for x in np.linspace(-4.5, 4.5, 24)]+[(5, .5), (6, 0)]).difference(unary_union([Point(x, 0).buffer(r, 30) for x, r in ((-2.9, .85), (0, 1.45), (2.9, .85))])); kit.inst('拱桥', kit.extrude('拱桥', br, .6, 0, 1, dk, .3), (XF+14, 34, WZ), (np.pi/2, 0, 0), 1.5)
     for i in range(15): x = -6.5+13*i/14; kit.inst('桥灯%d' % i, A[0], (XF+14+x*1.1, 33.4, WZ+1.6+3.0*np.cos(np.clip(x/7*np.pi/2, -1.57, 1.57))), s=.34)
-    bl.sphere('月', MR, tuple(MO), M('月', lambda t: (lambda p: (lambda n, f: t.emit(t.mix(n, t.mix(f, (.78, .50, .22), (.92, .66, .34)), t.mix(f, (1., .82, .50), (1., .93, .70))), 1.05))(t.ss(t.noise(p, .16, 5, .58, .6), .40, .58), t.noise(p, .9, 5, .7)))(t.coord('Object'))), 96, 48)
+    bl.sphere('月', MR, tuple(MO), M('月', lambda t: (lambda p: (lambda n, f: t.emit(t.mix(t.n('ShaderNodeLightPath', out=None).outputs['Is Glossy Ray'], t.mix(n, t.mix(f, (.78, .50, .22), (.92, .66, .34)), t.mix(f, (1., .82, .50), (1., .93, .70))), (1.7, .72, .17)), 1.05))(t.ss(t.noise(p, .16, 5, .58, .6), .40, .58), t.noise(p, .9, 5, .7)))(t.coord('Object'))), 96, 48)
     cm = M('月边云', lambda t: t.mixs(.45, t.n('ShaderNodeBsdfTransparent', []), t.emit((.16, .13, .20), .8))); ck = kit.extrude('月边云', cloud(), .02, 0, 1, cm, 0)
     for i, (dx, dz, s_) in enumerate(((-8.5, -4.2, 4.2), (8.0, 2.8, 3.6), (3.5, -7.4, 5.0), (-14., 5.5, 3.2))): o = kit.inst('月云%d' % i, ck, s=s_, rot=(np.pi/2, 0, 0)); kit.fkeys(o, 'location', F, [(MO[0]+dx+.55*(T(f)-21.5), MO[1]-9.6-.1*i, MO[2]+dz) for f in F])
     st = M('星', lambda t: t.emit((.8, .88, 1.), t.mul(t.n('ShaderNodeObjectInfo', out=None).outputs['Random'], 6.))); sd = bl.sphere('星母', 1., (0, 0, -90), st, 8, 6).data
@@ -121,4 +130,5 @@ def build(c):
     # 灯羊自己是个光源；吞下珠子那一下大亮
     amp = [.12+.35*float(sm((T(f)-tl.CATCH)/.2))+3.4*float(sm((T(f)-tl.LIT+.02)/.12))*(.60+.40*np.exp(-2.4*max(T(f)-tl.LIT-.1, 0))) for f in F]; pl = bl.point('羊灯', (0, 0, 0), 0, (1., .56, .22), .16); kit.fkeys(pl, 'location', F, [(tl.run.state(T(f))['x']+.05, 0, tl.run.state(T(f))['z']+tl.run.body(T(f))['z']+.62) for f in F]); pl.visible_camera = pl.visible_glossy = False
     flash = [sum(np.exp(-3.2*(T(f)-tt))*(T(f) > tt) for tt in tl.FIRE) for f in F]; fl = bl.area('烟花照', (XF+2, 16, 12), (XF, 0, 0), 9., 0, (1., .62, .34)); mn = bl.area('月照', (XF+7, 9, 11), (XF-1, 0, 0), 5., 300, (.50, .66, 1.)); fl.visible_glossy = mn.visible_glossy = False
-    c.lit = amp; free = [(pl, [26*q for q in amp]), (fl, [1500*q for q in flash])]; return dict(world=((.055, .10, .26), .22), lights=[(mn, 300), (bl.area('夜补', (XF-5, -8, 6), (XF-1, 0, .3), 5., 90, (.65, .72, 1.)), 90)], free=free)
+    zl = bl.point('珠灯', (0, 0, 0), 0, (1., .20, .09), BR_*1.2); zl.visible_camera = zl.visible_glossy = False; kit.fkeys(zl, 'location', F, [tuple(FM.bead_at(T(f))) for f in F]); zp = [20.*float(sm((T(f)-20.4)/.4))*(1-float(sm((T(f)-tl.CATCH)/.08))) for f in F]
+    c.lit = amp; free = [(zl, zp), (pl, [26*q for q in amp]), (fl, [1500*q for q in flash])]; return dict(world=((.055, .10, .26), .22), lights=[(mn, 300), (bl.area('夜补', (XF-5, -8, 6), (XF-1, 0, .3), 5., 90, (.65, .72, 1.)), 90)], free=free)
