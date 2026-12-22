@@ -468,7 +468,7 @@ def shrink(cv, t, e):
         return
     M[0, 2] += x0 / k
     M[1, 2] += y0 / k
-    im = cv2.warpAffine(im, M, (x1 - x0, y1 - y0), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
+    im = np.maximum(cv2.warpAffine(im, M, (x1 - x0, y1 - y0), flags=cv2.INTER_CUBIC | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE), 0)
     # 圆角
     r = .035 * w * float(ss(w, 1080, 900))
     yy, xx = np.mgrid[y0:y1, x0:x1].astype(F32) + .5
@@ -484,7 +484,7 @@ def shrink(cv, t, e):
 def act2(t):
     cv = Canvas()
     e = eye(t)
-    if e.s > 1078:
+    if e.s > 1079.9:
         return A1.act1(t, cv)
     draw_city(cv, t, e)
     if t < T(25, 12):
@@ -508,13 +508,13 @@ def act2(t):
         h.draw(cv, t)
         h.draw_strokes(cv, t)
     CUR5.draw(cv, t, light=True, a=float(ss(t, T(24) - .4, T(24) - .2)), glow=.55)
-    cv.bloom(mix(.05, .10, float(ss(np.log(e.s), np.log(300), np.log(30)))))
-    return cv, dict(vig=.18, grain=.8)
+    k = float(ss(t, T(23, 7.5), T(24)))                      # 刚起步时画面里已经有上一场的泛光，慢慢换过来
+    cv.bloom(mix(.05, .10, float(ss(np.log(e.s), np.log(300), np.log(30)))) * k)
+    return cv, dict(vig=mix(.22, .18, k), grain=.8)
 
 
 def speed(t, dt=1 / 60):
     """这一刻镜头动得有多快（像素/帧），用来决定要不要拍出拖影。"""
     a, b = eye(t), eye(t + dt)
-    if a.s > 1078 and b.s > 1078:
-        return 0.0
-    return abs(np.log(b.s / a.s)) * 700 + np.hypot(b.x - a.x, b.y - a.y) * a.s
+    v = abs(np.log(b.s / a.s)) * 700 + np.hypot(b.x - a.x, b.y - a.y) * a.s
+    return 0.0 if min(a.s, b.s) > 1079.9 else v

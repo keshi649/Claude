@@ -45,6 +45,8 @@ def big(lid, out, y=318, size=94):
 
 
 N10 = [big(f"d{i}", T(51 + i + 1) - .24) for i in range(1, 9)]
+for _i, _h in enumerate(N10):                                # 天亮以前用浅色，以后用墨色
+    _h.light, _h.color, _h.under = _i < 3, CREAM if _i < 3 else INK, .34
 N10[7].out = T(60) - .10
 CUR10 = Cursor([A3.N9[1]] + N10)
 
@@ -72,7 +74,7 @@ class Flock:
         an = b["th"] + b["w"] * a * 2.0
         tx, ty = 540 + b["rx"] * np.cos(an), b["cy"] + b["ry"] * np.sin(an * 1.3)
         far = float(ss(t, T(59, 2), T(60, 6)))                  # 最后一起往高处去
-        ty -= 900 * far ** 1.5
+        ty -= 1200 * far ** 1.5
         x = mix(b["x"], tx, e) + 26 * np.sin(a * 1.1 + b["ph"]) * e
         y = mix(b["y"], ty, e) - 130 * np.sin(np.pi * min(1.0, u * 1.15)) + 16 * np.sin(a * 1.7 + b["ph"])
         span = mix(.62 * S, b["sz"] * 1.55, float(ss(u, 0, .9)))
@@ -279,9 +281,6 @@ def act_dawn(t):
         cv.b[..., :3] = mix(cv.b[..., :3] * (1 + .5 * wh), PAPER * 1.0, float(ss(wh, .25, 1.0)))
     A3.captions(cv, t)
     for i, h in enumerate(N10):
-        h.light = i < 3
-        h.color = CREAM if i < 3 else INK
-        h.under = .34
         if i == 0:
             h.veil(cv, t, A3.DARK, .85 * top, pad=(60, 90), soft=110)
         h.draw(cv, t)
@@ -310,7 +309,8 @@ def act_page(t):
         o.strokes([b], rgba(np.ones(3, F32), .85))
         ex = cv2.GaussianBlur(o.b[..., 3], (0, 0), 3.0)
     LEAVES.cast(cv, t - DUR, a, extra=ex)
-    for h in N11:
+    FLOCK.draw(cv, t, 0.0)                                   # 鸟接着往高处飞，飞出去为止
+    for h in [N10[-1]] + N11:
         h.draw(cv, t)
         h.draw_strokes(cv, t)
     CUR11.draw(cv, t)

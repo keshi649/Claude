@@ -80,8 +80,8 @@ def sync(path):
         s = K.BY_ID[lid]["syls"][0]
         f = frames(path, 540, 960, s.t - .3, .7)[:, box[1] // 2:box[3] // 2, box[0] // 2:box[2] // 2].astype(np.float32)
         d = np.abs(f[..., 2] - f[..., 0])
-        k = np.flatnonzero((d > 90).sum((1, 2)) > 300)          # 光标只有两百来个像素，整字才够三百
-        tv = s.t - .3 + k[0] / 60 if len(k) else np.nan
+        k = np.flatnonzero((d > 90).sum((1, 2)) > 500)          # 光标带着辉光也就三百来个像素，整字都在七百以上
+        tv = (np.ceil((s.t - .3) * 60) + k[0]) / 60 if len(k) else np.nan
         i0 = int((s.t - .12) * sr)
         y = x[i0:i0 + int(.3 * sr)]
         # 用这个音自己的频率附近的能量找起音

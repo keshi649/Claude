@@ -569,8 +569,8 @@ def act1(t, cv=None):
 
     warm = float(ss(t, T(13), T(14, 8)))
     for h_ in N3.values():
-        h_.light = t > T(14, 4)
-        h_.color = mix(INK, CREAM, float(t > T(14, 4)))
+        h_.light = h_.t0 > T(14) - .1                        # 按句子定深浅，一句话中途不换色
+        h_.color = CREAM if h_.light else INK
         h_.under = .26
     for h_ in N4.values():
         h_.veil(cv, t, S_sea["deep"] * .8, .52 + .20 * ml, soft=95)

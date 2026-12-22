@@ -136,12 +136,23 @@ N6 = Hero("unless", 110, 560, 98, light=True, out=T(38) - .30, pitch=1.42)
 
 
 def lamp_at(t):
-    """光标：先在字尾，再去给写字的人照亮。总比笔尖早到一点。"""
-    q = np.mean([note_xy(*NOTE.pen_at(max(t - d, T(36)))) for d in np.linspace(-.30, .10, 9)], 0)
+    """光标：先在字尾，再去给写字的人照亮，总比笔尖早到一点。写完了，带着灯去下一行。"""
+    q = np.average([note_xy(*NOTE.pen_at(max(t - d, T(36)))) for d in np.linspace(-.30, .10, 97)], 0, weights=np.hanning(99)[1:-1])
     x1, y1 = min(q[0] + 104, 1026), q[1] - 22
     x0, y0, _ = N6.cursor(min(t, T(36) - .5))
-    u = float(ss5(t, T(36) - .50, T(36) + .05))
-    return mix(x0, x1, u), mix(y0, y1, u) - 40 * np.sin(np.pi * u), u
+    x2, y2 = CUR7.where(t)[:2]
+    u, v = float(ss5(t, T(36) - .50, T(36) + .05)), float(ss5(t, T(38) - .36, T(38) - .02))
+    return mix(mix(x0, x1, u), x2, v), mix(mix(y0, y1, u) - 40 * np.sin(np.pi * u), y2, v), u * (1 - v)
+
+
+def lit_note(cv, t):
+    """灯下的那张纸。光标写下一行去了，灯跟着走，纸就暗下来。"""
+    x, y, on = lamp_at(t)
+    end = float(ss(t, T(37, 9), T(37, 15)))
+    k = float(ss(t, T(36) - .45, T(36) + .3) * (1 - ss(t, T(38) - .30, T(38) + .28)))
+    if k > 0:
+        NOTE.draw(cv, t, [(x, y, mix(270, 560, end), mix(1.02, .95, end) * k)], np.array([.018, .020, .030]) * k + np.array([.055, .045, .035]) * end * k, a=min(1.0, k * 5))
+    return x, y, on
 
 
 def act_note(t):
@@ -153,24 +164,16 @@ def act_note(t):
         cv.b[..., :3] = mix(cv.b[..., :3], DARK, u)
     else:
         cv.clear(DARK)
-    x, y, on = lamp_at(t)
-    if t > T(36) - .5:
-        end = float(ss(t, T(37, 9), T(37, 15)))
-        fade = 1 - float(ss(t, T(38) - .15, T(38) + .45))
-        k = float(ss(t, T(36) - .45, T(36) + .3)) * fade
-        NOTE.draw(cv, t, [(x, y, mix(270, 560, end), mix(1.02, .95, end) * k)], np.array([.018, .020, .030]) * k + np.array([.055, .045, .035]) * end * k)
+    x, y, on = lit_note(cv, t)
     for h in (A2.N5[-1], N6):
         h.draw(cv, t)
         h.draw_strokes(cv, t)
     if t < T(35):
         A2.CUR5.draw(cv, t, light=True, glow=.55)
-    elif t < T(38):
-        s = mix(98, 84, on)
-        if t < T(36) - .5:
-            c = Cursor([A2.N5[-1], N6])
-            c.draw(cv, t, light=True, glow=mix(.55, 1.0, u))
-        else:
-            draw_cursor(cv, x, y, s, NOTE_ROT * on, 1.0, True, glow=1.0)
+    elif t < T(36) - .5:
+        Cursor([A2.N5[-1], N6]).draw(cv, t, light=True, glow=mix(.55, 1.0, u))
+    else:
+        draw_cursor(cv, x, y, mix(98, 84, on), NOTE_ROT * on, 1.0, True, glow=1.0)
     cv.bloom(.06)
     return cv, dict(vig=.22, grain=.9)
 
@@ -276,6 +279,8 @@ def picture(t):
 def act_code(t):
     cv = Canvas()
     cv.clear(DARK)
+    if t < T(38) + .28:
+        lit_note(cv, t)
     x0, y0, s = code_cam(t)
     X, Y = (CODE.x - x0) * s, (CODE.y - y0) * s
     m = 1.2 * s
@@ -283,9 +288,8 @@ def act_code(t):
     # 一行行打出来：从那一句往四周扩散
     d = np.abs(CODE.row[v] - CODE.anchor)
     t0 = CODE_IN + .10 + d * .036 + .20 * hash01(CODE.row[v] * 1.7) + (CODE.k[v] / 150.0) * (d > 0)
-    a = clamp((t - t0) / .05)
     near = float(ss(np.log(s), np.log(7), np.log(24)))
-    a = np.maximum(a, 1 - near)
+    a = np.maximum(clamp((t - t0) / .05), 1 - near)
     base = mix(lin("#5B6A92"), lin("#C9C2B2"), CODE.tone[v][:, None]) * mix(1.6, .62, near)
     own = (CODE.row[v] >= CODE.anchor) & (CODE.row[v] <= CODE.anchor + 1)
     base = np.where(own[:, None], mix(base, np.where(CODE.cjk[v][:, None], LAMP * 1.25, CLAY * .95), near), base)
@@ -294,10 +298,8 @@ def act_code(t):
     pic = float(ss(t, REPLAY_T0 - .05, REPLAY_T0 + .30))
     if pic > 0:
         src, k, u = replay(t)
-        im = picture(src)
-        im = cv2.resize(im, (270, 480), interpolation=cv2.INTER_AREA)
-        U, V_ = CODE.x[v] / CODE.W, CODE.y[v] / CODE.H
-        ix, iy = np.clip((U * 270).astype(int), 0, 269), np.clip((V_ * 480).astype(int), 0, 479)
+        im = cv2.resize(picture(src), (270, 480), interpolation=cv2.INTER_AREA)
+        ix, iy = np.clip((CODE.x[v] / CODE.W * 270).astype(int), 0, 269), np.clip((CODE.y[v] / CODE.H * 480).astype(int), 0, 479)
         c = im[iy, ix]
         flash = 1 + .5 * np.exp(-u / .06)
         col = mix(col, (c * 2.1 + .014) * flash, pic)
@@ -308,11 +310,11 @@ def act_code(t):
         cv.b[..., :3] += bg * .40 * pic
     cv.sprites(CODE.G, CODE.g[v], upright(X[v], Y[v], CODE.G.ext[CODE.g[v]] * s * mix(1.12, 1.0, near)), rgba(col.astype(F32), a * mix(1, .92, near)), gamma=mix(.62, .85, near))
     for h in N7:
-        h.veil(cv, t, DARK, .86 if t < T(40) else .66, pad=(70, 60), soft=120)
+        h.veil(cv, t, DARK, .86 if t < T(40) else .66 if t < T(41, 14) else .98, pad=(70, 60 if t < T(41, 14) else 130), soft=120)
     for h in N7:
         h.draw(cv, t)
         h.draw_strokes(cv, t)
-    CUR7.draw(cv, t, light=True, glow=.8)
+    CUR7.draw(cv, t, light=True, glow=mix(1.0, .8, float(ss(t, T(38), T(38) + .5))))
     cv.bloom(.05)
     return cv, dict(vig=.18, grain=.7)
 
@@ -523,8 +525,8 @@ def act_tones(t):
     for k, h in N8.items():
         h.draw(cv, t)
         curves(cv, h, t, px=9.0 if k == "speak" else 13.0, off=MUTE if k == "deaf" else 1e9, lift=.86 if k == "speak" else 1.0)
-    c = [N8[k] for k in ("notice", "each", "again", "speak", "deaf")]
-    CUR8.draw(cv, t, light=True, glow=.7, a=1 - float(ss(t, T(44) - .3, T(44) - .1)) * (1 - float(ss(t, T(45) - .14, T(45) - .02))))
+    c, q = CUR8 if t < T(47, 8) else CUR9, float(ss(t, T(48) - .34, T(48)))      # 声音没了，光标一路冷下来
+    c.draw(cv, t, light=True, glow=mix(.7, .35, q), col=mix(CLAY, lin("#8E9AC0"), q), a=1 - float(ss(t, T(44) - .3, T(44) - .1)) * (1 - float(ss(t, T(45) - .14, T(45) - .02))))
     cv.bloom(.06)
     return cv, dict(vig=.20, grain=.8)
 
