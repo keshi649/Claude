@@ -101,18 +101,18 @@ def mask(_):
 
 
 def pitch(_):
-    """从弦的分轨里把音高重新量出来，跟谱子对。"""
-    v = sf.read(f"{B}/stem_voice.wav", dtype="float32")[0].mean(1)
+    """从弦的分轨里把音高重新量出来，跟谱子对。旁白、窗里的回复、黎明那几句都量"""
+    v = {k: sf.read(f"{B}/stem_{k}.wav", dtype="float32")[0].mean(1) for k in ("voice", "reply")}
     bad, errs = [], []
     n = 4096
     for s in K.SYLS:
-        if s.mute or s.who != "me" or s.dur < .15:
+        if s.mute or s.dur < .15:
             continue
         for x in (.012 / s.dur, (min(s.dur, .55) - n / SR - .004) / s.dur):
             t = s.t + x * s.dur
             g = min(s.dur, .62 if s.tone == 3 else .46)
             m = s.f0 + (s.f1 - s.f0) * float(K.contour(s.tone, np.array([min(1, (x * s.dur + n / SR / 2) / g)]), g)[0])
-            seg = v[int(t * SR):int(t * SR) + n]
+            seg = v["reply" if s.who == "win" else "voice"][int(t * SR):int(t * SR) + n]
             if len(seg) < n:
                 continue
             f0 = 440 * 2 ** ((m - 69) / 12)

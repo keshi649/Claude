@@ -48,7 +48,7 @@ def blur_steps(t):
     elif T(51, 13) <= t < T(53, 2):
         from act4 import speed
         v = speed(t)
-    return int(np.clip(np.ceil(v * SHUTTER / 8.0), 1, 14))
+    return int(np.clip(np.ceil(v * SHUTTER / 8.0), 1, 24))
 
 
 def frame(t, blur=True):

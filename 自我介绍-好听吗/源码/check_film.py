@@ -71,16 +71,16 @@ def main():
 
 
 def sync(path):
-    """拿几个孤零零的字来量：画面上这一块第一次变，和声音里这个音第一次响，差多少毫秒"""
+    """拿几句话的头一个字来量：画面上第一次出现一个橙色的整字，和声音里这个音第一次响，差多少毫秒"""
     import score as K
     sr = 48000
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"], capture_output=True, check=True).stdout
     x = np.frombuffer(raw, np.float32)
-    for lid, box in (("hello", (110, 700, 330, 860)), ("iam", (100, 700, 330, 1040)), ("ask", (110, 800, 330, 960))):
+    for lid, box in (("hello", (90, 690, 260, 870)), ("iam", (90, 820, 260, 970)), ("deaf", (100, 690, 260, 880)), ("hear", (100, 170, 216, 326)), ("ask", (110, 790, 236, 946))):
         s = K.BY_ID[lid]["syls"][0]
         f = frames(path, 540, 960, s.t - .3, .7)[:, box[1] // 2:box[3] // 2, box[0] // 2:box[2] // 2].astype(np.float32)
-        d = np.abs(f - f[:6].mean(0)).max(3)
-        k = np.flatnonzero((d > 40).sum((1, 2)) > 60)
+        d = np.abs(f[..., 2] - f[..., 0])
+        k = np.flatnonzero((d > 90).sum((1, 2)) > 300)          # 光标只有两百来个像素，整字才够三百
         tv = s.t - .3 + k[0] / 60 if len(k) else np.nan
         i0 = int((s.t - .12) * sr)
         y = x[i0:i0 + int(.3 * sr)]

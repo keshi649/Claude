@@ -364,7 +364,7 @@ def s8_tones():
     pad(46, 47, -8, open_=.25, voices=7, atk=1.0, rel=.9)
     st["bass"].add(S.bass(31, 1.1, .45), T(46), db(-6))
     st["bass"].add(S.bass(33, 1.5, .45), T(46, 7), db(-6))
-    roll("A", T(46, 13), .42, .06, gain=-2)
+    roll("A", T(46, 12), .42, .06, gain=-2)
 
 
 def s9_deaf():

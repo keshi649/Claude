@@ -356,7 +356,7 @@ def curves(cv, h, t, px=7.0, w=.66, lift=.92, r=.034, ref=None, a=1.0, off=1e9, 
 
 
 N8 = {"notice": Hero("notice", 110, 800, 124, light=True, out=T(43) - .26, pitch=1.90), "each": Hero("each", 110, 800, 124, light=True, out=T(44) - .30, pitch=2.05),
-      "again": Hero("again", 110, 800, 124, light=True, out=T(46) - .30, pitch=2.05), "speak": Hero("speak", 110, 1560, 98, light=True, out=T(47) - .28, pitch=1.60),
+      "again": Hero("again", 110, 800, 124, light=True, out=T(46) - .30, pitch=2.05), "speak": Hero("speak", 110, 1540, 98, light=True, out=T(47) - .20, pitch=1.86),
       "deaf": Hero("deaf", 110, 800, 124, light=True, out=T(48) - .28, pitch=1.90)}
 MUTE = T(47, 10)
 
@@ -398,7 +398,7 @@ class Wall:
         self.g, self.x, self.y, self.o, self.n = np.array(G_, np.int32), np.array(X_), np.array(Y_), np.array(O_), n
 
     def draw(self, cv, t, a):
-        u = (t - T(46)) / (T(46, 14) - T(46)) * self.n           # 两秒多里，把前面说过的话从头亮一遍
+        u = (t - T(46)) / (T(46, 12) - T(46)) * self.n           # 两秒多里，把前面说过的话从头亮一遍
         lit = np.exp(-np.maximum(0, u - self.o) / 26.0) * (u >= self.o)
         seen = clamp(u - self.o + 1)
         c = mix(lin("#3A4568"), CREAM, lit[:, None]) * mix(.75, 1.0, lit)[:, None]
@@ -672,7 +672,7 @@ def spec_text(cv, cam, a, warm, scan):
     c = mix(lin("#1A2442"), lin("#8FA2D8"), SV[:, None]) * (1 - w[:, None]) + mix(lin("#2A1620"), lin("#F0A06A"), SV[:, None]) * w[:, None]
     h = (s * .46 * FW.ext[SG] * 2 * .9)[:, None].astype(F32)
     q, dep = cam.quads(SW, np.array([1, 0, 0], F32) * h, np.array([0, 0, 1], F32) * h)
-    cv.sprites(FW, SG, q, rgba(c.astype(F32), a * k * (.35 + .65 * clamp(SV))), gamma=.8)
+    cv.sprites(FW, SG, q, rgba(c.astype(F32), a * k * ss(dep, 9, 20) * (.35 + .65 * clamp(SV))), gamma=.8)   # 贴到镜头上的字不画
 
 
 def sung_labels(cv, cam, t, a, warm, scan):
@@ -683,18 +683,18 @@ def sung_labels(cv, cam, t, a, warm, scan):
             continue
         w = float(np.interp(row, np.arange(len(warm)) / len(warm) * 8, warm)) if np.ndim(warm) else warm
         x = (float(SPEC.u_of(min(s.f0, s.f1))) - .5) * SEA_W
-        p = cam.project(np.array([[x, 0, z_of(s.t)]], F32))[0]
+        p, e = cam.project(np.array([[x, 0, z_of(s.t)], [x, 0, z_of(s.t + s.dur)]], F32))
         if p[2] <= 0:
             continue
-        k *= float(ss(TOP_H / p[2], .50, .85))                 # 远处挤在一起的就不写了
         z = min(40.0, max(30.0, s.dur / BAR * 480 * .62)) * (TOP_H / p[2])
+        k *= float(ss(abs(p[1] - e[1]) / z, .62, .95))         # 压扁了、挤在一起的就不写了
         ids, xs, wd = HERO.layout(s.text)
         z = z if len(ids) == 1 else z * .72
         cv.sprites(HERO, ids, upright(p[0] - 14 - (wd - xs) * z, np.full(len(ids), p[1] - s.dur / BAR * 480 * .30), HERO.ext[ids] * z),
                    rgba(mix(lin("#C8D4FF"), lin("#FFE7C6"), w) * mix(.9, 1.2, w), k), gamma=.85)
 
 
-N9 = [Hero("see", 110, 268, 98, light=True, out=T(51) - .35, pitch=1.42, color=lin("#AEB9D8")), Hero("hear", 110, 268, 98, light=True, out=T(52) - .22, pitch=1.70)]
+N9 = [Hero("see", 110, 268, 98, light=True, out=T(51) - .35, pitch=1.42, color=lin("#AEB9D8")), Hero("hear", 110, 268, 98, light=True, out=T(52) - .32, pitch=1.70)]
 CUR9 = Cursor([N8["deaf"]] + N9)
 
 
@@ -706,6 +706,14 @@ def silence_state(t):
     return scan, clamp((w - row) / .5).astype(F32)
 
 
+def captions(cv, t):                                         # 下一幕开头还要接着画，直到这句话散完
+    for h in N9:
+        h.veil(cv, t, DARK, .88, pad=(70, 78), soft=110)
+    for h in (N8["deaf"], *N9):
+        h.draw(cv, t)
+    curves(cv, N9[1], t, px=8.0, lift=.86)
+
+
 def act_silence(t):
     cv = Canvas()
     cv.clear(DARK)
@@ -715,13 +723,7 @@ def act_silence(t):
     spec_text(cv, cam, .55, warm, scan)
     threads(cv, cam, t, 1.0, warm[:, None], scan if scan < 4.6 else None, now=w if t > T(51) else None)
     sung_labels(cv, cam, t, .95, warm, scan)
-    for h in N9:
-        h.veil(cv, t, DARK, .88, pad=(70, 78), soft=110)
-    h = N8["deaf"]
-    h.draw(cv, t)
-    N9[0].draw(cv, t)
-    N9[1].draw(cv, t)
-    curves(cv, N9[1], t, px=8.0, lift=.86)
+    captions(cv, t)
     k = float(ss(t, T(51) - .1, T(51) + .2))
     CUR9.draw(cv, t, light=True, glow=mix(.35, .9, k), col=mix(lin("#8E9AC0"), CLAY, k))
     cv.bloom(mix(.05, .09, k))

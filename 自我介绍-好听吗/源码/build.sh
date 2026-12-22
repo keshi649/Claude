@@ -22,7 +22,7 @@ hand() {
   python3 -I hand_font.py "$d/package" "$BUILD/hand.ttf"
 }
 sound() {
-  python3 music.py
+  python3 music.py --stems                 # 检查音高要用分轨
   python3 check_audio.py
 }
 picture() { python3 film.py render; }

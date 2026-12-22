@@ -233,6 +233,7 @@ def act_dawn(t):
     # 海
     sea = float(ss(u, .52, .92))
     top = 1 - float(ss(u, .55, .97))
+    warm = A3.silence_state(t)[1] if t < T(52) else np.ones(1, F32)      # 变暖的那道光，上一幕没走完的接着走
     if sea > 0:
         th = ph + np.arctan((H - cam.cy) / cam.f)
         near = float(cam.pos[1] / np.tan(max(.05, min(th, 1.4)))) * .72
@@ -248,12 +249,10 @@ def act_dawn(t):
         below = cv2.resize(ss(-d[..., 1], 0.0, .035).astype(F32), (cv.w, cv.h), interpolation=cv2.INTER_LINEAR)[..., None]
         cv.b[..., :3] *= 1 - below * top
         cv.b[..., :3] += A3.DARK * below * top
-        now = (t - T(52)) / BAR
-        A3.spec_text(cv, cam, .55 * top, 1.0, 9.0)
+        A3.spec_text(cv, cam, .55 * top, warm, 9.0)
     thr = max(top, .34 * (1 - float(ss(t, T(56), T(58, 8)))))
-    A3.threads(cv, cam, t, thr, 1.0, None, now=(t - T(52)) / BAR)
-    if top > 0:
-        A3.sung_labels(cv, cam, t, .95 * top, 1.0, 9.0)
+    A3.threads(cv, cam, t, thr, warm[:, None], None, now=(t - T(52)) / BAR)
+    A3.sung_labels(cv, cam, t, .95 * top, warm, 9.0)
     # 树：开花了
     day = float(ss(t, T(56), T(59)))
     ink = mix(mix(lin("#0E0C18"), lin("#2A1720"), lit), lin("#3A2620"), day)
@@ -278,6 +277,7 @@ def act_dawn(t):
     wh = float(ss(t, T(58, 12), T(60)))                      # 光一直涨，涨成一张纸
     if wh > 0:
         cv.b[..., :3] = mix(cv.b[..., :3] * (1 + .5 * wh), PAPER * 1.0, float(ss(wh, .25, 1.0)))
+    A3.captions(cv, t)
     for i, h in enumerate(N10):
         h.light = i < 3
         h.color = CREAM if i < 3 else INK
@@ -286,7 +286,7 @@ def act_dawn(t):
             h.veil(cv, t, A3.DARK, .85 * top, pad=(60, 90), soft=110)
         h.draw(cv, t)
     FLOCK.draw(cv, t, dark)
-    CUR10.draw(cv, t, light=t < T(55) - .2, glow=.8, a=float(ss(t, T(52) - .2, T(52) - .05)))
+    CUR10.draw(cv, t, light=t < T(55) - .2, glow=.8)
     cv.bloom(mix(.085, .02, max(wh, .55 * day)))
     return cv, dict(vig=mix(.18, .10, wh), grain=.8)
 

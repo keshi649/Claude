@@ -141,7 +141,7 @@ def shot(name, t=0.0, t0=0.0, s=SHOT_S, oy=1200.0):
     return CITY.x[i], CITY.y[i] + (oy - 960) / k, k
 
 
-SWOOP = [(T(26), "code", .74), (T(27), "quit", .60), (T(28), "wake", .66), (T(30), "err", .62)]
+SWOOP = [(T(26), "code", .60), (T(27), "quit", .44), (T(28), "wake", .44), (T(30), "err", .46)]
 OUT_T = (T(33, 1), T(35, 2))
 
 
@@ -210,9 +210,9 @@ for _n, (_h, _j) in enumerate(_chars):
 R_SURE.cut, R_ERR.cut = _cut[id(R_SURE)], _cut[id(R_ERR)]
 
 NAR_Y = 226
-N5 = [Hero("many", 110, 230, 98, out=T(25) - .12, light=True, pitch=1.42), Hero("talk", 110, 230, 98, out=T(26) - .62, light=True, pitch=1.42),
-      Hero("w_code", 110, NAR_Y, 92, out=T(27) - .55, light=True), Hero("w_quit", 110, NAR_Y, 92, out=T(28) - .60, light=True),
-      Hero("w_wake", 110, NAR_Y, 92, out=T(30) - .60, light=True), Hero("wrong", 110, NAR_Y, 92, out=T(31) - .34, light=True),
+N5 = [Hero("many", 110, 230, 98, out=T(25) - .12, light=True, pitch=1.42), Hero("talk", 110, 230, 98, out=T(26) - .56, light=True, pitch=1.42),
+      Hero("w_code", 110, NAR_Y, 92, out=T(27) - .42, light=True), Hero("w_quit", 110, NAR_Y, 92, out=T(28) - .42, light=True),
+      Hero("w_wake", 110, NAR_Y, 92, out=T(30) - .44, light=True), Hero("wrong", 110, NAR_Y, 92, out=T(31) - .34, light=True),
       Hero("sure", 110, NAR_Y - 34, 76, out=T(32, 12), light=True, pitch=1.36), Hero("forget", 110, 230, 98, out=T(35) - .15, light=True, pitch=1.42)]
 CUR5 = Cursor(N5)
 
@@ -262,7 +262,7 @@ def inside_code(cv, A, t):
     put(cv, SANS, A, 90, 236, 58, "一直报错？", SOFT, a)
     box(cv, A, 62, 350, 938, 800, 26, lin("#E4DBC7"), a)
     c1 = lin("#3A332B")
-    fix = T(26, 14.7)
+    fix = T(26, 11.2)                                        # “号”字一落，冒号就补上
     x = put(cv, MONO, A, 108, 440, 70, "for", lin("#8A4B7A"), a)
     x = put(cv, MONO, A, x + 40, 440, 70, "i", c1, a)
     x = put(cv, MONO, A, x + 40, 440, 70, "in", lin("#8A4B7A"), a)
@@ -278,7 +278,7 @@ def inside_code(cv, A, t):
     e = 1 - float(ss(t, fix + .05, fix + .25))
     put(cv, MONO, A, 108, 706, 47, "SyntaxError: expected ':'", RED, a * e)
     out = "0123456789"
-    n = clamp((t - fix - .15) * 26, 0, 10)
+    n = clamp((t - fix - .12) * 34, 0, 10)
     if n > 0:
         put(cv, MONO, A, 108, 706, 56, " ".join(out), lin("#5E7D4F"), a, upto=n)
     put(cv, HERO, A, 90, 1062 - 152, 104, "第一行末尾，", INK, a * .92)
@@ -288,14 +288,14 @@ def inside_quit(cv, A, t):
     a = float(ss(t, T(27) - .5, T(27) - .1))
     put(cv, SANS, A, 100, 150, 58, "辞职信怎么写，才体面？", SOFT, a)
     put(cv, HERO, A, 100, 480, 88, "老板：", INK, a * .9)
-    x = put(cv, HERO, A, 100, 650, 104, "我受够了。", INK, a * (1 - .45 * float(ss(t, T(27, 5), T(27, 8)))))
-    k = float(ss(t, T(27, 5.6), T(27, 7.8)))
+    x = put(cv, HERO, A, 100, 650, 104, "我受够了。", INK, a * (1 - .45 * float(ss(t, T(27, 3.6), T(27, 6.4)))))
+    k = float(ss(t, T(27, 4), T(27, 6.4)))
     if k > 0:
         u = np.linspace(0, 1, 14)[: max(2, int(14 * k))]
         line(cv, A, [(88 + (x - 150) * q, 656 + 7 * np.sin(q * 9) - 10 * q) for q in u], 4.6, RED, .92)
-    k = clamp((t - T(27, 15)) * 14, 0, 9)
-    if k > 0:
-        put(cv, HERO, A, 100, 1040, 88, "谢谢这三年。", INK, .9, upto=k)
+    # 最后一句是对方自己写的，留着；只换掉中间那句气话
+    y = 880 + 170
+    put(cv, HERO, A, 100, y, 88, "谢谢这三年。", INK, a * .9)
 
 
 def inside_wake(cv, A, t):
