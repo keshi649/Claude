@@ -16,7 +16,7 @@ def inked(t):
     p = t.coord('Object'); r = t.n('ShaderNodeObjectInfo', out=None).outputs['Random']; n = t.noise(t.vm('ADD', p, t.scale(t.vec(1., 1., 1.), t.mul(r, 30.))), 15., 4, .62); w = t.ss(n, .60, .70)
     red = t.m('GREATER_THAN', r, .955); c = t.mix(red, (.020, .015, .014), (.55, .020, .014)); g = t.value(0., '金圈总'); q = t.n('ShaderNodeNewGeometry', out=None).outputs['Position']; x, y, z = t.xyz(q)
     for nm in 'AB':       # 小羊落脚，一圈金光从字面上荡开
-        ti = t.value(9., '圈时'+nm); d = t.sub(x, t.value(0., '圈心'+nm)); rr = t.m('SQRT', t.add(t.mul(d, d), t.mul(y, y))); e = t.sub(rr, t.mul(ti, 4.6)); g = t.add(g, t.mul(t.m('EXPONENT', t.mul(t.mul(e, e), -5.)), t.m('EXPONENT', t.mul(ti, -2.2))))
+        ti = t.value(9., '圈时'+nm); d = t.sub(x, t.value(0., '圈心'+nm)); rr = t.m('SQRT', t.add(t.mul(d, d), t.mul(y, y))); e = t.sub(rr, t.mul(ti, 4.6)); g = t.add(g, t.mul(t.m('EXPONENT', t.mul(t.mul(e, e), -5.)), t.mul(t.m('EXPONENT', t.mul(ti, -2.2)), t.ss(ti, .97, .55))))          # 两拍之内要灭干净：再落脚时这一圈会挪到新的地方
     b = t.bsdf(t.mix(w, c, (.30, .15, .065)), t.lin(n, .3, .7, .20, .45), Specular_IOR_Level=.6); return t.adds(b, t.emit((1., .40, .07), t.mul(g, 1.9)))
 def wave(x, y, t):
     """字盘的起伏：近处低、远处高；落脚处荡开一圈圈浪；前面的字赶在小羊到之前升起来"""
@@ -89,7 +89,9 @@ def build(c):
         P = [[(a, tl.x_of(a)+.2) for i, a in enumerate(tl.LANDS) if i % 2 == j and 4. < a < 8.2 and a <= T(f)] for f in F]; kit.keyval(mi, '圈心'+nm, F, [q[-1][1] if q else 0. for q in P]); kit.keyval(mi, '圈时'+nm, F, [T(f)-q[-1][0] if q else 9. for f, q in zip(F, P)])
     # 光：夕阳从左后方穿过窗棂，斜斜打在字面上
     d = np.array([.66, -.52, -.55]); L = [(bl.sun('活字日', d, 11., .9, (1., .74, .45)), 11.), (bl.area('活字补', (tl.x_of(6.)-4, -8, 6), (tl.x_of(6.), 0, 0), 6, 620, (1., .88, .76)), 620)]
-    for k, xc in enumerate(np.arange(X0, X1+4, 6.2)): p = np.array([xc, 1.5, 0]); kit.gobo('活字窗棂%d' % k, p-d*11, p, 6.2, 8.5, 4, 5, .16)
+    mg = M('活字窗棂料', lambda t: t.mixs(t.value(1., '棂现'), t.n('ShaderNodeBsdfTransparent', []), t.bsdf((.05, .03, .02), .8)))
+    for k, xc in enumerate(np.arange(X0, X1+4, 6.2)): p = np.array([xc, 1.5, 0]); kit.gobo('活字窗棂%d' % k, p-d*11, p, 6.2, 8.5, 4, 5, .16, mat=mg)
+    kit.keyval(mg, '棂现', F, [float(sm((T(f)-1.45)/1.1)) for f in F])          # 这排窗棂也挡着案头的日光：1.45 秒起影子慢慢显出来，不许突然冒出
     mote = M('浮尘', lambda t: t.emit((1., .80, .50), 2.2)); sp = bl.sphere('尘母', 1., (0, 0, -90), mote, 8, 6).data
     for k in range(70): p0 = np.array([rng.uniform(X0, X1+2), rng.uniform(-3.5, 6), rng.uniform(.3, 3.2)]); o = kit.inst('尘%d' % k, sp, p0, s=rng.uniform(.006, .016)); a = rng.uniform(0, 6, 3); kit.fkeys(o, 'location', F, [p0+.22*np.sin(np.array([.9, .7, .6])*T(f)+a) for f in F])
     return dict(world=((.66, .52, .42), .62), lights=L)

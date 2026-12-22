@@ -86,6 +86,6 @@ def build(c):
     # 天：一整幅旧绢，金褐底子，云气淡淡的，托着青绿的山
     def sky(t):
         p = t.coord('Object'); u, v, _ = t.xyz(t.coord('UV')); q = t.vec(t.mul(u, 9.), t.mul(v, 5.), 0.); n = t.noise(t.vm('MULTIPLY', q, (1., 3.4, 1.)), 1.1, 5, .58, .5); w_ = t.add(t.m('SINE', t.mul(u, 2600.)), t.m('SINE', t.mul(v, 900.))); c_ = t.mix(t.ss(n, .34, .66), (.44, .27, .115), (.80, .61, .335)); c_ = t.mix(t.mul(t.ss(v, .55, .10), .55), c_, (.93, .82, .60)); c_ = t.mixc('MULTIPLY', .10, c_, t.ramp(t.lin(w_, -2, 2), [(0, (.6, .6, .6)), (1, (1, 1, 1))]))
-        return t.emit(c_, t.mul(t.value(1., '亮度'), .62))
+        return t.mixs(t.value(1., '亮度'), t.n('ShaderNodeBsdfTransparent', []), t.emit(c_, .62))          # 没轮到它时是透明的，不能是一块黑布
     ms = M('绢天', sky); ms.cycles.emission_sampling = 'NONE'; xb = tl.x_of(14.); bk = bl.grid('绢天', 60, 6, lambda u, v: np.stack([xb+26*np.sin((u-.5)*3.5), 26*np.cos((u-.5)*3.5), -3+20*v], 1), ms); bk.visible_diffuse = bk.visible_shadow = False
     kit.ride(['绣主', '绣补', '绣脸'], F, T, 11.8, 16.); return dict(world=((.55, .74, .78), .32), lights=L, glow=[(ms, '亮度', 1.)])

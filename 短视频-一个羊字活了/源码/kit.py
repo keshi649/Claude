@@ -149,7 +149,7 @@ def rbox(sx, sy, sz, b=.012):
     for k in (0, 1):
         for i in range(4): j = (i+1) % 4; F.append((4*k+i, 4*k+4+i, 4*k+4+j, 4*k+j))
     return np.array(P), F
-def gobo(name, loc, target, w, h, nx, ny, bar=.10, ring=True, clear=None):
+def gobo(name, loc, target, w, h, nx, ny, bar=.10, ring=True, clear=None, mat=None):
     """真的窗棂：挡在太阳前面，把格子影子投进布景；镜头看不见。clear=(i0, i1, j0, j1)：中间这几格打通，留一大块亮处"""
     P, F = [], []
     def bx(x0, x1, y0, y1): k = len(P); P.extend([(x0, y0, 0), (x1, y0, 0), (x1, y1, 0), (x0, y1, 0)]); F.append((k, k+1, k+2, k+3))
@@ -170,7 +170,7 @@ def gobo(name, loc, target, w, h, nx, ny, bar=.10, ring=True, clear=None):
                 x, y = -w/2+(i+.5)*cx, -h/2+(j+.5)*cy; a, b = cx*.27, cy*.27; t = bar*.62
                 bx(x-a, x+a, y-b-t/2, y-b+t/2); bx(x-a, x+a, y+b-t/2, y+b+t/2); bx(x-a-t/2, x-a+t/2, y-b, y+b); bx(x+a-t/2, x+a+t/2, y-b, y+b)
                 bx(x-t/2, x+t/2, y-cy/2, y-b); bx(x-t/2, x+t/2, y+b, y+cy/2); bx(x-cx/2, x-a, y-t/2, y+t/2); bx(x+a, x+cx/2, y-t/2, y+t/2)
-    m = bpy.data.materials.get('窗棂') or M('窗棂', lambda t: t.bsdf((.05, .03, .02), .8)); o = bl.mesh(name, P, F, m, smooth=False); bl.look(o, loc, target); o.visible_camera = o.visible_glossy = o.visible_diffuse = o.visible_transmission = False; return o
+    m = mat or bpy.data.materials.get('窗棂') or M('窗棂', lambda t: t.bsdf((.05, .03, .02), .8)); o = bl.mesh(name, P, F, m, smooth=False); bl.look(o, loc, target); o.visible_camera = o.visible_glossy = o.visible_diffuse = o.visible_transmission = False; return o
 def clip_mat(m, new, glow=(1., .55, .18), e=5.):
     """给小羊的材质加一道“分界线”：rest.x > 界 的一边归新材质，另一边归旧材质，边上一条亮线"""
     nt = m.node_tree; t = bl.T(nt); o = [n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'][0]; src = o.inputs[0].links[0].from_socket
