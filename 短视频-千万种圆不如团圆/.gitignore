@@ -1,0 +1,4 @@
+源码/assets/
+源码/out/
+__pycache__/
+*.wav
