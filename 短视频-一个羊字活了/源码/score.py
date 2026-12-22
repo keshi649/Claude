@@ -166,7 +166,7 @@ def score():
     pad.x += R['弦乐']*.62+R['合唱']*.62; wet.x += R['弦乐']*.28+R['合唱']*.40
     # —— 鼓、低音 ——
     K = [4, 4.75, 5.25, 6, 6.75, 7.25, 8, 8.75, 9.25, 10, 10.75, 11.25, 12, 12.75, 14, 14.75, 16, 18, 18.5, 19, 19.25, 19.5, 19.75, 22, 22.375, 22.75, 23, 23.375, 23.625]
-    for t in K: drm.add(kick(.95 if t < 12 or t >= 22 else .8), t, 1.)
+    for t in K: drm.add(kick(.95 if t < 12 or t >= 22 else .8), t, .86)
     for t in (4.5+np.arange(8)*1.).tolist()+[13., 15., 22.5, 23.5]: drm.add(clap(.9), t, .9); wet.add(clap(.9), t, .25); drm.add(bangu(.8, 880), t, .5, .2)
     for t0 in np.arange(4, 12, .5).tolist()+[22., 22.5, 23., 23.5]:
         for k in range(4): drm.add(hat((.9, .45, .7, .5)[k]*rng.uniform(.85, 1.1)), t0+k*S16, .85, .25)
@@ -185,7 +185,7 @@ def score():
     for q in (21., 21.25, 21.5, 21.625, 21.75, 21.8125, 21.875, 21.9375): drm.add(taiko(66+(q-21)*16, .35+.55*(q-21)), q, .55)
     x = gong(150, -.06, 3.2, 1.2, 9, 34); drm.add(x, 22., .75); wet.add(x, 22., .35); drm.add(boom(1., 49, 1.8), 22., .7); drm.add(cymbal(2.2, 1.1), 22., .7); [drm.add(taiko(f, .8), t, .6) for t, f in ((22.25, 82), (22.625, 74), (23.25, 82), (23.5, 90), (23.625, 82), (23.75, 74), (23.875, 66))]
     x = gong(147, -.05, 3., 1., 11, 30); drm.add(x, 24., .5); wet.add(x, 24., .4); drm.add(boom(.9, 55, 1.6), 24., .55); drm.add(cymbal(1.8, .8), 24., .45)
-    for t, d, n, g in ((4, .70, 'B1', 0), (4.75, .45, 'B1', 0), (5.25, .70, 'B1', 3), (6, .70, 'G1', 0), (6.75, .24, 'G1', 0), (7, .45, 'A1', 0), (7.5, .46, 'A1', 2), (8, .70, 'D2', 0), (8.75, .45, 'D2', 0), (9.25, .70, 'D2', -2), (10, .70, 'A1', 0), (10.75, .24, 'A1', 0), (11, .45, 'B1', 0), (11.5, .46, 'B1', 3), (12, 1.6, 'G1', 0), (14, .95, 'D2', 0), (15, .95, 'A1', 0), (16, 1.9, 'E2', 0), (18, .9, 'B1', 0), (19, .9, 'A1', 0), (22, .36, 'G1', 0), (22.375, .36, 'G1', 0), (22.75, .24, 'G1', 2), (23, .36, 'A1', 0), (23.375, .24, 'A1', 0), (23.625, .36, 'A1', 5), (24, 1.7, 'D2', 0)): low.add(sub808(hz(n), d, .9 if t not in (12, 16) else .6, g), t, .80)
+    for t, d, n, g in ((4, .70, 'B1', 0), (4.75, .45, 'B1', 0), (5.25, .70, 'B1', 3), (6, .70, 'G1', 0), (6.75, .24, 'G1', 0), (7, .45, 'A1', 0), (7.5, .46, 'A1', 2), (8, .70, 'D2', 0), (8.75, .45, 'D2', 0), (9.25, .70, 'D2', -2), (10, .70, 'A1', 0), (10.75, .24, 'A1', 0), (11, .45, 'B1', 0), (11.5, .46, 'B1', 3), (12, 1.6, 'G1', 0), (14, .95, 'D2', 0), (15, .95, 'A1', 0), (16, 1.9, 'E2', 0), (18, .9, 'B1', 0), (19, .9, 'A1', 0), (22, .36, 'G1', 0), (22.375, .36, 'G1', 0), (22.75, .24, 'G1', 2), (23, .36, 'A1', 0), (23.375, .24, 'A1', 0), (23.625, .36, 'A1', 5), (24, 1.7, 'D2', 0)): low.add(sub808(hz(n), d, .9 if t not in (12, 16) else .6, g), t, .66)
     # 底鼓一响，铺底和低音让一下
     dk = np.ones(len(pad.x))
     for t in K: i = int(t*SR); u = np.arange(int(.20*SR))/(.20*SR); dk[i:i+len(u)] = np.minimum(dk[i:i+len(u)], .42+.58*u**.8)
@@ -240,7 +240,7 @@ def effects():
     # 剪纸：穿过月洞窗、剪刀、纸层立起来；红珠先捅个窟窿，小羊再撞破
     P(whoosh(.42, 1500, 1.2, False), 17.88, .6, 0, .2); [P(snip(.9), q, .7, p, .2) for q, p in ((18.12, -.4), (18.37, .3), (18.62, -.2), (18.87, .4))]
     for t1 in rng.uniform(18.05, 19.4, 16): P(paper(rng.uniform(.3, .6), rng.uniform(1500, 3600)), t1, .6, rng.uniform(-.7, .7), .15)
-    P(paper(1.5, 1200), 20.56, 1., .3, .2); P(tear(.22, .9), 20.58, .8, .3, .2); P(tear(.55, 1.6), tl.BREAK-.015, 1.1, 0, .3); P(paper(1.8, 900), tl.BREAK, 1.); P(whoosh(.9, 800, 1.2), tl.BREAK, .7, -.1, .4)
+    P(paper(1.5, 1200), 20.56, 1., .3, .2); P(tear(.22, .9), 20.58, .8, .3, .2); P(tear(.55, 1.6), tl.BREAK-.015, .72, 0, .3); P(paper(1.8, 900), tl.BREAK, .9); P(whoosh(.9, 800, 1.2), tl.BREAK, .5, -.1, .4)
     for t1 in 20.8+rng.gamma(2., .16, 22): P(paper(rng.uniform(.15, .4), rng.uniform(1800, 4200)), t1, .6, rng.uniform(-.8, .2), .3)
     # 吞下珠子：叮、咕噜；落地灯亮；烟花
     P(bell(1.3, 2750), tl.CATCH, .9, 0, .9); P(china(hz('F#6'), .8, .6), tl.CATCH, .6, 0, 1.); t = T_(.16); P(fade(np.sin(PI2*np.cumsum(420-1500*t+3200*t*t)/SR)*np.sin(np.pi*t/.16)*.40, .004, .02), tl.CATCH+.10, .8, 0, .3)
@@ -268,7 +268,7 @@ def save(p, x):
     with wave.open(p, 'wb') as f: f.setnchannels(2); f.setsampwidth(3); f.setframerate(SR); q = np.clip(np.round(x*8388607), -8388608, 8388607).astype('<i4'); f.writeframes(np.ascontiguousarray(q).reshape(-1).view('u1').reshape(-1, 4)[:, :3].tobytes())
 if __name__ == '__main__':
     with ThreadPoolExecutor(2) as ex: a, b = ex.submit(score), ex.submit(effects); m, s = a.result()[:N], b.result()[:N]
-    m = comp(m*.8); g = 10**((-16.2-lufs(m))/20); m = m*g; s = s*10**((-21.5-lufs(s))/20)
+    m = comp(m*.8); m = m+.22*sosfilt(butter(1, 5200, 'high', fs=SR, output='sos'), m, axis=0); m = m*10**((-16.4-lufs(m))/20); s = comp(s*10**((-22-lufs(s))/20), -27., 2.6); s = s*10**((-19.6-lufs(s))/20)      # 音效压平一点：小声的蹄声、铃声听得见，撕纸、烟花不至于盖过音乐
     e = np.ones(N); k = int(.35*SR); e[-k:] = np.cos(np.linspace(0, np.pi/2, k))**.8; x = (m+s)*e[:, None]; x = hp(x.T, 28).T if False else sosfilt(butter(2, 28, 'high', fs=SR, output='sos'), x, axis=0)
     for _ in range(3): x = limit(x*10**((-14.3-lufs(x))/20))
     save(W+'/mix.wav', x); save(W+'/music.wav', m); save(W+'/sfx.wav', s); f = np.abs(np.fft.rfft(x.mean(1)))**2; q = np.fft.rfftfreq(N, 1/SR); E = lambda a, b: 100*f[(q >= a) & (q < b)].sum()/f.sum()

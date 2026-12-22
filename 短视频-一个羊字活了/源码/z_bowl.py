@@ -72,7 +72,7 @@ def build(c):
     for k, (x, tt) in enumerate(zip(HX, tl.HOP)):
         if any(-.05 < T(f)-tt < .9 for f in F): kit.droplets('溅%d' % k, drop, tt, F, T, 44, 20+k, (x, 0, .33), (1.5, 3.7), spread=1.15, floor=0.)
     # 光：窗在后面偏左，前面一点补光；反光里能看到窗棂
-    xm = float(np.mean([tl.x_of(min(max(T(f), 7.5), 12.2)) for f in F])); wi = []
+    xm = tl.x_of((7.5+12.2)/2); wi = []
     L = [(bl.area('主光', (xm-6, 7.5, 8.5), (xm+1, 0, 0), 4., 1650, (1, .95, .86)), 1650), (bl.area('补光', (xm+7, -7, 6.), (xm, 0, .3), 5., 300, (.80, .89, 1.)), 300)]
     for nm, loc, tg, w, h, e, n in (('窗1', (xm-9, 17, 7.5), (xm, -2, .3), 9, 8, 3.2, 5), ('窗2', (xm+4, 18, 8), (xm+3, -2, .3), 9, 8, 3.2, 5), ('窗3', (xm-7, -9, 9), (xm, 0, .3), 5, 5, 5., 4)): kit.window(nm, loc, tg, w, h, e, nx=n, ny=n)
-    return dict(world=((.52, .66, .84), .42), lights=L)
+    kit.ride(['主光', '补光', '窗1', '窗2', '窗3'], F, T, 7.5, 12.2); return dict(world=((.52, .66, .84), .42), lights=L)

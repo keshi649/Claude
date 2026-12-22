@@ -81,6 +81,6 @@ def build(c):
     def sky(t): x, y, z = t.xyz(t.coord('Object')); w = t.add(t.m('SINE', t.mul(x, 60.)), t.m('SINE', t.mul(z, 60.))); c_ = t.ramp(t.lin(z, 0, 11), [(0, (.62, .80, .70)), (.35, (.90, .84, .62)), (1, (.86, .62, .34))]); return t.emit(t.mixc('MULTIPLY', .12, c_, t.ramp(t.lin(w, -2, 2), [(0, (.7, .7, .7)), (1, (1, 1, 1))])), .62)
     bl.mesh('绢天', [(XS+5, 21, -1), (XE+22, 21, -1), (XE+22, 21, 14), (XS+5, 21, 14)], [(0, 1, 2, 3)], M('绢天', sky), smooth=False)
     q_ = np.linspace(0, 2*np.pi, 80, endpoint=False); bl.mesh('红日', np.c_[XE-1.5+1.9*np.cos(q_), np.full(80, 20.8), 5.6+1.9*np.sin(q_)], [tuple(range(80))], M('红日', lambda t: t.emit((.85, .055, .030), .9)), smooth=False)
-    d = np.array([.60, -.62, -.62]); L = [(bl.sun('绣日', d, 3.4, 1.2, (1., .90, .74)), 3.4)]; xm = float(np.mean([tl.x_of(min(max(T(f_), 11.8), 16.)) for f_ in F])); L += [(bl.area('绣主', (xm-5, 6.5, 8.), (xm+1, .5, 0), 4., 560, (1, .95, .88)), 560), (bl.area('绣补', (xm+6, -8, 6.), (xm, 0, .3), 6., 330, (.90, .95, 1.)), 330)]
+    d = np.array([.60, -.62, -.62]); L = [(bl.sun('绣日', d, 3.4, 1.2, (1., .90, .74)), 3.4)]; xm = tl.x_of((11.8+16.)/2); L += [(bl.area('绣主', (xm-5, 6.5, 8.), (xm+1, .5, 0), 4., 560, (1, .95, .88)), 560), (bl.area('绣补', (xm+6, -8, 6.), (xm, 0, .3), 6., 330, (.90, .95, 1.)), 330), (bl.area('绣脸', (xm+3.4, -5.2, 3.0), (xm+.7, 0, .85), 2.2, 210, (1., .95, .88)), 210)]
     for k, xc in enumerate(np.arange(XS+1, XE+1, 6.2)): q = np.array([xc, .8, 0]); kit.gobo('绣窗棂%d' % k, q-d*11, q, 6.2, 8., 4, 5, .13)
-    return dict(world=((.55, .74, .78), .32), lights=L)
+    kit.ride(['绣主', '绣补', '绣脸'], F, T, 11.8, 16.); return dict(world=((.55, .74, .78), .32), lights=L)

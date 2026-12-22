@@ -15,6 +15,10 @@ def keyval(mat_or_tree, name, frames, vals):
     for n in nt.nodes:
         if n.name.split('.')[0] == name:
             for f, v in zip(frames, vals): n.outputs[0].default_value = v; n.outputs[0].keyframe_insert('default_value', frame=f)
+def ride(names, frames, tof, a, b):
+    """灯和反光板跟着小羊往前走（a~b 秒之间）：位置只看时刻，不看这一批渲了哪几帧，分批渲才不会跳光"""
+    import tl; x0 = tl.x_of((a+b)/2)
+    for n in names: o = bpy.data.objects[n]; l = np.array(o.location); fkeys(o, 'location', frames, [(l[0]+tl.x_of(min(max(tof(f), a), b))-x0, l[1], l[2]) for f in frames])
 def linear(ob):
     """把关键帧插值改成直线（动作里已经是逐帧的了）"""
     ad = ob.animation_data

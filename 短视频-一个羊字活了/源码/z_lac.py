@@ -53,8 +53,8 @@ def build(c):
         for f in F: q = max(T(f)-tt, 0); P.append((x1+v*np.cos(a)*(1-np.exp(-1.6*q))/1.1+1.2*q, v*np.sin(a)*(1-np.exp(-1.6*q))/1.1, max(.02+up*(1-np.exp(-2.2*q))/1.7-.16*q*q, -.05) if q > 0 else -.3)); R_.append(w_*q+a)
         kit.fkeys(o, 'location', F, P); kit.fkeys(o, 'rotation_euler', F, R_)
     # 光：一束冷白打在小羊身上，背后两片彩色柔光；漆面上映得出来
-    xm = float(np.mean([tl.x_of(min(max(T(f), 15.9), 18.)) for f in F])); L = [(bl.area('漆主', (xm-2.5, -4.5, 6.5), (xm+.6, 0, .5), 2.6, 520, (.86, .94, 1.)), 520), (bl.area('漆轮廓', (xm-5., 3., 4.2), (xm+.3, 0, .7), 1.6, 420, (.55, .90, 1.)), 420), (bl.area('漆暖', (xm+6.5, 2.2, 3.2), (xm+.3, 0, .6), 1.4, 260, (1., .55, .75)), 260)]
+    xm = tl.x_of((15.9+18.)/2); L = [(bl.area('漆主', (xm-2.5, -4.5, 6.5), (xm+.6, 0, .5), 2.6, 520, (.86, .94, 1.)), 520), (bl.area('漆轮廓', (xm-5., 3., 4.2), (xm+.3, 0, .7), 1.6, 420, (.55, .90, 1.)), 420), (bl.area('漆暖', (xm+6.5, 2.2, 3.2), (xm+.3, 0, .6), 1.4, 260, (1., .55, .75)), 260)]
     def card(nm, loc, tg, w_, h, col, e):
         m_ = M(nm, lambda t: t.emit(col, t.mul(t.value(1., '亮度'), t.ss(t.m('ABSOLUTE', t.sub(t.xyz(t.coord('UV'))[1], .5)), .5, .1, 0., e)))); m_.cycles.emission_sampling = 'NONE'; o = bl.mesh(nm, [(-w_/2, -h/2, 0), (w_/2, -h/2, 0), (w_/2, h/2, 0), (-w_/2, h/2, 0)], [(0, 1, 2, 3)], m_, smooth=False, uv=[(0, 0), (1, 0), (1, 1), (0, 1)]); bl.look(o, loc, tg); o.visible_camera = o.visible_diffuse = o.visible_shadow = o.visible_transmission = False; return m_
     G = [(card('光片1', (xm-7, -5, 5), (xm, 0, .6), 3.0, 6, (.45, .85, 1.), 2.2), '亮度', 1.), (card('光片2', (xm+8, -4, 4), (xm, 0, .6), 2.4, 6, (1., .55, .85), 1.8), '亮度', 1.), (card('光片3', (xm, -7, 7), (xm, 0, .6), 6, 2.0, (.95, .98, 1.), 1.4), '亮度', 1.)]
-    return dict(world=((.10, .16, .30), .10), lights=L, glow=G)
+    kit.ride(['漆主', '漆轮廓', '漆暖', '光片1', '光片2', '光片3'], F, T, 15.9, 18.); return dict(world=((.10, .16, .30), .10), lights=L, glow=G)

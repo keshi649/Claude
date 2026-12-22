@@ -134,6 +134,9 @@ def main():
     wd = bl.world(wfn); C = np.array([sum(W_[z][i]*np.array(env[z]['world'][0]) for z in env) for i in range(len(F))]); K = [sum(W_[z][i]*env[z]['world'][1] for z in env) for i in range(len(F))]
     for i, q in enumerate('RGB'): kit.keyval(wd, '天'+q, F, C[:, i])
     kit.keyval(wd, '天强', F, K); bl.quality(w, spp, 3, fast=w < 700, blur=.32); os.makedirs(out, exist_ok=True); print('BUILD', round(time.time()-t0, 1), list(env), flush=True)
+    if os.environ.get('THREADS'): c.sc.render.threads_mode = 'FIXED'; c.sc.render.threads = int(os.environ['THREADS'])
     for f in range(f0, f1+1, step):
-        p = '%s/%s%04d.png' % (out, 'e' if END else 'f', f); t = time.time(); c.sc.frame_set(f); bl.shot(p); print('FRAME', f, round(time.time()-t, 1), flush=True)
+        p = '%s/%s%04d.png' % (out, 'e' if END else 'f', f); t = time.time()
+        if os.environ.get('SKIP') and os.path.exists(p) and os.path.getsize(p) > 1000: continue          # 断点续渲
+        c.sc.frame_set(f); bl.shot(p); print('FRAME', f, round(time.time()-t, 1), flush=True)
 if __name__ == '__main__': main()
