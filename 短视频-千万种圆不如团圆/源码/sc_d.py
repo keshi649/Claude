@@ -27,6 +27,7 @@ def dumpling(name='dump'):
         th = V * math.pi / 2; y = s * .082 * belly * np.cos(th) ** .8 * (1 - .0 * V); z = .118 * belly * np.sin(th) ** .9
         fr = np.clip((V - .80) / .20, 0, 1); ru = .008 * np.sin(U * 27) * fr; y = y * (1 - fr) + (s * .004 + ru) * fr; z = z + .034 * fr * (.6 + .4 * belly) + .003 * np.sin(U * 27 + 1) * fr
         X = L * U * (1 + .05 * fr); Y = y - .085 * (U ** 2) + .02; i0 = sum(len(p) for p in parts); parts.append(np.stack([X, Y, z], -1).reshape(-1, 3)); i = np.arange(U.size).reshape(U.shape) + i0; F.append(np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4))
+    a, b = i[-1] - i0, i[-1]; F.append(np.stack([a[:-1], a[1:], b[1:], b[:-1]], -1))          # 两片皮在花边顶上封口，不封近看是一条黑缝
     return mesh(name, np.concatenate(parts), np.concatenate(F), m_dough('dumpd', (.92, .87, .76)))
 def chili_dry(name='cd'):
     t = np.linspace(0, 1, 20); r = .026 * np.sin(np.pi * np.clip(t * .9 + .08, 0, 1)) ** .7 + .003; P = np.stack([.24 * (t - .5), .03 * np.sin(t * 3), 0 * t], -1)

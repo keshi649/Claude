@@ -167,8 +167,8 @@ def ink():
     mid = 399 + 4 * np.sin(s * 5.2 + .6) - 5 * s                                       # 笔画中线
     wid = 25 + 21 * np.sin(np.pi * np.clip((s - .10) / .72, 0, 1)) + 4 * np.sin(s * 9) ; wid = wid * sm(s, -.004, .018) * (1 - .62 * sm(s, .78, 1.0))
     q = (r - mid) / wid                                                                 # -1~1 横跨笔画
-    e = .07 * n1(s, 26, 3, 3) + .035 * n1(s, 420, 4, 3)
-    body = sm(1.0 + e - np.abs(q), 0, .055)
+    e = .07 * n1(s, 26, 3, 3) + .013 * n1(s, 300, 4, 3)
+    body = sm(1.0 + e - np.abs(q), -.02, .075)
     # 飞白：越到后面越干，毛丝沿笔势走
     u = (np.clip(q, -1.3, 1.3) + 1.3) / 2.6
     hair = cv2.GaussianBlur(np.random.default_rng(5).random((900, 200)).astype(np.float32), (0, 0), sigmaX=16, sigmaY=.9); hair = (hair - hair.mean()) / hair.std()
