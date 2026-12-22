@@ -16,7 +16,8 @@ def mirror(N):
     cam('top', r=1, lens=100, z0=.09, dof=0, fstop=2)
     silk('silk', (.235, .004, .010), (6.4, 4.2), amp=.24, freq=1.7, seed=6, flat=.98, sub=560, rough=.30, sheen=.12)
     def f(n):
-        uv, x, y, z = disc_uv(n); c = n.img(f'{TEX}/mirror.jpg', uv, ext='EXTEND'); l = n.bw(c)
+        x, y, z = n.sep(n.co()); k = n.math('MINIMUM', 1, .965 / n.math('SQRT', x * x + y * y + 1e-6)); uv = n.xyz(x * k * .49 + .5, y * k * .49 + .5, 0)      # 最外一圈取 .965 处的颜色：照片边上露着白底
+        c = n.img(f'{TEX}/mirror.jpg', uv, ext='EXTEND'); l = n.bw(c)
         metal = l.step(.10, .34); r_ = n.noise(None, 26, 4, .6)
         c2 = n.mix(n.hsv(c, s=.9, v=.9), n.hsv(c, s=1.45, v=1.7), metal)
         return n.bsdf(base=c2, metal=n.lerp(.35, 1, metal), rough=n.lerp(.52, .24, metal) + r_ * .1, normal=n.bump(l, .55, .016), spec=.4)
@@ -125,18 +126,35 @@ def lotus(N):
     plane('pond', 12, mat('pond', pond), loc=(0, 0, -.02))
     plane('deep', 14, mat('deep', lambda n: n.bsdf(base=n.mix((.004, .022, .020), (.012, .05, .036), n.noise(None, 1.2, 4)), rough=1)), loc=(0, 0, -.9))
     def koi(seed, x, y, rot, s, v, z=-.16):
-        t = np.linspace(0, 1, 40); wd = (.135 * np.sin(np.pi * np.clip(t * .92 + .06, 0, 1) ** .62) ** .9 + .008); ph = seed
-        a = np.linspace(0, 2 * np.pi, 20, endpoint=False); A, T = np.meshgrid(t, a, indexing='ij'); W = np.repeat(wd[:, None], 20, 1)
-        sway = .055 * np.sin(A * 4.2 + ph) * A
-        V = np.stack([.62 - 1.24 * A, sway + W * np.cos(T), W * .8 * np.sin(T)], -1).reshape(-1, 3); i = np.arange(800).reshape(40, 20); j = np.roll(i, -1, 1)
+        # 身子：圆吻、头后最宽，往尾巴收
+        t = np.linspace(0, 1, 64) ** 1.6; ph = seed; q_ = np.clip((t - .26) / .74, 0, 1)
+        wd = .135 * np.where(t < .26, np.sqrt(np.maximum(0, 1 - np.abs(1 - t / .26) ** 2.3)), 1 - .87 * q_ ** 1.25)
+        a = np.linspace(0, 2 * np.pi, 24, endpoint=False); A, T = np.meshgrid(t, a, indexing='ij'); W = np.repeat(wd[:, None], 24, 1)
+        mid = lambda k: .055 * np.sin(k * 4.2 + ph) * k
+        V = np.stack([.62 - 1.24 * A, mid(A) + W * np.cos(T), W * .82 * np.sin(T)], -1).reshape(-1, 3); i = np.arange(64 * 24).reshape(64, 24); j = np.roll(i, -1, 1)
         def sk(n):
-            q = n.noise(n.map(n.co(), loc=(seed * 3.1, 0, 0)), 2.6, 3, .5).step(.47, .52); sc = n.voro(n.co(), 30)
-            return n.bsdf(base=n.mix((.95, .90, .82), (.92, .13, .015), q), rough=.25, spec=.6, coat=.4, normal=n.bump(sc, .3, .01), emit=n.mix((.95, .9, .82), (.92, .13, .015), q), emits=.015)
+            q = n.noise(n.map(n.co(), loc=(seed * 3.1, 0, 0)), 2.6, 3, .5).step(.47, .52); sc = n.voro(n.co(), 30); X = n.sep(n.co())[0]
+            return n.bsdf(base=n.mix((.95, .90, .82), (.92, .13, .015), q), rough=.25, spec=.6, coat=.4, normal=n.bump(sc * X.step(.44, .34), .3, .01), emit=n.mix((.95, .9, .82), (.92, .13, .015), q), emits=.015)
         m = mat('koi', sk); e = link(bpy.data.objects.new('koi', None)); o = mesh('koi', V, np.stack([i[:-1], i[1:], j[1:], j[:-1]], -1).reshape(-1, 4), m); o.parent = e
-        fin = mat('fin', lambda n: n.mixs(n.bsdf(base=(.95, .5, .30), rough=.4, emit=(.95, .4, .2), emits=.08), n.transparent(), .45))
-        def fan(x0, y0, a0, L, sp):
-            q = np.linspace(-sp, sp, 9); P = [(x0, y0, 0)] + [(x0 + math.cos(a0 + k) * L * (1 - .12 * math.cos(k * 14)), y0 + math.sin(a0 + k) * L, 0) for k in q]; oo = mesh('fin', P, [(0, i, i + 1) for i in range(1, 9)], fin); oo.parent = e
-        ye = .055 * math.sin(4.2 + ph); fan(-.60, ye, math.pi + .25 * math.cos(4.2 + ph), .42, .42); fan(.28, .11, 2.25, .24, .35); fan(.28, -.11, -2.25, .24, .35)
+        ey = mat('eye', base=(.004, .004, .005), rough=.08, coat=1) if 'eye' not in bpy.data.materials else bpy.data.materials['eye']
+        for k in (-1, 1): b = ball('eye', .017, ey, 16, loc=(.485, float(mid(.11)) + k * .092, .052)); b.parent = e
+        # 鳍：半透明，一根根鳍条，根上带点橘色
+        def finm(n, L):
+            r, th = n.polar(); ray = ((th * 2 * math.pi * 26).cos() * .5 + .5) * .5 + .5; X = r / L; tip = X.step(.55, 1.02)
+            c = n.mix((.95, .38, .12), (.97, .93, .88), X.step(.05, .55)); al = ray * (1 - tip * .75) * .80
+            return n.mixs(n.transparent(), n.bsdf(base=c, rough=.35, emit=c, emits=.035), al)
+        def fan(x0, y0, a0, L, sp, tail=0, bend=0.):
+            g = np.linspace(-1, 1, 33); q = np.linspace(.02, 1, 12); Q, G = np.meshgrid(q, g, indexing='ij')
+            R_ = L * ((.62 + .38 * np.abs(G) ** 1.4) if tail else (1 - .30 * np.abs(G - .15) ** 2.2)) * (1 - .035 * np.cos(G * 40) * Q)
+            TH = G * sp * (1 - .25 * tail * (1 - Q)) + bend * Q ** 1.5
+            P = np.stack([Q * R_ * np.cos(TH), Q * R_ * np.sin(TH), .018 * np.sin(G * 9 + ph) * Q], -1).reshape(-1, 3); ii = np.arange(12 * 33).reshape(12, 33)
+            oo = mesh('fin', P, np.stack([ii[:-1, :-1], ii[1:, :-1], ii[1:, 1:], ii[:-1, 1:]], -1).reshape(-1, 4), mat('fin', lambda n: finm(n, L)), loc=(x0, y0, 0), rot=(0, 0, a0)); oo.parent = e
+        ye = float(mid(1.0)); fan(-.60, ye, math.pi + .25 * math.cos(4.2 + ph), .46, .46, 1, .22 * math.sin(ph * 2 + 1))
+        fan(.27, float(mid(.28)) + .115, 2.20, .27, .50); fan(.27, float(mid(.28)) - .115, -2.20, .27, .50); fan(-.12, float(mid(.6)) + .075, 2.45, .13, .40); fan(-.12, float(mid(.6)) - .075, -2.45, .13, .40)
+        # 背鳍倒向一边，贴着脊背
+        u = np.linspace(0, 1, 24); xb = .62 - 1.24 * (.34 + .34 * u); yb = mid(.34 + .34 * u); hb = .050 * np.sin(np.pi * u ** .7) ** .6
+        P = np.concatenate([np.stack([xb, yb, np.interp(.34 + .34 * u, t, wd) * .82 + .004], -1), np.stack([xb - .03, yb + hb, np.interp(.34 + .34 * u, t, wd) * .82 + .012], -1)]); ii = np.arange(48).reshape(2, 24)
+        oo = mesh('dors', P, np.stack([ii[:-1, :-1], ii[1:, :-1], ii[1:, 1:], ii[:-1, 1:]], -1).reshape(-1, 4), mat('dors', lambda n: n.mixs(n.transparent(), n.bsdf(base=(.96, .86, .78), rough=.35), ((n.sep(n.co())[0] * 150).sin() * .5 + .5) * .35 + .35))); oo.parent = e
         e.scale = (s,) * 3; e.rotation_euler = (0, 0, rot); anim(e, 'location', lambda f: (x + math.cos(rot) * v * f, y + math.sin(rot) * v * f, z), N)
     koi(1, 1.35, -.72, 1.95, .62, .016); koi(2.4, -1.62, .55, -.65, .55, .014, -.2); koi(4, -1.25, -1.05, .35, .46, .014, -.26)
     # 边上半张叶子和一朵粉荷花
@@ -207,22 +225,22 @@ def tile(N):
     dim = mat('di', dig)
     for s in (-1, 1, -2, 2):
         o = inst(face, (s * D, 0, 0), (math.pi / 2, (.12, -.2, .3, 0)[s % 4], 0))
-    # 筒瓦、滴水
+    # 筒瓦、板瓦、滴水。瓦当厚到 y=.10，板瓦和滴水的前沿要退到它后面，不然两个尖角会戳到瓦当前面来
     for s in range(-2, 3):
         th = np.linspace(-.05, math.pi + .05, 40); ys = np.linspace(0, 9, 60); T, Y = np.meshgrid(th, ys); r = 1.0 + .03 * (np.floor(Y / 1.8) % 2) * 0 - .04 * ((Y / 1.8) % 1)
         V = np.stack([s * D + r * np.cos(T), Y, r * np.sin(T) + Y * .42], -1).reshape(-1, 3); i = np.arange(60 * 40).reshape(60, 40)
         mesh('tong', V, np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4), ylm)
     for s in range(-2, 2):
-        cx = (s + .5) * D; u = np.linspace(-1, 1, 41); ys = np.linspace(-.12, 9, 50); U, Y = np.meshgrid(u, ys); V = np.stack([cx + U * .72, Y, -.42 - .34 * np.cos(U * math.pi / 2) + Y * .42], -1).reshape(-1, 3); i = np.arange(50 * 41).reshape(50, 41)
+        cx = (s + .5) * D; u = np.linspace(-1, 1, 41); ys = np.linspace(.105, 9, 50); U, Y = np.meshgrid(u, ys); V = np.stack([cx + U * .72, Y, -.42 - .34 * np.cos(U * math.pi / 2) + (Y - .14) * .42], -1).reshape(-1, 3); i = np.arange(50 * 41).reshape(50, 41)
         mesh('ban', V, np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4), yb)
         # 滴水：如意形的垂片
-        t = np.linspace(-1, 1, 61); top = -.42 - .34 * np.cos(t * math.pi / 2); bot = top - (.62 * (1 - np.abs(t) ** 1.5) + .06 + .07 * np.cos(t * 3 * math.pi)); q = np.linspace(0, 1, 14)[:, None]; zz = top[None] * (1 - q) + bot[None] * q; V = np.stack([np.repeat((cx + t * .72)[None], 14, 0), .02 - .05 * q + 0 * zz, zz], -1).reshape(-1, 3); ii = np.arange(14 * 61).reshape(14, 61)
+        t = np.linspace(-1, 1, 61); top = -.42 - .34 * np.cos(t * math.pi / 2); bot = top - (.62 * (1 - np.abs(t) ** 1.5) + .06 + .07 * np.cos(t * 3 * math.pi)); q = np.linspace(0, 1, 14)[:, None]; zz = top[None] * (1 - q) + bot[None] * q; V = np.stack([np.repeat((cx + t * .72)[None], 14, 0), .17 - .05 * q + 0 * zz, zz], -1).reshape(-1, 3); ii = np.arange(14 * 61).reshape(14, 61)
         o = mesh('di', V, np.stack([ii[:-1, :-1], ii[1:, :-1], ii[1:, 1:], ii[:-1, 1:]], -1).reshape(-1, 4), dim); m = o.modifiers.new('s', 'SOLIDIFY'); m.thickness = .06
     # 冰凌
     ice = mat('ice', lambda n: n.mixs(n.bsdf(base=(.92, .97, 1), rough=.05, ior=1.31, trans=1, normal=n.bump(n.noise(n.map(n.co(), scale=(6, 6, 1)), 3, 3), .4, .02)), n.transparent((.8, .9, 1)), n.raypath('Is Shadow Ray')))
     rr = R(5)
     for s in range(-2, 2):
-        for k in range(5): x = (s + .5) * D + rr.uniform(-.55, .55); L = rr.uniform(.14, .52); z0 = -.42 - .34 * math.cos((x - (s + .5) * D) / .72 * 1.57) - (.62 * (1 - abs((x - (s + .5) * D) / .72) ** 1.5)); lathe('ice', [(0, -L), (.010, -L * .8), (.024, -L * .4), (.040, 0), (.035, .05)], ice, 12, loc=(x, -.20, z0 + .03))
+        for k in range(5): x = (s + .5) * D + rr.uniform(-.55, .55); L = rr.uniform(.14, .52); z0 = -.42 - .34 * math.cos((x - (s + .5) * D) / .72 * 1.57) - (.62 * (1 - abs((x - (s + .5) * D) / .72) ** 1.5)); lathe('ice', [(0, -L), (.010, -L * .8), (.024, -L * .4), (.040, 0), (.035, .05)], ice, 12, loc=(x, .10, z0 + .03))
     box('eave', (14, 6, .5), phmat('ev', 'dark_wood', scale=.6, val=.25, tint=(1, .35, .25)), loc=(0, 3.4, -1.65), rot=(.35, 0, 0))
     world(hdri='snowy_forest', strength=.55, cam_color=(.16, .24, .36)); sun((.55, .62, -.55), 2.6, .02, 5000); area((-3, -4, 1), 60, 2, 8000, (0, 0, 0))
 

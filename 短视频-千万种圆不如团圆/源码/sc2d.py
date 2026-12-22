@@ -28,8 +28,8 @@ def noise1(n, base, oct, seed, gain=.5):
 def disc(cx=CX, cy=CY, r=R): return np.clip(r + .5 - np.hypot(xx - cx, yy - cy), 0, 1)
 def over(im, a, c): a = a[..., None] if a.ndim == 2 else a; return im * (1 - a) + c * a
 def poly(P, w=W, h=H, ss=4):
-    """抗锯齿的多边形蒙版。P：[(x, y)…] 或者多个多边形的列表。"""
-    P = P if isinstance(P[0][0], (list, tuple, np.ndarray)) else [P]; m = np.zeros((h * ss, w * ss), np.uint8); cv2.fillPoly(m, [np.round(np.asarray(p) * ss * 16).astype(np.int32) for p in P], 255, shift=4); return cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+    """抗锯齿的多边形蒙版。P：[(x, y)…] 或者多个多边形的列表（一个个填：一起填的话，重叠的地方会互相抵消）。"""
+    P = P if isinstance(P[0][0], (list, tuple, np.ndarray)) else [P]; m = np.zeros((h * ss, w * ss), np.uint8); [cv2.fillPoly(m, [np.round(np.asarray(p) * ss * 16).astype(np.int32)], 255, shift=4) for p in P]; return cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
 
 # ================================================================ 满月和夜车
 @cache
