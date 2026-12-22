@@ -153,7 +153,7 @@ def clock():
 @tex
 def ink():
     """一笔画成的圆：墨色、飞白、起笔和收笔。R 通道 = 墨的浓淡，G = 画到这里的先后（0~1）。圆心半径按 2560×1440 的画布，圆心 (.5, .546)。"""
-    W, H = 3072, 1728; k = W / 1920; y, x = np.mgrid[0:H, 0:W].astype(np.float32); x = x / k - 960; y = 590 - y / k
+    W, H = 6144, 3456; k = W / 1920; y, x = np.mgrid[0:H, 0:W].astype(np.float32); x = (x + .5) / k - 960; y = 590 - (y + .5) / k      # 按两倍大小算，最后缩一半：毛丝太细会出规则的虚线
     rng = np.random.default_rng(12); r = np.hypot(x, y); th = np.arctan2(y, x)
     a0 = math.radians(118); s = ((a0 - th) % (2 * np.pi)) / (2 * np.pi)              # 从左上起笔，顺时针
     def n1(u, n, seed, o=4):
@@ -168,8 +168,10 @@ def ink():
     body = sm(1.0 + e - np.abs(q), -.02, .075)
     # 飞白：越到后面越干，毛丝沿笔势走
     u = (np.clip(q, -1.3, 1.3) + 1.3) / 2.6
-    hair = cv2.GaussianBlur(np.random.default_rng(5).random((900, 200)).astype(np.float32), (0, 0), sigmaX=16, sigmaY=.9); hair = (hair - hair.mean()) / hair.std()
-    H_ = cv2.remap(hair, (s * 199).astype(np.float32), (u * 899).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    def hair(n, seed, sx):                                                             # n：横跨一笔有多少缕
+        h = cv2.GaussianBlur(np.random.default_rng(seed).random((n, 200)).astype(np.float32), (0, 0), sigmaX=sx, sigmaY=.6); h = (h - h.mean()) / h.std()
+        return cv2.remap(h, (s * 199).astype(np.float32), (u * (n - 1)).astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+    H_ = .80 * hair(64, 5, 16) + .60 * hair(20, 6, 26)
     dry = sm(s, .42, .96) * 1.5 + .12 * n1(s, 9, 8, 3); gap = sm(H_ + (np.abs(q) - .45) * .8, 1.55 - dry * 1.55, 2.0 - dry * 1.35)
     inkd = body * (1 - .94 * gap * sm(s, .30, .55))
     tone = .90 + .06 * n1(s, 14, 7, 3) + .05 * H_ * .3 - .16 * sm(s, .5, 1)
@@ -180,8 +182,8 @@ def ink():
         X0, Y0 = int((cx + 960) * k), int((590 - cy) * k); m = int(sz * k * 2 + 6)
         if m < X0 < W - m and m < Y0 < H - m:
             yy, xx = np.mgrid[-m:m, -m:m]; v[Y0 - m:Y0 + m, X0 - m:X0 + m] = np.maximum(v[Y0 - m:Y0 + m, X0 - m:X0 + m], .9 * sm(sz * k - np.hypot(xx, yy), -1.5, 1.5))
-    bleed = cv2.GaussianBlur(v, (0, 0), 5) * .10
-    v = np.clip(np.maximum(v, bleed), 0, 1)
+    bleed = cv2.GaussianBlur(v, (0, 0), 10) * .10
+    v = cv2.resize(np.clip(np.maximum(v, bleed), 0, 1), (W // 2, H // 2), interpolation=cv2.INTER_AREA); s = s[::2, ::2]
     cv2.imwrite(f'{OUT}/ink.png', (np.stack([np.zeros_like(v), s, v], -1) * 65535).astype(np.uint16))
 
 @tex
