@@ -43,6 +43,6 @@ STEAM = {
     'steamer':  dict(a=.70, seed=3, r=1.25, t=30),
     'hotpot':   dict(a=.42, seed=4, r=1.10, t=10),
     'tangyuan': dict(a=.36, seed=5, r=1.05, t=50),
-    'tea':      dict(a=.36, seed=6, r=1.0, t=5),
+    'tea':      dict(a=.16, seed=6, r=1.0, t=5),
     'table':    dict(a=.07, seed=7, r=.42, t=20),
 }

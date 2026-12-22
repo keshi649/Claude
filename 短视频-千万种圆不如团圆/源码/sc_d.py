@@ -174,8 +174,12 @@ def tea(N):
     ring('gl', .990, .009, mat('gd', base=(.92, .64, .24), metal=1, rough=.22), 256, 8, z=.800)
     def t_(n):
         r, _ = n.polar(); a, p = value(n, lambda f: math.exp(-f * .10), N), value(n, lambda f: .12 + .055 * f, N); w = ((r - p) * 44).sin() * n.math('EXPONENT', -(((r - p * .8) / (p * .5)) ** 2)) * a; nn = n.bump(w * .16 + n.noise(None, 3, 2) * .06, .5, .005)
-        c = n.ramp(r, [(0, (.27, .042, .004)), (.55, (.43, .092, .008)), (.84, (.70, .25, .03)), (.93, (.88, .52, .16))]); return n.bsdf(base=c, rough=.03, spec=.35, normal=nn, emit=c, emits=.30)
+        c = n.ramp(r, [(0, (.30, .070, .005)), (.50, (.47, .135, .010)), (.80, (.74, .30, .035)), (.93, (.90, .56, .17))]); return n.bsdf(base=c, rough=.03, spec=.42, normal=nn, emit=c, emits=.30)
     lathe('tea', [(0, .66), (.5, .66), (.915, .66), (.925, .668)], mat('tea', t_), 160)
+    # 茶面正对着天花板，整片反光会让茶汤发白：头顶挡一块只有反射看得见的暗板，板上开一扇窗
+    def sky(n):
+        x, y, z = n.sep(n.co()); u, v = (x - .30).abs(), (y - .34).abs(); w = (1 - u.step(.36, .40)) * (1 - v.step(.30, .34)) * u.step(.016, .034) * v.step(.016, .034); return n.bsdf(base=(0, 0, 0), spec=0, emit=n.mix((.0004, .0003, .0002), (1, .93, .80), w), emits=5.5)
+    bk = plane('bk', 12, mat('bk', sky), loc=(0, 0, 5)); bk.visible_camera = bk.visible_diffuse = bk.visible_shadow = bk.visible_transmission = False
     lf = mat('lf', lambda n: n.bsdf(base=n.mix((.09, .06, .012), (.20, .15, .03), n.noise(None, 9, 3)), rough=.3, coat=.5)); pv, pf, _ = grid(20, 6, 0, 1, -1, 1); u, w = pv[:, 0].copy(), pv[:, 1].copy(); L = mesh('leaf', np.stack([u * .30, w * .045 * np.sin(np.pi * np.clip(u * .9 + .06, 0, 1)) + .03 * np.sin(u * 5), .010 * np.sin(u * 9)], -1), pf, lf, loc=(0, 0, -9))
     for x, y, a, s in ((-.30, .22, .4, 1.0), (.22, -.38, 2.2, .85), (.36, .30, 4.0, .7), (-.46, -.30, 5.2, .75)): o = inst(L, scale=s); anim(o, 'location', lambda f, x=x, y=y: (x + .006 * f, y + .004 * f, .668), N); anim(o, 'rotation_euler', lambda f, a=a: (0, 0, a + .03 * f), N)
     lathe('saucer', smoothprof([(.40, .02), (.80, .03), (1.05, .06), (1.20, .10), (1.22, .09), (1.1, .03), (.5, .0)], 8), phmat('sc', 'rosewood_veneer1', scale=1.0, val=.55, coat=.5), 200, loc=(0, 0, -.02)); lathe('lid', smoothprof([(0, .34), (.13, .33), (.16, .28), (.13, .25), (.30, .22), (.62, .10), (.84, .0), (.85, .02)], 8), wh, 160, loc=(1.92, .88, .02))
