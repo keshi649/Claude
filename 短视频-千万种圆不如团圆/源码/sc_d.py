@@ -113,6 +113,8 @@ def hotpot(N):
     sh = mat('shrimp', lambda n: n.bsdf(base=n.mix((.80, .26, .12), (.92, .62, .46), ((n.co().n.sep(n.co())[0] * 26).sin() * .5 + .5)), rough=.25, coat=.5, sss=.3, ssss=.03))
     for k in range(9):
         a = k * .698; P = np.linspace(-.3, 3.3, 24); tube('sh', np.stack([.085 * np.cos(P), .085 * np.sin(P), .01 * P], -1), np.interp(np.linspace(0, 1, 24), [0, .1, .4, .9, 1], [.012, .034, .036, .014, .004]), sh, 12, loc=(1.88 + .27 * math.cos(a), -.92 + .27 * math.sin(a), .07), rot=(0, 0, a))
+    # 和茶一样：汤面正对天花板，整片反光会让红汤发粉，挡一块只有反射看得见的暗板
+    bk = plane('bk', 7, mat('bk', base=(0, 0, 0), spec=0, emit=(1, .9, .8), emits=.012), loc=(0, 0, 5)); bk.visible_camera = bk.visible_diffuse = bk.visible_shadow = bk.visible_transmission = False
     plane('tb', 12, phmat('tb', 'dark_wood', scale=.40, val=.38, rot=.02)); world(hdri='studio_kominka_02', strength=.28); area((-2.6, 3.0, 2.6), 280, 1.1, 4300, (0, 0, .1)); area((3, 1.5, 1.6), 60, .8, 6000, (0, 0, .1))
 
 @shot(spp=44, scale=.9)

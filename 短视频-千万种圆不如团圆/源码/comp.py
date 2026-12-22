@@ -73,7 +73,7 @@ def linear(n, f):
     elif n == 'tulou': im = mist(turn(n, -1.5 * u * 2), f, .50)
     elif n == 'temple': im = turn(n, 1.0 * u * 2)
     elif n == 'caisson': im = turn(n, -5.2 * u)
-    elif n in ('hotpot', 'mooncake', 'dumpling'): im = turn(n, 1.8 * u)
+    elif n in ('hotpot', 'mooncake', 'dumpling'): im = turn(n, 1.8 * u, 1.035 if n == 'mooncake' else 1.0)      # 月饼是花边，平均半径才 385，放大到花边正好骑在圆上
     elif n == 'port':
         c = fit(static('port')); e = load('earth', f)[..., :3]; a = np.clip(c[..., 3:], 0, 1); im = c[..., :3] + e * (1 - a) * .92
     elif n == 'gate':
