@@ -47,7 +47,7 @@ def build(c):
     n = 0
     for i in range(6000):
         far = rng.random(); y = rng.uniform(-3.3, 11.); x = rng.uniform(x0, x1+max(0, y)*.6); s = rng.uniform(.42, 1.30) if y > 1.2 else rng.uniform(.34, .62); r = .9*s
-        if abs(y) < .95+r or (y < 1 and (x > tl.X['silk']-.9 or x < tl.X['bowl']+.6)) or (x < tl.X['bowl']-.2+r+.27*y) or not ok(x, y, r): continue
+        if abs(y) < .95+r or (y < 1 and (x > tl.X['silk']-.9 or x < tl.X['bowl']+.6)) or (x < tl.X['bowl']-.2+r+.27*y) or x > tl.X['silk']-.35+.30*max(y, 0)-r or not ok(x, y, r): continue
         if y > 5. and rng.random() < .30:
             k = ('瓶1', '瓶2')[int(rng.integers(2))]; pts.append((x, y, .8)); put('瓶%d' % n, B[k], (x, y, -.12), rng.uniform(.85, 1.25), (0, 0, rng.uniform(0, 6)))
         else: pts.append((x, y, r)); o = put('碗%d' % n, B[('fish', 'peony', 'cloud', 'ice')[int(rng.integers(4))]], (x, y, -.10*s), s, (rng.uniform(-.05, .05), rng.uniform(-.05, .05), rng.uniform(0, 6)))
@@ -60,7 +60,7 @@ def build(c):
         for nm in ('A', 'B'):
             cx = t.value(0., '圈心'+nm); ti = t.value(9., '圈时'+nm); dx = t.sub(x, cx); r = t.m('SQRT', t.add(t.mul(dx, dx), t.mul(y, y))); w = t.sub(r, t.add(.80, t.mul(ti, 2.3))); h = t.add(h, t.mul(t.mul(t.m('SINE', t.mul(w, 17.)), t.m('EXPONENT', t.mul(t.mul(w, w), -5.5))), t.mul(t.m('EXPONENT', t.mul(ti, -2.4)), 1.5)))
         return t.bsdf(t.mixc('MULTIPLY', 1., cobalt(t, d), (.66, .80, .88)), .045, normal=t.bump(h, .050, 1.), Specular_IOR_Level=.55)
-    m = M('釉湖', lake); xe = tl.X['bowl']-1.35; xs = tl.X['silk']+.2; bl.mesh('釉湖', [(xe-.27*9, -9, 0), (xs+3., -9, 0), (xs+3., 0, 0), (xs+14., 30, 0), (xe+.27*30, 30, 0)], [(0, 1, 2, 3, 4)], m, smooth=False); c.lake = m; kit.keyval(m, '湖时间', F, [T(f) for f in F])
+    m = M('釉湖', lake); xe = tl.X['bowl']-1.35; xs = tl.X['silk']+.42; bl.mesh('釉湖', [(xe-.27*9, -9, 0), (xs, -9, 0), (xs, 0, 0), (xs+9., 30, 0), (xe+.27*30, 30, 0)], [(0, 1, 2, 3, 4)], m, smooth=False); c.lake = m; kit.keyval(m, '湖时间', F, [T(f) for f in F])
     for j, nm in enumerate('AB'):
         cx, ti = [], []
         for f in F:

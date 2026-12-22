@@ -63,7 +63,7 @@ def wood():
 
 def wool():
     """羊毛羊的皮肤：毛由 wool_coat() 另外铺；这里是脸、腿的绒面"""
-    skin, body_c = (.86, .74, .64), (.80, .70, .60)
+    skin, body_c = (.93, .82, .73), (.88, .78, .68)
     def body(t):
         n = t.noise(t.attr('rest', 'Vector'), 90, 3); c = t.mix(t.attr('wool'), skin, body_c); c = t.mixc('MULTIPLY', .25, c, t.ramp(n, [(.3, (.72, .66, .6)), (.7, (1, 1, 1))]))
         c = face(t, c, (.62, .30, .28), (.30, .13, .11), (.95, .46, .40), .7); c = t.mix(t.attr('hoof'), c, (.045, .030, .026))
@@ -75,8 +75,8 @@ def wool():
 def fleece():
     def f(t):
         i = t.n('ShaderNodeObjectInfo', out=None); r = i.outputs['Random']; h = t.n('ShaderNodeHairInfo', out=None).outputs['Intercept']
-        c = t.mix(r, (.88, .80, .69), (.97, .93, .87)); c = t.mix(t.ss(h, .0, .55), t.mixc('MULTIPLY', 1., c, (.66, .56, .47)), c)
-        return t.adds(t.mixs(.30, t.n('ShaderNodeBsdfDiffuse', [c, .6]), t.n('ShaderNodeBsdfTranslucent', [c])), t.emit(c, .035))
+        c = t.mix(r, (.93, .87, .78), (.99, .97, .93)); c = t.mix(t.ss(h, .0, .5), t.mixc('MULTIPLY', 1., c, (.80, .70, .60)), c)
+        return t.adds(t.mixs(.30, t.n('ShaderNodeBsdfDiffuse', [c, .6]), t.n('ShaderNodeBsdfTranslucent', [c])), t.emit(c, .20))
     return M('羊毛', f)
 
 def pearl():
@@ -95,7 +95,7 @@ def pearl():
         g = t.ss(d, gap, gap*1.5); line = t.ss(d, gap*.30, gap*.45)
         return t.mixs(g, t.mixs(line, black, gold), s)
     def body(t):
-        a = shell(t, 11.5, .062); f = shell(t, 19., .05); s = t.mixs(t.ss(t.attr('wool'), .35, .6), f, a)
+        a = shell(t, 11.5, .050); f = shell(t, 13., .026); s = t.mixs(t.ss(t.attr('wool'), .35, .6), f, a)
         dark = t.bsdf((.010, .006, .007), .12, **lac); m = t.m('MAXIMUM', t.attr('hoof'), t.m('MAXIMUM', t.attr('mouth'), t.mul(t.attr('nose'), .9))); return t.mixs(m, s, dark)
     gold = lambda t: t.bsdf(t.mix(t.attr('ring'), (.55, .30, .08), (1., .74, .34)), .20, Metallic=1.)
     return dict(body=M('钿身', body), horn=M('钿角', gold), ear=M('钿耳', lambda t: shell(t, 15., .05)), lid=M('钿眼皮', lambda t: t.bsdf(lid_rim(t, (.80, .86, .90), (.01, .008, .01)), .2, Metallic=.6, **lac)))
@@ -114,10 +114,10 @@ def paper():
 
 def lantern():
     """花灯：竹篾骨架糊纱，里面点着灯。亮度 '灯芯' 可以打关键帧"""
-    def skin(t, rib=None, tint=(1., .50, .16), hot=(1., .82, .50), k=1.):
+    def skin(t, rib=None, tint=(1., .24, .035), hot=(1., .60, .17), k=1.):
         lw = t.n('ShaderNodeLayerWeight', [.5], out=None).outputs[1]; core = t.m('POWER', t.sub(1., lw), 1.5); n = t.noise(t.attr('rest', 'Vector'), 60, 3)
         c = t.mix(core, tint, hot); c = t.mixc('MULTIPLY', .30, c, t.ramp(n, [(.3, (.65, .55, .45)), (.7, (1, 1, 1))])); lit = t.value(1., '灯芯')
-        e = t.mul(t.mul(t.add(.22, t.mul(core, 1.25)), k), lit)
+        e = t.mul(t.mul(t.add(.10, t.mul(core, .60)), k), lit)
         if rib is not None: c = t.mix(rib, c, (.10, .025, .006)); e = t.mul(e, t.sub(1., t.mul(rib, .78)))
         return t.adds(t.bsdf(c, .55, Coat_Weight=.2, Coat_Roughness=.3), t.emit(c, e))
     def body(t):

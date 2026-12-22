@@ -84,15 +84,15 @@ def slot(R):
     return np.array(v), f
 
 # ---------- 羊毛：一撮撮卷毛实例，种在跟着骨架动的小三角形上 ----------
-def lock(name, mat, seed, ns=34, np_=22, size=1., turns=1.6, r0=.0065, thick=.0011):
-    """一撮卷毛：几十根细毛并成一股，绕着往上卷"""
-    rng = np.random.default_rng(seed); cu = bpy.data.hair_curves.new(name); cu.add_curves([np_]*ns); u = np.linspace(0, 1, np_); P = []
+def lock(name, mat, seed, ns=44, np_=24, size=1., turns=1.6, r0=.0090, thick=.00135):
+    """一撮卷毛：几十根细毛并成一股，从外圈往中间盘上去，尖收在顶上（像螺髻），中间不露洞"""
+    rng = np.random.default_rng(seed); cu = bpy.data.hair_curves.new(name); cu.add_curves([np_]*ns); u = np.linspace(0, 1, np_); P = []; lean = rng.uniform(-.010, .010, 2)
     for k in range(ns):
-        a, q = rng.uniform(0, 2*np.pi), r0*np.sqrt(rng.random()); off = np.array([np.cos(a), np.sin(a)])*q; tt = turns*rng.uniform(.88, 1.12); jit = rng.normal(0, .0016, 3)
-        ang = 2*np.pi*tt*u+.3; R = (.004+.0225*np.sin(np.pi*np.clip(u*.93, 0, 1))**.8)*rng.uniform(.88, 1.14); z = .043*(1-(1-u)**1.7)-.010*u**4+off[1]*u*1.4
-        P.append(np.stack([R*np.cos(ang)+off[0]*(1-.3*u), R*np.sin(ang)+off[1]*(1-.3*u), z], 1)+jit*u[:, None])
+        a, q = rng.uniform(0, 2*np.pi), r0*np.sqrt(rng.random()); off = np.array([np.cos(a), np.sin(a)])*q; tt = turns*rng.uniform(.9, 1.1); jit = rng.normal(0, .0022, 3)
+        ang = 2*np.pi*tt*u+.3; R = .0245*(1-u**1.5)**.85*rng.uniform(.86, 1.14)+.0015; z = -.004+.040*u**.72+off[1]*(1-.5*u)*1.1
+        P.append(np.stack([R*np.cos(ang)+off[0]*(1-.55*u)+lean[0]*u*u, R*np.sin(ang)+off[1]*(1-.55*u)+lean[1]*u*u, z], 1)+jit*u[:, None])
     P = np.concatenate(P)*size; cu.attributes['position'].data.foreach_set('vector', P.astype('f4').ravel())
-    rad = np.tile(thick*(1-.55*u**2), ns).astype('f4'); at = cu.attributes.get('radius') or cu.attributes.new('radius', 'FLOAT', 'POINT'); at.data.foreach_set('value', rad)
+    rad = np.tile(thick*(1-.5*u**2), ns).astype('f4'); at = cu.attributes.get('radius') or cu.attributes.new('radius', 'FLOAT', 'POINT'); at.data.foreach_set('value', rad)
     cu.materials.append(mat); return bpy.data.objects.new(name, cu)
 def tuft(name, mat, seed, ns=7, L=.017, spread=.011, thick=.0008):
     """脸和腿上的短绒"""
@@ -128,7 +128,7 @@ def gn_instances(o, objs, wid=.18):
     def onpts(f):            # 顶点上的属性，按三角形编号取
         s = t.n('GeometryNodeSampleIndex', out=None, data_type='FLOAT', domain='POINT'); t.set(s.inputs['Geometry'], geo); t.set([q for q in s.inputs if q.name == 'Value' and q.enabled][0], f); t.set(s.inputs['Index'], t.mul(ix, 3.)); return s.outputs[0]
     rx, sz, rn = onpts(named('rx')), onpts(named('sz')), onpts(named('rnd'))
-    front = t.sub(1.15, t.mul(grow, 2.05)); k = t.ss(t.add(rx, t.mul(t.sub(rn, .5), .12)), front, t.add(front, wid)); scl = t.mul(sz, t.add(k, t.mul(t.m('SINE', t.mul(k, 3.14159)), .35)))
+    front = t.sub(1.15, t.mul(grow, 2.05)); k = t.ss(t.add(rx, t.mul(t.sub(rn, .5), .12)), front, t.add(front, wid)); scl = t.mul(sz, t.m('MAXIMUM', t.add(k, t.mul(t.m('SINE', t.mul(k, 3.14159)), .35)), .04))     # 不能缩到 0：矩阵退化，开运动模糊会崩
     ci = t.n('GeometryNodeCollectionInfo', out=None); ci.inputs['Collection'].default_value = coll; ci.inputs['Separate Children'].default_value = True; ci.inputs['Reset Children'].default_value = True
     inst = t.n('GeometryNodeInstanceOnPoints', out=None)
     for nm, v in (('Points', pts.outputs[0]), ('Instance', ci.outputs[0]), ('Rotation', rot.outputs[0]), ('Scale', t.vec(scl, scl, scl))): t.set(inst.inputs[nm], v)
@@ -147,9 +147,9 @@ def poisson(v, cand, sp, seed=5):
                         if ((v[q]-v[i])**2).sum() < sp*sp: ok = False
         if ok: out.append(i); g.setdefault(tuple(c), []).append(i)
     return np.array(out)
-def wool_coat(L, mat, sp=.040, fuzz=.0135, k=1.):
-    d = L.d; w = d['a_wool']; v = d['v']; hf = d['a_hoof']
-    a = anchors(L, L.name+'_毛卷', poisson(v, np.where(w > .55)[0], sp)); m1 = gn_instances(a, [lock('lock%d' % i, mat, i, turns=(1.35, 1.7, 1.5, 1.9)[i], size=k) for i in range(4)])
-    bare = np.where((w < .62) & (hf < .3) & (d['a_mouth'] < .3) & (d['a_nose'] < .4) & (np.linalg.norm(v-d['eyeL'][:3], axis=1) > EYE_R*1.05) & (np.linalg.norm(v-d['eyeR'][:3], axis=1) > EYE_R*1.05))[0]
+def wool_coat(L, mat, sp=.043, fuzz=.0135, k=1.22):
+    d = L.d; w = d['a_wool'].copy(); v = d['v']; hf = d['a_hoof']; c = np.array([.335, 0, .765]); ax = np.array([.62, 0, .78]); ax /= np.linalg.norm(ax); q = v-c; al = q@ax; w[(np.abs(al) < .034) & (np.linalg.norm(q-al[:, None]*ax, axis=1) < .24)] = 0.      # 项圈那一圈不长毛，免得把红绳埋住
+    a = anchors(L, L.name+'_毛卷', poisson(v, np.where(w > .55)[0], sp)); m1 = gn_instances(a, [lock('lock%d' % i, mat, i, turns=(1.35, 1.7, -1.5, -1.9, 1.2, -1.3)[i], size=k*(1., 1.1, .92, 1.05, 1.15, .85)[i]) for i in range(6)])
+    bare = np.where((w < .62) & (d['a_wool'] < .62) & (hf < .3) & (d['a_mouth'] < .3) & (d['a_nose'] < .4) & (np.linalg.norm(v-d['eyeL'][:3], axis=1) > EYE_R*1.05) & (np.linalg.norm(v-d['eyeR'][:3], axis=1) > EYE_R*1.05))[0]
     b = anchors(L, L.name+'_短绒', poisson(v, bare, fuzz), tan=(-.5, 0, -.85)); m2 = gn_instances(b, [tuft('tuft%d' % i, mat, 10+i) for i in range(3)])
     L.coat = [(a, *m1), (b, *m2)]; return a, b

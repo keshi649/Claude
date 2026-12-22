@@ -31,8 +31,10 @@ def show(ob, frames, on):
 class Cam:
     """镜头：对着小羊旁边一点，按 (目标偏移 xyz, 距离, 方位角, 俯仰角, 焦距, 光圈, 翻滚) 的关键点走"""
     def __init__(s, run, ks, lens=50): s.run = run; import tl; s.f = tl.pch([(t, *v) for t, v in ks]); s.ob = bl.camera(lens, .4)
+    def jz(s, t):
+        return float(np.mean([max(s.run.body(t+q)['z'], 0) for q in np.linspace(-.12, .12, 7)]))
     def at(s, t, X=None):
-        import tl; tx, ty, tz, D, az, el, lens, fs, roll = s.f(t); x = tl.x_of(t) if X is None else X; gz = float(np.mean([tl.ground(x+k) for k in (-1.4, -.7, 0, .7, 1.4)])); tg = np.array([x+tx, ty, gz+tz]); a, e = np.radians(az), np.radians(el)
+        import tl; tx, ty, tz, D, az, el, lens, fs, roll = s.f(t); x = tl.x_of(t) if X is None else X; gz = float(np.mean([tl.ground(x+k) for k in (-1.4, -.7, 0, .7, 1.4)])); tg = np.array([x+tx, ty, gz+tz+.62*(s.jz(t) if t > 3.6 else 0)]); a, e = np.radians(az), np.radians(el)
         return tg+D*np.array([np.sin(a)*np.cos(e), -np.cos(a)*np.cos(e), np.sin(e)]), tg, lens, fs, np.radians(roll)
     def key(s, f, t, focus):
         p, tg, lens, fs, roll = s.at(t); hit = max((a for a in s.run.lands if a <= t), default=-9.); q = t-hit; dz = -.020*np.exp(-11*q)*np.sin(34*q)*(t > 2.); w = np.array([np.sin(t*1.9+.4)+.5*np.sin(t*4.3), 0, np.sin(t*2.3)+.5*np.sin(t*5.1+1.)])*.010

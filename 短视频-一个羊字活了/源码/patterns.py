@@ -176,3 +176,48 @@ def wave_scale(nx, ny, rings=4):
             for r in range(rings): R_ = .5*(1-r/rings*.92); row.append((Point(x, j*.25).buffer(R_, 32).difference(Point(x, j*.25).buffer(R_-.045, 32)), j))
         out += row
     return out
+
+# ---------- 剪纸：山、松、亭、鸟、窗花 ----------
+def hill(w=3., h=1.6, seed=0, peaks=3):
+    """剪纸的山：几座圆峰，里面一道道月牙镂空"""
+    rng = np.random.default_rng(seed); x = np.linspace(0, w, 160); cs = [((i+.5+rng.uniform(-.2, .2))*w/peaks, w/peaks*rng.uniform(.55, .8), h*(1. if i == peaks//2 else rng.uniform(.55, .85))) for i in range(peaks)]
+    y = np.max([hh*np.exp(-np.abs((x-c)/r)**2.2) for c, r, hh in cs], 0)*np.clip(np.minimum(x, w-x)/.12, 0, 1)**.5+.05; g = poly(np.r_[np.c_[x, y], [[w, 0], [0, 0]]])
+    for c, r, hh in cs:
+        for j, k in enumerate((.80, .62, .44, .27)):
+            for sd in (-1, 1):
+                q = np.linspace(.10, .80, 16); X = c+sd*q*r*(1.05-.1*j); Y = hh*k*np.exp(-np.abs(q)**2.)+.02; g = g.difference(ribbon(np.c_[X, Y], .052*h*np.sin(np.pi*np.linspace(.04, .96, 16))+1e-4))
+    return unary_union([g.buffer(-.004), box(0, 0, w, .10)])
+def pine(seed=0):
+    """剪纸的松树：弯干，几簇扇形松针"""
+    rng = np.random.default_rng(seed); c = openc([(0, 0), (.06, .45), (-.10, .9), (.08, 1.35), (.0, 1.75)], 14); g = [ribbon(c, .13*(1-.55*np.linspace(0, 1, len(c))))]
+    for x, y, r in ((-.42, .92, .34), (.44, 1.12, .36), (-.34, 1.46, .32), (.34, 1.66, .30), (-.02, 1.98, .34)):
+        g.append(ribbon([(x, y), (0 if abs(x) > .1 else .0, y-.12)], .06)); f = Point(x, y).buffer(r, 40).intersection(box(-9, y-.07, 9, 9))
+        for a in np.linspace(.14, np.pi-.14, 9): f = f.difference(ribbon([(x+r*.32*np.cos(a), y+r*.32*np.sin(a)), (x+r*.90*np.cos(a), y+r*.90*np.sin(a))], np.array([.012, .040])*r/.32))
+        g.append(f)
+    g += [ribbon([(0, 0), (.04, .05)], .13), ribbon(c[-30:], .06)]; return unary_union(g)
+def pavilion():
+    """剪纸的亭子：两重翘檐、花窗、栏杆"""
+    def roof(w, y, h):
+        u = np.linspace(-1, 1, 50); top = np.c_[u*w*.42*(1+.0*u), y+h*(1-np.abs(u)**1.6)*.0+h*np.ones(50)]; low = np.c_[u*w, y+.30*h*np.abs(u)**3.2]; return poly(np.r_[low, [[w*1.06, y+.42*h], [w*.44, y+h], [-w*.44, y+h], [-w*1.06, y+.42*h]]])
+    g = [roof(1.0, 1.25, .34), roof(.62, 1.86, .34), poly([(-.12, 2.18), (.12, 2.18), (.0, 2.46)]), Point(0, 2.48).buffer(.055), box(-.44, 1.58, .44, 1.88), box(-.85, 0, .85, .14), box(-.80, .34, .80, .39)]
+    for x in (-.72, -.26, .26, .72): g.append(box(x-.045, 0, x+.045, 1.32))
+    for x in np.linspace(-.66, .66, 13): g.append(box(x-.014, .1, x+.014, .38))
+    for x0, x1 in ((-.72, -.26), (.26, .72)): g += [box(x0, 1.12, x1, 1.17), box(x0, .86, x1, .90), box((x0+x1)/2-.015, .86, (x0+x1)/2+.015, 1.17)]; g += [LineString([(x0, 1.17), (x1, .88)]).buffer(.013), LineString([(x0, .88), (x1, 1.17)]).buffer(.013)]
+    g = unary_union(g)
+    for x in np.linspace(-.34, .34, 5): g = g.difference(box(x-.05, 1.64, x+.05, 1.80))
+    for w, y in ((.86, 1.38), (.52, 2.0)):
+        for x in np.linspace(-w*.75, w*.75, 9): g = g.difference(ribbon([(x*.72, y+.15), (x, y+.02)], [.020, .034]))
+    return g
+def bird():
+    """喜鹊：展翅"""
+    b = closed([(.62, .10), (.50, .20), (.34, .20), (.12, .12), (-.18, .02), (-.44, -.02), (-.20, -.12), (.10, -.10), (.36, -.02), (.52, .06)]); tail = unary_union([ribbon(openc([(-.34, .0), (-.70, -.02+.05*k), (-1.08, -.06+.12*k)]), .075) for k in (-1, 0, 1)]); wing = closed([(.26, .10), (.10, .42), (-.22, .74), (-.62, .86), (-.44, .62), (-.52, .50), (-.30, .40), (-.34, .26), (-.10, .20), (-.02, .06)]); w2 = af.scale(af.rotate(wing, 24, origin=(.2, .1)), .8, .8, origin=(.2, .1)); beak = poly([(.60, .14), (.76, .10), (.60, .07)])
+    for k in range(4): a = .55+k*.17; wing = wing.difference(ribbon([(.10-.10*k, .18+.02*k), (-.14-.12*k, .50+.06*k)], .026)); 
+    return unary_union([b.difference(Point(.50, .135).buffer(.022)).difference(ribbon([(.24, .10), (.02, .03), (-.18, -.03)], .022)), tail, wing, beak, af.translate(w2, .10, .02).difference(b.buffer(.02))])
+def chuanghua(n=8, seed=0):
+    """团花窗花：n 折对称，半径 1"""
+    w = np.pi/n; S = poly([(0, 0)]+[(1.05*np.cos(a), 1.05*np.sin(a)) for a in np.linspace(-w, w, 24)]); g = Point(0, 0).buffer(1., 96); lob = unary_union([Point(np.cos(2*np.pi*(i+.5)/(2*n)), np.sin(2*np.pi*(i+.5)/(2*n))).buffer(.105, 20) for i in range(2*n)]); g = unary_union([g.buffer(-.03), lob]); hol = []
+    for i in range(n):
+        a = 2*np.pi*i/n; R = lambda q, a=a: af.rotate(q, a, origin=(0, 0), use_radians=True)
+        hol += [R(closed([(.30, 0), (.42, .085), (.58, .0), (.42, -.085)])), R(Point(.70, 0).buffer(.045)), R(ribbon([(.80, -.16), (.845, 0), (.80, .16)], [.01, .055, .01])), R(ribbon(openc([(.46, .15), (.60, .115), (.72, .17), (.66, .235)]), .036)), R(ribbon(openc([(.46, -.15), (.60, -.115), (.72, -.17), (.66, -.235)]), .036)), R(ribbon([(.14, 0), (.24, 0)], .035)), R(Point(.945, 0).buffer(.030))]
+        b = a+np.pi/n; Q = lambda q, b=b: af.rotate(q, b, origin=(0, 0), use_radians=True); hol += [Q(ribbon([(.24, 0), (.42, 0)], [.03, .012])), Q(closed([(.80, 0), (.87, .05), (.94, 0), (.87, -.05)]))]
+    return g.difference(unary_union(hol))
