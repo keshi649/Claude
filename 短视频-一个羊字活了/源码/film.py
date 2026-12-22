@@ -134,10 +134,15 @@ def main():
         for ob, k in e.get('free', []): kit.fkeys(ob.data, 'energy', F, k)
         for m, nm, k in e.get('glow', []): kit.keyval(m, nm, F, [(k*q if np.isscalar(k) else k[i]*q) for i, q in enumerate(W_[z])])
     def wfn(t):
-        g = t.lin(t.xyz(t.coord('Generated'))[2], -.1, .9); rgb = [t.value(.5, '天%s' % q) for q in 'RGB']; k = t.value(.3, '天强'); return t.n('ShaderNodeBackground', [t.scale(t.vec(*rgb), t.lin(g, 0, 1, .75, 1.15)), k])
+        g = t.lin(t.xyz(t.coord('Generated'))[2], -.1, .9); sky = lambda a: t.n('ShaderNodeBackground', [t.scale(t.vec(*[t.value(.5, a+q) for q in 'RGB']), t.lin(g, 0, 1, .75, 1.15)), t.value(.3, a+'强')])
+        return t.mixs(t.n('ShaderNodeLightPath', out=None).outputs['Is Camera Ray'], sky('天'), sky('望'))
     wd = bl.world(wfn); C = np.array([sum(W_[z][i]*np.array(env[z]['world'][0]) for z in env) for i in range(len(F))]); K = [sum(W_[z][i]*env[z]['world'][1] for z in env) for i in range(len(F))]
-    for i, q in enumerate('RGB'): kit.keyval(wd, '天'+q, F, C[:, i])
-    kit.keyval(wd, '天强', F, K); bl.quality(w, spp, 3, fast=w < 700, blur=.32); c.sc.cycles.transparent_max_bounces = 32 if T(F[0]) < 1.5 else 8; os.makedirs(out, exist_ok=True); print('BUILD', round(time.time()-t0, 1), list(env), flush=True)
+    # 宫灯外面就是夜河：镜头直接看见的天，一露出来就该是夜空，不能跟着段落的环境光从白慢慢变黑
+    nt = [('lamp' in env) and T(f) > 19.02 for f in F]; CS = np.array([env['lamp']['world'][0] if n else q for n, q in zip(nt, C)]); KS = [env['lamp']['world'][1] if n else q for n, q in zip(nt, K)]
+    for a, c_, k_ in (('天', C, K), ('望', CS, KS)):
+        for i, q in enumerate('RGB'): kit.keyval(wd, a+q, F, c_[:, i])
+        kit.keyval(wd, a+'强', F, k_)
+    bl.quality(w, spp, 3, fast=w < 700, blur=.32); c.sc.cycles.transparent_max_bounces = 32 if T(F[0]) < 1.5 else 8; os.makedirs(out, exist_ok=True); print('BUILD', round(time.time()-t0, 1), list(env), flush=True)
     if os.environ.get('THREADS'): c.sc.render.threads_mode = 'FIXED'; c.sc.render.threads = int(os.environ['THREADS'])
     for f in range(f0, f1+1, step):
         p = '%s/%s%04d.png' % (out, 'e' if END else 'f', f); t = time.time()
