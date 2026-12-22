@@ -139,7 +139,7 @@ def gs(s):
 def still(a): g, d, clean = a; n = SHOTAT[g]; cv2.imwrite(f'{d}/{g:04d}_{n}.png', (np.clip(frame(g, clean), 0, 1) * 255 + .5).astype(np.uint8)[..., ::-1]); return g
 if __name__ == '__main__':
     import multiprocessing as mp, time
-    ap = argparse.ArgumentParser(); ap.add_argument('--out'); ap.add_argument('--audio'); ap.add_argument('--still'); ap.add_argument('--g', default='all'); ap.add_argument('--clean', action='store_true'); ap.add_argument('--j', type=int, default=4); ap.add_argument('--crf', default='16'); a = ap.parse_args(); t = time.time(); L = list(range(TOTAL)) if a.g == 'all' else gs(a.g)
+    ap = argparse.ArgumentParser(); ap.add_argument('--out'); ap.add_argument('--audio'); ap.add_argument('--still'); ap.add_argument('--g', default='all'); ap.add_argument('--clean', action='store_true'); ap.add_argument('--j', type=int, default=4); ap.add_argument('--crf', default='19'); a = ap.parse_args(); t = time.time(); L = list(range(TOTAL)) if a.g == 'all' else gs(a.g)
     if a.still:
         os.makedirs(a.still, exist_ok=True)
         with mp.Pool(min(a.j, len(L))) as p: list(p.imap_unordered(still, [(g, a.still, a.clean) for g in L]))
