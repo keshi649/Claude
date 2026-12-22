@@ -110,12 +110,12 @@ def anchors(L, name, idx, seed=3, tan=None):
     o = bl.mesh(name, P, F, smooth=False, attrs={'sz': np.repeat(rng.uniform(.78, 1.2, len(v)), 3), 'rx': np.repeat(v[:, 0], 3), 'rnd': np.repeat(rng.random(len(v)), 3)})
     L.weights(o, np.repeat(W, 3, 0)); L.arm(o); return o
 def gn_instances(o, objs, wid=.18):
-    """几何节点：每个三角形放一撮（随机选一种），朝法线、对齐切线；'长出' 从 0 到 1 时毛从头往尾长出来"""
+    """几何节点：每个三角形放一撮（随机选一种），朝法线、对齐切线；'长出' 从 0 到 1 时毛从头往尾长出来；'收到' 是分界线的位置，线前面（靠头）的毛缩小、沉进身体里"""
     coll = bpy.data.collections.new(o.name+'_src')
     for q in objs: coll.objects.link(q)
     ng = bpy.data.node_groups.new(o.name+'_gn', 'GeometryNodeTree'); I = ng.interface
-    I.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry'); g = I.new_socket('长出', in_out='INPUT', socket_type='NodeSocketFloat'); g.default_value = 1.; I.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry')
-    t = bl.T(ng); gi = t.n('NodeGroupInput', out=None); go = t.n('NodeGroupOutput', out=None); geo, grow = gi.outputs[0], gi.outputs[1]
+    I.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry'); g = I.new_socket('长出', in_out='INPUT', socket_type='NodeSocketFloat'); g.default_value = 1.; g2 = I.new_socket('收到', in_out='INPUT', socket_type='NodeSocketFloat'); g2.default_value = 9.; I.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry')
+    t = bl.T(ng); gi = t.n('NodeGroupInput', out=None); go = t.n('NodeGroupOutput', out=None); geo, grow, line = gi.outputs[0], gi.outputs[1], gi.outputs[2]
     pts = t.n('GeometryNodeMeshToPoints', out=None, mode='FACES'); t.set(pts.inputs['Mesh'], geo)
     ix = t.n('GeometryNodeInputIndex'); pos = t.n('GeometryNodeInputPosition'); nrm = t.n('GeometryNodeInputNormal')
     def at_vert(off):       # 三角形第 off 个顶点的位置
@@ -128,13 +128,14 @@ def gn_instances(o, objs, wid=.18):
     def onpts(f):            # 顶点上的属性，按三角形编号取
         s = t.n('GeometryNodeSampleIndex', out=None, data_type='FLOAT', domain='POINT'); t.set(s.inputs['Geometry'], geo); t.set([q for q in s.inputs if q.name == 'Value' and q.enabled][0], f); t.set(s.inputs['Index'], t.mul(ix, 3.)); return s.outputs[0]
     rx, sz, rn = onpts(named('rx')), onpts(named('sz')), onpts(named('rnd'))
-    front = t.sub(1.15, t.mul(grow, 2.05)); k = t.ss(t.add(rx, t.mul(t.sub(rn, .5), .12)), front, t.add(front, wid)); scl = t.mul(sz, t.m('MAXIMUM', t.add(k, t.mul(t.m('SINE', t.mul(k, 3.14159)), .35)), .04))     # 不能缩到 0：矩阵退化，开运动模糊会崩
+    front = t.sub(1.15, t.mul(grow, 2.05)); rr = t.add(rx, t.mul(t.sub(rn, .5), .12)); k = t.ss(rr, front, t.add(front, wid)); gone = t.ss(rr, t.sub(line, .11), t.sub(line, .01)); scl = t.mul(sz, t.m('MAXIMUM', t.mul(t.add(k, t.mul(t.m('SINE', t.mul(k, 3.14159)), .35)), t.sub(1., gone)), .04))     # 不能缩到 0：矩阵退化，开运动模糊会崩
     ci = t.n('GeometryNodeCollectionInfo', out=None); ci.inputs['Collection'].default_value = coll; ci.inputs['Separate Children'].default_value = True; ci.inputs['Reset Children'].default_value = True
+    sink = t.n('GeometryNodeSetPosition', out=None); t.set(sink.inputs['Geometry'], pts.outputs[0]); t.set(sink.inputs['Offset'], t.scale(nv, t.mul(gone, -.03)))          # 收掉的毛沉到皮底下，不留小点
     inst = t.n('GeometryNodeInstanceOnPoints', out=None)
-    for nm, v in (('Points', pts.outputs[0]), ('Instance', ci.outputs[0]), ('Rotation', rot.outputs[0]), ('Scale', t.vec(scl, scl, scl))): t.set(inst.inputs[nm], v)
+    for nm, v in (('Points', sink.outputs[0]), ('Instance', ci.outputs[0]), ('Rotation', rot.outputs[0]), ('Scale', t.vec(scl, scl, scl))): t.set(inst.inputs[nm], v)
     inst.inputs['Pick Instance'].default_value = True; ri = t.n('FunctionNodeRandomValue', out=None, data_type='INT')
     t.set([q for q in ri.inputs if q.name == 'Max' and q.enabled][0], len(objs)-1); t.set(inst.inputs['Instance Index'], [q for q in ri.outputs if q.enabled][0]); t.set(go.inputs[0], inst.outputs[0])
-    m = o.modifiers.new('毛', 'NODES'); m.node_group = ng; return m, g.identifier
+    m = o.modifiers.new('毛', 'NODES'); m.node_group = ng; return m, g.identifier, g2.identifier
 
 def poisson(v, cand, sp, seed=5):
     rng = np.random.default_rng(seed); cand = cand.copy(); rng.shuffle(cand); g = {}; out = []; key = np.floor(v/sp).astype(int)

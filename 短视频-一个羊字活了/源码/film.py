@@ -8,7 +8,7 @@ from gait import ease
 from lamb_bl import Lamb
 
 ORDER = ['ink', 'type', 'bowl', 'silk', 'lac', 'cut', 'lamp']
-SEE = dict(ink=(-1, 4.9), type=(1.3, 10.05), bowl=(6.3, 15.25), silk=(10.7, 17.3), lac=(15.0, 19.0), cut=(17.0, 23.4), lamp=(19.2, 24.7))     # 每段布景什么时候可能被镜头看见
+SEE = dict(ink=(-1, 4.9), type=(1.3, 10.68), bowl=(6.3, 15.25), silk=(10.7, 17.3), lac=(15.0, 19.0), cut=(17.0, 23.4), lamp=(19.2, 24.7))     # 每段布景什么时候可能被镜头看见
 STYLE = [('ink', -1, 4.), ('wood', 4., 8.), ('porcelain', 8., 12.), ('wool', 12., 16.), ('pearl', 16., 18.), ('paper', 18., tl.BREAK), ('lantern', tl.BREAK, 27.)]
 GLOW = dict(wood=(1., .55, .18), porcelain=(.35, .65, 1.), wool=(1., .85, .55), pearl=(.5, .95, .85), paper=(1., .25, .15), lantern=(1., .6, .2))
 def weight(z, t):
@@ -65,10 +65,10 @@ def lamb(c, style, a, b):
         for k in ('body', 'horn', 'ear', 'lid'): kit.keyval(m[k], '灯芯', F, lit); kit.keyval(m[k], '火x', F, P_[:, 0]); kit.keyval(m[k], '火z', F, P_[:, 1]); kit.keyval(m[k], '火强', F, fk)
     if style == 'wool':
         lamb_bl.wool_coat(L, LM.fleece()); L.coat = [q for q in L.coat]
-        for o, md, sid in L.coat:
+        for o, md, sid, sid2 in L.coat:
             if st0:
                 sk = getattr(md.properties.inputs, sid); kit.fkeys(o, sk.path_from_id()+'.value', F, [float(np.clip((1.15-e)/2.05, 0, 1)) for e in ed0])
-            if st1: kit.hidekeys(o, F, [e > -.2 for e in ed1])
+            if st1: sk = getattr(md.properties.inputs, sid2); kit.fkeys(o, sk.path_from_id()+'.value', F, [float(e) for e in ed1]); kit.hidekeys(o, F, [e > -.85 for e in ed1])          # 毛跟着分界线从头往尾收，不许整身一起消失
             kit.linear(o)
     return L
 

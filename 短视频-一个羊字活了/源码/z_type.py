@@ -82,15 +82,15 @@ def build(c):
     # 后墙：一排排字柜抽屉 + 透光的窗
     def cab(t):
         x, y, z = t.xyz(t.coord('Object')); u, v = t.mul(x, .9), t.mul(z, 1.5); fx, fy = t.m('FRACT', u), t.m('FRACT', v); e = t.m('MINIMUM', t.m('MINIMUM', fx, t.sub(1., fx)), t.m('MINIMUM', fy, t.sub(1., fy))); n = t.noise(t.vm('MULTIPLY', t.coord('Object'), (1., 1., 9.)), 2., 3); rn = t.n('ShaderNodeTexWhiteNoise', [t.vec(t.m('FLOOR', u), t.m('FLOOR', v), 0)])
-        cc = t.mixc('MULTIPLY', 1., t.ramp(n, [(.3, (.10, .042, .016)), (.7, (.25, .115, .045))]), t.mix(rn, (.55, .5, .45), (1, 1, 1))); cc = t.mix(t.ss(e, .05, .02), cc, (.010, .005, .003)); k = t.m('SQRT', t.add(t.m('POWER', t.sub(fx, .5), 2.), t.m('POWER', t.mul(t.sub(fy, .5), .6), 2.))); return t.mixs(t.ss(k, .062, .052), t.bsdf(cc, .5), t.bsdf((.9, .6, .22), .25, Metallic=1.))
+        cc = t.mixc('MULTIPLY', 1., t.ramp(n, [(.3, (.10, .042, .016)), (.7, (.25, .115, .045))]), t.mix(rn, (.55, .5, .45), (1, 1, 1))); cc = t.mix(t.ss(e, .05, .02), cc, (.010, .005, .003)); k = t.m('SQRT', t.add(t.m('POWER', t.sub(fx, .5), 2.), t.m('POWER', t.mul(t.sub(fy, .5), .6), 2.))); return t.mixs(t.value(1., '柜现'), t.n('ShaderNodeBsdfTransparent', []), t.mixs(t.ss(k, .062, .052), t.bsdf(cc, .5), t.bsdf((.9, .6, .22), .25, Metallic=1.)))
     bl.mesh('字柜', [(X0-8, 13.5, -2), (X1+10, 13.5, -2), (X1+10, 13.5, 9), (X0-8, 13.5, 9)], [(0, 1, 2, 3)], M('字柜', cab), smooth=False)
-    bpy.data.objects['字柜'].visible_shadow = False
+    bpy.data.objects['字柜'].visible_shadow = False; left = [1-float(sm((T(f)-10.06)/.54)) for f in F]; kit.keyval(bpy.data.materials['字柜'], '柜现', F, left)          # 出画以后还映在青花碗的水里：慢慢淡掉再卸，不然水面一下子亮一块
     for j, nm in enumerate('AB'):
         P = [[(a, tl.x_of(a)+.2) for i, a in enumerate(tl.LANDS) if i % 2 == j and 4. < a < 8.2 and a <= T(f)] for f in F]; kit.keyval(mi, '圈心'+nm, F, [q[-1][1] if q else 0. for q in P]); kit.keyval(mi, '圈时'+nm, F, [T(f)-q[-1][0] if q else 9. for f, q in zip(F, P)])
         last = max(a for i, a in enumerate(tl.LANDS) if i % 2 == j and 4. < a < 8.2); kit.keyval(mi, '圈强'+nm, F, [1.-float(sm((T(f)-q[-1][0]-.80)/.18)) if q and q[-1][0] < last else 1. for f, q in zip(F, P)])          # 再落脚时这一圈会挪到新的地方：挪之前要先灭干净，不然一下子黑一大片
     # 光：夕阳从左后方穿过窗棂，斜斜打在字面上
     d = np.array([.66, -.52, -.55]); L = [(bl.sun('活字日', d, 11., .9, (1., .74, .45)), 11.), (bl.area('活字补', (tl.x_of(6.)-4, -8, 6), (tl.x_of(6.), 0, 0), 6, 620, (1., .88, .76)), 620)]
-    mg = kit.gobo_mat('活字窗棂料', F, [float(sm((T(f)-1.45)/1.1)) for f in F])          # 也挡着案头的日光：1.45 秒起影子慢慢显出来
+    mg = kit.gobo_mat('活字窗棂料', F, [float(sm((T(f)-1.45)/1.1))*q for f, q in zip(F, left)])          # 也挡着案头的日光：1.45 秒起影子慢慢显出来
     for k, xc in enumerate(np.arange(X0, X1+4, 6.2)): p = np.array([xc, 1.5, 0]); kit.gobo('活字窗棂%d' % k, p-d*11, p, 6.2, 8.5, 4, 5, .16, mat=mg)
     mote = M('浮尘', lambda t: t.emit((1., .80, .50), 2.2)); sp = bl.sphere('尘母', 1., (0, 0, -90), mote, 8, 6).data
     for k in range(70): p0 = np.array([rng.uniform(X0, X1+2), rng.uniform(-3.5, 6), rng.uniform(.3, 3.2)]); o = kit.inst('尘%d' % k, sp, p0, s=rng.uniform(.006, .016)); a = rng.uniform(0, 6, 3); kit.fkeys(o, 'location', F, [p0+.22*np.sin(np.array([.9, .7, .6])*T(f)+a) for f in F])
