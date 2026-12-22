@@ -40,7 +40,7 @@ def steamer(N):
     def slat(n): x, y, z = n.sep(n.co()); h = ((x * 24).frac() * math.pi).sin(); return n.bsdf(base=n.mix((.20, .11, .04), (.66, .48, .26), h), rough=.6, normal=n.bump(h, .8, .015))
     lathe('fl', [(0, .03), (.91, .03)], mat('slat', slat), 128)
     def gz(n): x, y, z = n.sep(n.co()); w = ((x * 150).sin() * (y * 150).sin()); return n.mixs(n.bsdf(base=(.86, .84, .78), rough=.8, normal=n.bump(w, .5, .006)), n.transparent(), w.abs().step(.3, .75) * .45)
-    v, f, uv = grid(120, 120, -.9, .9, -.9, .9); r = np.hypot(v[:, 0], v[:, 1]); k = r[f].max(1) < .90; v[:, 2] = .066 + .010 * np.sin(v[:, 0] * 9 + np.sin(v[:, 1] * 5)) + .008 * np.sin(v[:, 1] * 11); mesh('gauze', v, f[k], mat('gz', gz))
+    v, f, uv = grid(120, 120, -.9, .9, -.9, .9); r = np.hypot(v[:, 0], v[:, 1]); k = r[f].min(1) < .90; v[:, :2] *= np.minimum(1, .90 / np.maximum(r, 1e-6))[:, None]; v[:, 2] = .066 + .010 * np.sin(v[:, 0] * 9 + np.sin(v[:, 1] * 5)) + .008 * np.sin(v[:, 1] * 11); mesh('gauze', v, f[k], mat('gz', gz))
     b = bun(); b.scale = (.272,) * 3; b.location = (0, 0, .09)
     for k in range(6): a = k * math.pi / 3 + .28; inst(b, (.578 * math.cos(a), .578 * math.sin(a), .085), (rng.uniform(-.05, .05), rng.uniform(-.05, .05), rng.uniform(0, 6)), .268 + rng.uniform(-.008, .010))
     # 旁边：笼盖和另一屉

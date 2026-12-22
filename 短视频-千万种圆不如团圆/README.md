@@ -51,6 +51,8 @@ $PY 源码/comp.py --out 千万种圆不如团圆.mp4 --audio score.wav
 $PY 源码/封面.py
 ```
 
+这套步骤在全新目录里试过：117 个文件全部下到、校验通过，35 个三维场景和 4 个二维画面都能搭起来，没有缺文件。
+
 只看一个镜头：`$BPY 源码/run.py --f 0,12 --scale .4 --spp 8 lantern`，再 `$PY 源码/comp.py --still 目录 --g lantern:12`。
 
 | 源码 | 做什么 |

@@ -104,7 +104,10 @@ def titles(im, g):
         else: a = min(1, .55 + q * .45); s = round(s * (1 + .10 * max(0, 1 - q / 3)), 1)
         M = np.maximum(M, place(ch, slot, s) * a)
     if M.max() <= 0: return im
-    dark = INK.get(n, 0); sh = cv2.GaussianBlur(M, (0, 0), 13)[..., None]; col = C(.055, .045, .045) if dark else C(.985, .965, .925); im = im * (1 - np.clip(sh * (0 if dark else .85), 0, .55)) if not dark else im + (1 - im) * np.clip(sh * .55, 0, .35); return im * (1 - M[..., None]) + col * M[..., None]
+    dark = INK.get(n, 0)
+    if dark > 1:                                                        # 墨字压在深色的东西上（车架）：贴着笔画描一圈墙的颜色，压在墙上的地方看不出来
+        ol = cv2.GaussianBlur(cv2.dilate(M, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))), (0, 0), 3.2)[..., None] * .88; im = im * (1 - ol) + C(.985, .925, .80) * ol
+    sh = cv2.GaussianBlur(M, (0, 0), 13)[..., None]; col = C(.055, .045, .045) if dark else C(.985, .965, .925); im = im * (1 - np.clip(sh * (0 if dark else .85), 0, .55)) if not dark else im + (1 - im) * np.clip(sh * .55, 0, .35); return im * (1 - M[..., None]) + col * M[..., None]
 @cache
 def label(txt, size, font, track=0.0):
     ss = 3; f = ImageFont.truetype(f'{FT}/{font}', int(size * ss)); ws = [f.getlength(c) + track * size * ss for c in txt]; w, h = int(sum(ws) + size * ss), int(size * ss * 1.8); im = Image.new('L', (w, h), 0); d = ImageDraw.Draw(im); x = size * ss * .2

@@ -37,7 +37,7 @@ G = dict(
     table=dict(ev=.42, slope=1.16, power=1.20, wb=(1.03, 1, .96)),
     gate=dict(slope=1.14, power=1.20),
 )
-INK = dict(ink=1, temple=1, bike=1, lacquer=1, fan=1, tile=1)
+INK = dict(ink=1, temple=1, bike=2, lacquer=1, fan=1, tile=1)
 STEAM = {
     'bowl':     dict(a=.18, seed=2, r=1.0),
     'steamer':  dict(a=.70, seed=3, r=1.25, t=30),
