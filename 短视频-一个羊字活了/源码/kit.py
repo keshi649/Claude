@@ -35,7 +35,8 @@ class Cam:
         import tl; tx, ty, tz, D, az, el, lens, fs, roll = s.f(t); x = tl.x_of(t) if X is None else X; gz = float(np.mean([tl.ground(x+k) for k in (-1.4, -.7, 0, .7, 1.4)])); tg = np.array([x+tx, ty, gz+tz]); a, e = np.radians(az), np.radians(el)
         return tg+D*np.array([np.sin(a)*np.cos(e), -np.cos(a)*np.cos(e), np.sin(e)]), tg, lens, fs, np.radians(roll)
     def key(s, f, t, focus):
-        p, tg, lens, fs, roll = s.at(t); bl.look(s.ob, p, tg, roll); s.ob.keyframe_insert('location', frame=f); 
+        p, tg, lens, fs, roll = s.at(t); hit = max((a for a in s.run.lands if a <= t), default=-9.); q = t-hit; dz = -.020*np.exp(-11*q)*np.sin(34*q)*(t > 2.); w = np.array([np.sin(t*1.9+.4)+.5*np.sin(t*4.3), 0, np.sin(t*2.3)+.5*np.sin(t*5.1+1.)])*.010
+        bl.look(s.ob, p+w+[0, 0, dz], np.array(tg)+[0, 0, dz*.7]+w*.4, roll); s.ob.keyframe_insert('location', frame=f); 
         q = s.ob.rotation_quaternion
         if hasattr(s, 'q0') and q.dot(s.q0) < 0: s.ob.rotation_quaternion = -q
         s.q0 = s.ob.rotation_quaternion.copy(); s.ob.keyframe_insert('rotation_quaternion', frame=f); c = s.ob.data
@@ -74,3 +75,63 @@ def droplets(name, mat, t0, frames, tof, n=46, seed=0, at=(0, 0, 0), v=(1.6, 3.6
             o.location = p; s_ = R*(1 if on else 0.); o.scale = (s_, s_, s_*st); o.keyframe_insert('location', frame=f); o.keyframe_insert('scale', frame=f)
         out.append(o)
     return out
+
+# ---------- 快速打关键帧（成百上千个物体用）、挤出、克隆 ----------
+def fkeys(ob, path, frames, vals, idx=None):
+    """整条曲线一次写进去；vals: (帧数,) 或 (帧数, 分量)；idx: 只写某一个分量"""
+    v = np.asarray(vals, float).reshape(len(frames), -1); ad = ob.animation_data_create()
+    if ad.action is None:
+        act = bpy.data.actions.new(ob.name); sl = act.slots.new(id_type=ob.id_type, name=ob.name); act.layers.new('L').strips.new(type='KEYFRAME'); ad.action = act; ad.action_slot = sl
+    bag = ad.action.layers[0].strips[0].channelbag(ad.action_slot, ensure=True); n = len(frames); co = np.empty(2*n); co[0::2] = frames
+    for k in range(v.shape[1]):
+        i = k if idx is None else idx; fc = bag.fcurves.find(path, index=i) or bag.fcurves.new(path, index=i); fc.keyframe_points.clear(); fc.keyframe_points.add(n); co[1::2] = v[:, k]
+        fc.keyframe_points.foreach_set('co', co); fc.keyframe_points.foreach_set('interpolation', np.full(n, 1, 'i4')); fc.update()
+def hidekeys(ob, frames, on): fkeys(ob, 'hide_render', frames, [0 if o else 1 for o in on])
+def extrude(name, g, depth, bevel=0., res=1, mat=None, z=0.):
+    """shapely 多边形 → 有厚度、带倒角的网格数据（顶面在 z，往下 depth）"""
+    from patterns import polys
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '2D'; cu.fill_mode = 'BOTH'; cu.extrude = max(depth/2-bevel, 1e-4); cu.bevel_depth = bevel; cu.bevel_resolution = res; cu.offset = -bevel
+    for q in polys(g):
+        for r in [q.exterior]+list(q.interiors):
+            p = np.array(r.coords)[:-1]; sp = cu.splines.new('POLY'); sp.points.add(len(p)-1); sp.points.foreach_set('co', np.c_[p, np.zeros(len(p)), np.ones(len(p))].ravel()); sp.use_cyclic_u = True
+    ob = bpy.data.objects.new(name+'_tmp', cu); bpy.context.scene.collection.objects.link(ob); dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg)); bpy.data.objects.remove(ob); bpy.data.curves.remove(cu)
+    n = len(me.vertices); co = np.empty(3*n); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3); co[:, 2] += z-depth/2; me.vertices.foreach_set('co', co.ravel()); me.name = name; me.materials.clear()
+    if mat: me.materials.append(mat)
+    me.update(); return me
+def inst(name, me, loc=(0, 0, 0), rot=(0, 0, 0), s=1.):
+    o = bl.link(bpy.data.objects.new(name, me)); o.location = loc; o.rotation_euler = rot; o.scale = s if hasattr(s, '__len__') else (s, s, s); return o
+def joinmesh(name, parts):
+    """[(顶点, 面, 材质号)…] 拼成一个网格；面可以是三角、四边混着"""
+    V, F, M_, o = [], [], [], 0
+    for v, f, m in parts: V.append(np.asarray(v, float)); F += [tuple(int(i)+o for i in q) for q in f]; M_ += [m]*len(f); o += len(v)
+    me = bpy.data.meshes.new(name); me.from_pydata(np.concatenate(V).tolist(), [], F); me.polygons.foreach_set('material_index', np.array(M_, 'i4')); me.update(); return me
+def meshdata(me):
+    v = np.empty(3*len(me.vertices)); me.vertices.foreach_get('co', v); return v.reshape(-1, 3), [tuple(p.vertices) for p in me.polygons]
+def rbox(sx, sy, sz, b=.012):
+    """倒角方块，顶面 z=0"""
+    x, y = sx/2, sy/2; P = []
+    for zz, i in ((0, b), (-b, 0), (-sz, 0)):
+        for a, c in ((-1, -1), (1, -1), (1, 1), (-1, 1)): P.append((a*(x-i), c*(y-i), zz))
+    F = [(0, 1, 2, 3)]
+    for k in (0, 1):
+        for i in range(4): j = (i+1) % 4; F.append((4*k+i, 4*k+4+i, 4*k+4+j, 4*k+j))
+    return np.array(P), F
+def gobo(name, loc, target, w, h, nx, ny, bar=.10, ring=True):
+    """真的窗棂：挡在太阳前面，把格子影子投进布景；镜头看不见"""
+    P, F = [], []
+    def bx(x0, x1, y0, y1): k = len(P); P.extend([(x0, y0, 0), (x1, y0, 0), (x1, y1, 0), (x0, y1, 0)]); F.append((k, k+1, k+2, k+3))
+    cx, cy = w/nx, h/ny
+    for i in range(nx+1): x = -w/2+i*cx; bx(x-bar/2, x+bar/2, -h/2, h/2)
+    for j in range(ny+1): y = -h/2+j*cy; bx(-w/2, w/2, y-bar/2, y+bar/2)
+    if ring:
+        for i in range(nx):
+            for j in range(ny):
+                x, y = -w/2+(i+.5)*cx, -h/2+(j+.5)*cy; a, b = cx*.27, cy*.27; t = bar*.62
+                bx(x-a, x+a, y-b-t/2, y-b+t/2); bx(x-a, x+a, y+b-t/2, y+b+t/2); bx(x-a-t/2, x-a+t/2, y-b, y+b); bx(x+a-t/2, x+a+t/2, y-b, y+b)
+                bx(x-t/2, x+t/2, y-cy/2, y-b); bx(x-t/2, x+t/2, y+b, y+cy/2); bx(x-cx/2, x-a, y-t/2, y+t/2); bx(x+a, x+cx/2, y-t/2, y+t/2)
+    m = bpy.data.materials.get('窗棂') or M('窗棂', lambda t: t.bsdf((.05, .03, .02), .8)); o = bl.mesh(name, P, F, m, smooth=False); bl.look(o, loc, target); o.visible_camera = o.visible_glossy = o.visible_diffuse = o.visible_transmission = False; return o
+def clip_mat(m, new, glow=(1., .55, .18), e=5.):
+    """给小羊的材质加一道“分界线”：rest.x > 界 的一边归新材质，另一边归旧材质，边上一条亮线"""
+    nt = m.node_tree; t = bl.T(nt); o = [n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'][0]; src = o.inputs[0].links[0].from_socket
+    p = t.attr('rest', 'Vector'); x = t.xyz(p)[0]; d = t.sub(t.add(x, t.mul(t.sub(t.noise(p, 9., 3, .6), .5), .16)), t.value(9. if not new else -9., '界起' if new else '界止'))
+    on = t.m('GREATER_THAN', d, 0.) if new else t.m('LESS_THAN', d, 0.); g = t.mul(t.ss(t.m('ABSOLUTE', d), .045, .0), e); t.set(o.inputs[0], t.mixs(on, t.n('ShaderNodeBsdfTransparent', []), t.adds(src, t.emit(glow, g))))

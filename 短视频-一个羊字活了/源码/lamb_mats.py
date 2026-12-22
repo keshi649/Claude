@@ -49,7 +49,7 @@ def wood():
     def tex(t, dark=0.):
         p = t.attr('rest', 'Vector'); q = t.n('ShaderNodeMapping', out=None); t.set(q.inputs[0], p); q.inputs['Scale'].default_value = (1.1, 7., 7.); g = q.outputs[0]
         n = t.noise(g, 3.2, 6, .62, .35); rings = t.m('FRACT', t.mul(t.add(n, t.noise(g, 1.1, 2)), 5.)); fine = t.noise(t.vm('MULTIPLY', p, (9, 160, 160)), 1., 3)
-        c = t.ramp(n, [(.25, (.30, .135, .045)), (.5, (.50, .255, .095)), (.75, (.66, .38, .165))]); c = t.mixc('MULTIPLY', .55, c, t.ramp(rings, [(0, (.62, .50, .40)), (.35, (1, 1, 1)), (1, (.92, .88, .84))]))
+        c = t.ramp(n, [(.25, (.52, .285, .110)), (.5, (.74, .46, .205)), (.75, (.88, .62, .32))]); c = t.mixc('MULTIPLY', .55, c, t.ramp(rings, [(0, (.62, .50, .40)), (.35, (1, 1, 1)), (1, (.92, .88, .84))]))
         return t.mixc('MULTIPLY', .5, c, t.ramp(fine, [(.35, (.60, .52, .45)), (.6, (1, 1, 1))])), fine
     def body(t):
         c, fine = tex(t); h = curl_h(t); groove = t.mul(t.attr('wool'), t.ss(t.mul(t.attr('edge'), t.add(t.mul(t.attr('ridge'), .7), .3)), .46, .12))
@@ -58,7 +58,7 @@ def wood():
         return t.bsdf(c, t.lin(fine, .3, .7, .34, .52), normal=t.bump(t.add(hh, t.mul(fine, .05)), .016, 1.), Coat_Weight=.25, Coat_Roughness=.25)
     def horn(t): c, f = tex(t); return t.bsdf(t.mixc('MULTIPLY', 1., c, t.mix(t.attr('ring'), (.35, .25, .2), (.8, .72, .62))), .42)
     def ear(t): c, f = tex(t); return t.bsdf(t.mix(t.mul(t.attr('inner'), .45), c, (.20, .075, .028)), .45, normal=t.bump(f, .004, .5))
-    def lid(t): return t.bsdf(lid_rim(t, (.52, .27, .10)), .45)
+    def lid(t): return t.bsdf(lid_rim(t, (.76, .48, .22)), .45)
     return dict(body=M('木身', body), horn=M('木角', horn), ear=M('木耳', ear), lid=M('木眼皮', lid))
 
 def wool():

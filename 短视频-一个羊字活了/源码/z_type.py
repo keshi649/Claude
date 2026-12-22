@@ -1,0 +1,59 @@
+"""第二段 · 活字：满桌的木活字像浪一样起伏，在小羊脚下一个个升起来；字里都有一只“羊”（活字是反的）"""
+import numpy as np, bpy
+import bl, tl, kit
+from bl import material as M
+from glyph import glyph
+from tl import sm
+CH = '羊羊羊美美善善羔羔姜義養羌恙群祥鲜洋翔羚羲羹着详样福春吉羊美善'
+P_ = .52; X0, X1 = tl.X['type']-.75, tl.X['bowl']-.2          # 字盘从哪里开始、到哪里没进釉里
+def wood(t):
+    r = t.n('ShaderNodeObjectInfo', out=None).outputs['Random']; p = t.vm('ADD', t.coord('Object'), t.scale(t.vec(1., .7, .3), t.mul(r, 40.))); g = t.vm('MULTIPLY', p, (2.2, 11., 3.))
+    n = t.noise(g, 1.6, 4, .6, .4); f = t.noise(t.vm('MULTIPLY', p, (9., 130., 60.)), 1., 2); c = t.ramp(n, [(.28, (.33, .150, .052)), (.5, (.56, .300, .115)), (.74, (.74, .450, .200))])
+    c = t.mixc('MULTIPLY', .5, c, t.ramp(f, [(.35, (.55, .46, .40)), (.62, (1, 1, 1))])); c = t.mixc('MULTIPLY', 1., c, t.ramp(t.m('FRACT', t.mul(r, 7.31)), [(0, (.62, .55, .50)), (.5, (1, .95, .88)), (1, (1.0, .82, .66))]))
+    x, y, z = t.xyz(t.coord('Object')); c = t.mixc('MULTIPLY', t.ss(z, -.25, -1.2), c, (.10, .08, .07)); return t.bsdf(c, t.lin(f, .3, .7, .36, .55), normal=t.bump(t.add(t.mul(n, .4), f), .006, .7), Coat_Weight=.18, Coat_Roughness=.3)
+def inked(t):
+    p = t.coord('Object'); r = t.n('ShaderNodeObjectInfo', out=None).outputs['Random']; n = t.noise(t.vm('ADD', p, t.scale(t.vec(1., 1., 1.), t.mul(r, 30.))), 15., 4, .62); w = t.ss(n, .60, .70)
+    red = t.m('GREATER_THAN', r, .955); c = t.mix(red, (.020, .015, .014), (.55, .020, .014)); g = t.value(0., '金圈总'); q = t.n('ShaderNodeNewGeometry', out=None).outputs['Position']; x, y, z = t.xyz(q)
+    for nm in 'AB':       # 小羊落脚，一圈金光从字面上荡开
+        ti = t.value(9., '圈时'+nm); d = t.sub(x, t.value(0., '圈心'+nm)); rr = t.m('SQRT', t.add(t.mul(d, d), t.mul(y, y))); e = t.sub(rr, t.mul(ti, 4.6)); g = t.add(g, t.mul(t.m('EXPONENT', t.mul(t.mul(e, e), -5.)), t.m('EXPONENT', t.mul(ti, -2.2))))
+    b = t.bsdf(t.mix(w, c, (.30, .15, .065)), t.lin(n, .3, .7, .20, .45), Specular_IOR_Level=.6); return t.adds(b, t.emit((1., .50, .12), t.mul(g, 3.2)))
+def wave(x, y, t):
+    """字盘的起伏：近处低、远处高；落脚处荡开一圈圈浪；前面的字赶在小羊到之前升起来"""
+    a = np.abs(y); A = .10+.62*sm((y-1.1)/5.)+.05*(y < -.8); ph = 2*np.pi*(t/1.-x*.115+y*.13); h = A*(.5+.5*np.sin(ph))+.55*sm((y-4.5)/6)*(.5+.5*np.sin(x*.9+y*.6+t*.8))
+    h = np.where(a < .8, 0., h); h = np.where(y < -.8, -.10-.13*(-y-.8)+.10*np.sin(ph), h)
+    for tt in tl.LANDS:
+        if 4. < tt < 8.3 and 0 < t-tt < 1.6: q = t-tt; r = np.hypot(x-tl.x_of(tt)-.2, y); h = h+.34*np.exp(-2.0*q)*np.exp(-((r-4.6*q)/.55)**2)*np.where(a < .8, .35, 1.)-.085*np.exp(-9*q)*np.exp(-(r/.42)**2)
+    return h
+def rise(x, y, t):
+    ta = np.array([tl.t_of(q) for q in x])-.16*np.clip(y, 0, 6); return 1-sm((t-(ta-1.35))/.55)
+def build(c):
+    F, T = c.frames, c.T; font = c.work+'/fonts/noto-serif-sc-700.ttf'; mw, mi = M('活字木', wood), M('活字墨', inked); B = {}
+    for ch in sorted(set(CH)):
+        g = __import__('shapely').affinity.scale(glyph(ch, font, 5, .43), -1, 1, origin=(0, 0)); me = kit.extrude('字'+ch, g, .055, .0045, 1); v, f = kit.meshdata(me); bv, bf = kit.rbox(P_-.022, P_-.022, 1.45, .010); bv[:, 2] -= .050; q = kit.joinmesh('活字'+ch, [(bv, bf, 0), (v, f, 1)]); q.materials.append(mw); q.materials.append(mi); B[ch] = q
+    rng = np.random.default_rng(3); I = []
+    for i in range(int((X1+5-X0)/P_)):
+        for j in range(-6, 23):
+            x, y = X0+(i+.5)*P_, j*P_; edge = X1-.55+.27*y
+            if x > edge+1.6: continue
+            I.append((x, y, edge-x))
+    I = np.array(I); r = rng.random(len(I)); sink = np.where(I[:, 2] < .9, (sm((.9-I[:, 2])/2.3))*(.75+.8*r), 0)*np.where(np.abs(I[:, 1]) < .8, .9, 1.)
+    Zt = np.array([wave(I[:, 0], I[:, 1], T(f))*np.clip(I[:, 2]/2.2, 0, 1)+.035*(r-.5)*(np.abs(I[:, 1]) > .8)-1.30*rise(I[:, 0], I[:, 1], T(f))-sink for f in F]); ch = [CH[int(k)] for k in rng.integers(len(CH), size=len(I))]
+    # 小羊正好踩到的字：每一下都是“羊”
+    for tt in tl.LANDS:
+        if 4 < tt < 7.6: k = int(np.argmin(np.hypot(I[:, 0]-tl.x_of(tt)-.24, I[:, 1]))); ch[k] = '羊'
+    for k in range(len(I)): o = kit.inst('块%d' % k, B[ch[k]], (I[k, 0], I[k, 1], 0), (rng.normal(0, .012), rng.normal(0, .012), rng.normal(0, .02))); kit.fkeys(o, 'location', F, Zt[:, k], 2)
+    bl.mesh('字盘底', [(X0-.05, -4, -1.42), (X1+4, -4, -1.42), (X1+4, 13, -1.42), (X0-.05, 13, -1.42)], [(0, 1, 2, 3)], M('盘底', lambda t: t.bsdf((.035, .017, .008), .7)), smooth=False)
+    # 后墙：一排排字柜抽屉 + 透光的窗
+    def cab(t):
+        x, y, z = t.xyz(t.coord('Object')); u, v = t.mul(x, .9), t.mul(z, 1.5); fx, fy = t.m('FRACT', u), t.m('FRACT', v); e = t.m('MINIMUM', t.m('MINIMUM', fx, t.sub(1., fx)), t.m('MINIMUM', fy, t.sub(1., fy))); n = t.noise(t.vm('MULTIPLY', t.coord('Object'), (1., 1., 9.)), 2., 3); rn = t.n('ShaderNodeTexWhiteNoise', [t.vec(t.m('FLOOR', u), t.m('FLOOR', v), 0)])
+        cc = t.mixc('MULTIPLY', 1., t.ramp(n, [(.3, (.10, .042, .016)), (.7, (.25, .115, .045))]), t.mix(rn, (.55, .5, .45), (1, 1, 1))); cc = t.mix(t.ss(e, .05, .02), cc, (.010, .005, .003)); k = t.m('SQRT', t.add(t.m('POWER', t.sub(fx, .5), 2.), t.m('POWER', t.mul(t.sub(fy, .5), .6), 2.))); return t.mixs(t.ss(k, .062, .052), t.bsdf(cc, .5), t.bsdf((.9, .6, .22), .25, Metallic=1.))
+    bl.mesh('字柜', [(X0-8, 13.5, -2), (X1+10, 13.5, -2), (X1+10, 13.5, 9), (X0-8, 13.5, 9)], [(0, 1, 2, 3)], M('字柜', cab), smooth=False)
+    bpy.data.objects['字柜'].visible_shadow = False
+    for j, nm in enumerate('AB'):
+        P = [[(a, tl.x_of(a)+.2) for i, a in enumerate(tl.LANDS) if i % 2 == j and 4. < a < 8.2 and a <= T(f)] for f in F]; kit.keyval(mi, '圈心'+nm, F, [q[-1][1] if q else 0. for q in P]); kit.keyval(mi, '圈时'+nm, F, [T(f)-q[-1][0] if q else 9. for f, q in zip(F, P)])
+    # 光：夕阳从左后方穿过窗棂，斜斜打在字面上
+    d = np.array([.66, -.52, -.55]); L = [(bl.sun('活字日', d, 11., .9, (1., .74, .45)), 11.), (bl.area('活字补', (tl.x_of(6.)-4, -8, 6), (tl.x_of(6.), 0, 0), 6, 620, (1., .88, .76)), 620)]
+    for k, xc in enumerate(np.arange(X0, X1+4, 6.2)): p = np.array([xc, 1.5, 0]); kit.gobo('活字窗棂%d' % k, p-d*11, p, 6.2, 8.5, 4, 5, .16)
+    mote = M('浮尘', lambda t: t.emit((1., .80, .50), 2.2)); sp = bl.sphere('尘母', 1., (0, 0, -90), mote, 8, 6).data
+    for k in range(70): p0 = np.array([rng.uniform(X0, X1+2), rng.uniform(-3.5, 6), rng.uniform(.3, 3.2)]); o = kit.inst('尘%d' % k, sp, p0, s=rng.uniform(.006, .016)); a = rng.uniform(0, 6, 3); kit.fkeys(o, 'location', F, [p0+.22*np.sin(np.array([.9, .7, .6])*T(f)+a) for f in F])
+    return dict(world=((.66, .52, .42), .62), lights=L)

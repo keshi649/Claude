@@ -47,7 +47,7 @@ def build(c):
     n = 0
     for i in range(6000):
         far = rng.random(); y = rng.uniform(-3.3, 11.); x = rng.uniform(x0, x1+max(0, y)*.6); s = rng.uniform(.42, 1.30) if y > 1.2 else rng.uniform(.34, .62); r = .9*s
-        if abs(y) < .95+r or (y < 1 and (x > tl.X['silk']-.9 or x < tl.X['bowl']+.6)) or (x < tl.X['bowl']+.4+r) or not ok(x, y, r): continue
+        if abs(y) < .95+r or (y < 1 and (x > tl.X['silk']-.9 or x < tl.X['bowl']+.6)) or (x < tl.X['bowl']-.2+r+.27*y) or not ok(x, y, r): continue
         if y > 5. and rng.random() < .30:
             k = ('瓶1', '瓶2')[int(rng.integers(2))]; pts.append((x, y, .8)); put('瓶%d' % n, B[k], (x, y, -.12), rng.uniform(.85, 1.25), (0, 0, rng.uniform(0, 6)))
         else: pts.append((x, y, r)); o = put('碗%d' % n, B[('fish', 'peony', 'cloud', 'ice')[int(rng.integers(4))]], (x, y, -.10*s), s, (rng.uniform(-.05, .05), rng.uniform(-.05, .05), rng.uniform(0, 6)))
@@ -60,7 +60,7 @@ def build(c):
         for nm in ('A', 'B'):
             cx = t.value(0., '圈心'+nm); ti = t.value(9., '圈时'+nm); dx = t.sub(x, cx); r = t.m('SQRT', t.add(t.mul(dx, dx), t.mul(y, y))); w = t.sub(r, t.add(.80, t.mul(ti, 2.3))); h = t.add(h, t.mul(t.mul(t.m('SINE', t.mul(w, 17.)), t.m('EXPONENT', t.mul(t.mul(w, w), -5.5))), t.mul(t.m('EXPONENT', t.mul(ti, -2.4)), 1.5)))
         return t.bsdf(t.mixc('MULTIPLY', 1., cobalt(t, d), (.66, .80, .88)), .045, normal=t.bump(h, .050, 1.), Specular_IOR_Level=.55)
-    m = M('釉湖', lake); bl.mesh('釉湖', [(x0-2, -9, 0), (x1+12, -9, 0), (x1+12, 30, 0), (x0-2, 30, 0)], [(0, 1, 2, 3)], m, smooth=False); c.lake = m; kit.keyval(m, '湖时间', F, [T(f) for f in F])
+    m = M('釉湖', lake); xe = tl.X['bowl']-1.35; xs = tl.X['silk']+.2; bl.mesh('釉湖', [(xe-.27*9, -9, 0), (xs+3., -9, 0), (xs+3., 0, 0), (xs+14., 30, 0), (xe+.27*30, 30, 0)], [(0, 1, 2, 3, 4)], m, smooth=False); c.lake = m; kit.keyval(m, '湖时间', F, [T(f) for f in F])
     for j, nm in enumerate('AB'):
         cx, ti = [], []
         for f in F:
@@ -72,7 +72,7 @@ def build(c):
     for k, (x, tt) in enumerate(zip(HX, tl.HOP)):
         if any(-.05 < T(f)-tt < .9 for f in F): kit.droplets('溅%d' % k, drop, tt, F, T, 44, 20+k, (x, 0, .33), (1.5, 3.7), spread=1.15, floor=0.)
     # 光：窗在后面偏左，前面一点补光；反光里能看到窗棂
-    xm = np.mean([tl.x_of(T(f)) for f in F]); 
-    bl.area('主光', (xm-6, 7.5, 8.5), (xm+1, 0, 0), 4., 1650, (1, .95, .86)); bl.area('补光', (xm+7, -7, 6.), (xm, 0, .3), 5., 300, (.80, .89, 1.))
-    kit.window('窗1', (xm-9, 17, 7.5), (xm, -2, .3), 9, 8, 3.2, nx=5, ny=5); kit.window('窗2', (xm+4, 18, 8), (xm+3, -2, .3), 9, 8, 3.2, nx=5, ny=5); kit.window('窗3', (xm-7, -9, 9), (xm, 0, .3), 5, 5, 5., nx=4, ny=4)
-    return dict(world=((.52, .66, .84), .42))
+    xm = float(np.mean([tl.x_of(min(max(T(f), 7.5), 12.2)) for f in F])); wi = []
+    L = [(bl.area('主光', (xm-6, 7.5, 8.5), (xm+1, 0, 0), 4., 1650, (1, .95, .86)), 1650), (bl.area('补光', (xm+7, -7, 6.), (xm, 0, .3), 5., 300, (.80, .89, 1.)), 300)]
+    for nm, loc, tg, w, h, e, n in (('窗1', (xm-9, 17, 7.5), (xm, -2, .3), 9, 8, 3.2, 5), ('窗2', (xm+4, 18, 8), (xm+3, -2, .3), 9, 8, 3.2, 5), ('窗3', (xm-7, -9, 9), (xm, 0, .3), 5, 5, 5., 4)): kit.window(nm, loc, tg, w, h, e, nx=n, ny=n)
+    return dict(world=((.52, .66, .84), .42), lights=L)
