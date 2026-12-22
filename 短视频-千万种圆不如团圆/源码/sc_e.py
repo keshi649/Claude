@@ -25,7 +25,7 @@ def bike(N):
     for t in a:
         for w in np.linspace(-1, 1, 9): V.append(((r0 - .035 * w * w) * math.cos(t), w * .085, (r0 - .035 * w * w) * math.sin(t)))
     i = np.arange(70 * 9).reshape(70, 9); mesh('fender', V, np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4), blk).modifiers.new('s', 'SOLIDIFY').thickness = .008
-    tube('down', [(-.36, 0, 1.34), (-1.6, 0, .30), (-2.9, 0, -.80)], .036, blk, 16); tube('top', [(-.40, 0, 1.50), (-3.2, 0, 1.52)], .030, blk, 16)
+    tube('down', [(-.36, 0, 1.34), (-1.6, 0, .30), (-2.9, 0, -.80)], .036, blk, 16); tube('top', [(-.40, 0, 1.50), (-7, 0, 1.55)], .030, blk, 16)      # 要长到影子也出画
     # 白墙和石板路，墙上是车轮的影子
     def wl(n):
         x, y, z = n.sep(n.co()); g = n.noise(None, 1.3, 6, .65); f = n.noise(n.map(n.co(), scale=(1, 1, 1)), 9, 6, .7); base = n.mix((.80, .77, .70), (.62, .60, .55), g.step(.45, .75)); base = n.mix(base, (.16, .19, .16), (y + 2.05 - f * .9).step(.35, -.25) * .75)

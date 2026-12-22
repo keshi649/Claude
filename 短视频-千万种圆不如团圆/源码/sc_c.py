@@ -57,8 +57,13 @@ def tulou(N):
     for k in range(26): person(rng.uniform(-.55, .55), -1.10 + rng.uniform(-.05, .05), rng.uniform(0, 6), rng.choice(ppl))
     # 地面：梯田、菜地、小路
     def ter(x, y): return .16 * np.sin(x * 1.15 + .8 * np.sin(y * .9)) + .13 * np.sin(y * 1.5 - x * .6 + 1) + .06 * np.sin(x * 3.1 + y * 2.3)
-    v, f_, uv = grid(560, 380, -4.2, 4.2, -2.9, 2.9); r = np.hypot(v[:, 0], v[:, 1]); h = ter(v[:, 0], v[:, 1]); st = np.floor(h * 34) / 34; fr = h * 34 - np.floor(h * 34); h2 = st + np.clip((fr - .86) / .14, 0, 1) / 34
-    k = np.clip((r - 1.22) / .5, 0, 1); k = k * k * (3 - 2 * k); v[:, 2] = (h2 + .02) * k * .8 - .004 * (1 - k)
+    v, f_, uv = grid(1800, 1240, -4.2, 4.2, -2.9, 2.9)      # 一格约 2 像素：粗了，梯田的坎会成锯齿台阶
+    ss = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
+    def land(x, y, riser=True):
+        """梯田的高度；三座楼的地基压平。"""
+        h = ter(x, y) * 34; st = np.floor(h); z = ((st + (np.clip((h - st - .86) / .14, 0, 1) if riser else 0)) / 34 + .02) * .8; k = ss((np.hypot(x, y) - 1.22) / .5); z = z * k - .004 * (1 - k)
+        k = ss((np.hypot(x - 2.36, y - .92) - .64) / .42); z = z * k + .012 * (1 - k); u, w = x + 2.2, y - .55; c, s_ = math.cos(.22), math.sin(.22); k = ss((np.maximum(abs(u * c + w * s_), abs(w * c - u * s_)) - .46) / .38); return z * k - .004 * (1 - k)
+    v[:, 2] = land(v[:, 0], v[:, 1])
     def fld(n):
         x, y, z = n.sep(n.co()); hh = n.noise(n.co(), 1.4, 3, .5); pat = n.bw(n.voro(n.map(n.co(), scale=(1.3, 1.9, 9)), 1.0, out='Color')); fur = ((n.noise(n.co(), .55, 1) * 260)).sin() * .5 + .5; g = n.noise(None, 34, 5, .7)
         c = n.ramp(pat, [(.15, (.060, .115, .022)), (.38, (.115, .17, .032)), (.6, (.24, .25, .055)), (.85, (.33, .25, .085))]); c = n.mix(c, n.mix(c, (.35, .4, .3), 1, 'MULTIPLY'), fur * .16); c = n.mix(c, (.035, .055, .015), g.step(.45, .75) * .7)
@@ -79,12 +84,13 @@ def tulou(N):
         x, y = rng.uniform(-3.6, 3.6), rng.uniform(-2.5, 2.5); r = math.hypot(x, y)
         dens = .5 + .5 * math.sin(x * 1.9 + 1.2 * math.sin(y * 1.3)) * math.sin(y * 2.1 + .7)
         if r < 1.20 or abs(y + 1.02 + math.sin(x * 1.4) * .10 - x * x * .03) < .10 or rng.random() > dens ** 3.0 + .012 or math.hypot(x - 2.36, y - .92) < .72 or (abs(x + 2.2) < .52 and abs(y - .55) < .50): continue
-        z = float(np.interp(r, [1.22, 1.72], [0, 1])) * .8 * float(np.floor(ter(np.array(x), np.array(y)) * 34) / 34 + .02); s = rng.uniform(.022, .062) * (1.25 if dens > .7 else .8); inst(rng.choice(cr), (x, y, z + s * .5), (0, 0, rng.uniform(0, 6)), (s, s, s * rng.uniform(.8, 1.3))); T += 1
+        z = float(land(np.array(x), np.array(y), False)); s = rng.uniform(.022, .062) * (1.25 if dens > .7 else .8); inst(rng.choice(cr), (x, y, z + s * .5), (0, 0, rng.uniform(0, 6)), (s, s, s * rng.uniform(.8, 1.3))); T += 1
     # 右上角露出另一座圆楼，左边一座方楼
     e = link(bpy.data.objects.new('t2', None))
     for o in (ringroof('q1', .40, .60, .20, .265, mat('rf6', rf(6, 280)), .52), lathe('q2', [(.42, 0), (.42, .21)], wood, 160), lathe('q3', [(0, .004), (.59, .004)], cy, 90), ringroof('q4', .15, .25, .09, .12, mat('rf7', rf(7, 130)), .5), ring('q5', .504, .005, rid, 256, 6, z=.268)): o.parent = e
     e.location = (2.36, .92, .02)
     for k in range(4): a = k * math.pi / 2 + .22; hall(-2.2 + .30 * math.cos(a), .55 + .30 * math.sin(a), .80, .20, .19, a + math.pi / 2)
+    box('q6', (.62, .62, .006), cy, loc=(-2.2, .55, .001), rot=(0, 0, .22))
     for (x, y, w, d, a) in ((-1.62, -.62, .20, .11, .4), (-1.86, -.80, .17, .10, .5), (1.52, -.80, .22, .12, -.3), (1.80, -.72, .18, .10, 1.2), (2.05, -.55, .20, .11, -.2), (-1.38, 1.05, .19, .11, .9)): hall(x, y, w, d, .07, a)
     sun((.62, -.42, -.42), 5.4, .012, 4300); world(color=(.30, .45, .72), strength=.75)
 

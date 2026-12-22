@@ -82,8 +82,12 @@ def hotpot(N):
             if inside(x, y, s, m): inst(o, (x, y, z + rng.uniform(-.008, .010)), (rng.uniform(-tilt, tilt), rng.uniform(-tilt, tilt), rng.uniform(0, 6.28)), rng.uniform(*sc)); k += 1
     drop(cd, 30, -1, zr, (.75, 1.1)); pc = ball('pc', .013, mat('pc', base=(.10, .025, .012), rough=.5), 10); pc.location = (0, 0, -9); drop(pc, 110, -1, zr - .002, (.7, 1.1), m=.03)
     gar = ball('gar', .032, mat('gar', base=(.85, .72, .48), rough=.35, coat=.5), 20, scale=(1, .7, .7)); gar.location = (0, 0, -9); drop(gar, 9, -1, zr - .012, (.8, 1.1)); 
-    def sl(name, c1, c2, r_=.13): 
-        v, f, uv = grid(26, 26, -1, 1, -1, 1); rr = np.hypot(v[:, 0], v[:, 1]); k = rr[f].max(1) < 1.02; g = np.random.default_rng(3); v[:, 2] = .18 * np.sin(v[:, 0] * 3.3) * np.cos(v[:, 1] * 2.6) + .10 * np.sin(v[:, 0] * 7 + 1); return mesh(name, v * r_, f[k], mat(name, lambda n: n.bsdf(base=n.mix(c1, c2, n.noise(n.map(n.co(), scale=(3, 1, 1)), 14, 5, .6, 1.5).step(.42, .60)), rough=.2, coat=.7, coatr=.08, sss=.2, ssss=.02)), loc=(0, 0, -9))
+    def sl(name, c1, c2, r_=.13):
+        # 一片肉：圆盘网格，边沿带波浪（用方格网裁圆，边上全是锯齿）
+        nr, na = 14, 84; u, a = np.meshgrid(np.linspace(0, 1, nr + 1)[1:], np.linspace(0, 2 * np.pi, na, endpoint=False), indexing='ij'); q = u * (1 + .06 * np.sin(a * 3 + 1) + .035 * np.sin(a * 7 + .5) + .018 * np.sin(a * 12 + 2)); x, y = q * np.cos(a), q * np.sin(a) * .86
+        z = .18 * np.sin(x * 3.3) * np.cos(y * 2.6) + .10 * np.sin(x * 7 + 1) + .07 * u ** 4 * np.sin(a * 8 + 1); v = np.concatenate([[(0, 0, .10 * np.sin(1))], np.stack([x, y, z], -1).reshape(-1, 3)]); i_ = np.arange(nr * na).reshape(nr, na) + 1; j_ = np.roll(i_, -1, 1)
+        f = [(0, int(i_[0, k]), int(j_[0, k])) for k in range(na)] + np.stack([i_[:-1], i_[1:], j_[1:], j_[:-1]], -1).reshape(-1, 4).tolist()
+        return mesh(name, v * r_, f, mat(name, lambda n: n.bsdf(base=n.mix(c1, c2, n.noise(n.map(n.co(), scale=(3, 1, 1)), 14, 5, .6, 1.5).step(.42, .60)), rough=.2, coat=.7, coatr=.08, sss=.2, ssss=.02)), loc=(0, 0, -9))
     beef = sl('beef', (.42, .10, .07), (.86, .62, .52)); drop(beef, 7, -1, zr + .006, (.8, 1.1), .15, .14)
     goji = ball('goji', .019, mat('goji', base=(.72, .045, .015), rough=.25, coat=.6), 16, scale=(1, 1, 1)); goji.location = (0, 0, -9); drop(goji, 26, 1, zr - .004, (.8, 1.15), m=.05)
     juj = ball('juj', .050, mat('juj', lambda n: n.bsdf(base=n.mix((.20, .012, .008), (.10, .006, .004), n.noise(None, 20, 4)), rough=.25, coat=.7, normal=n.bump(n.noise(n.map(n.co(), scale=(1, 3, 1)), 18, 4), .5, .01))), 24); juj.location = (0, 0, -9); drop(juj, 6, 1, zr - .014, (.85, 1.1))
@@ -104,9 +108,9 @@ def hotpot(N):
     plate(-1.92, .92, .72); plate(1.98, .82, .70); plate(-1.86, -.88, .56); plate(1.88, -.92, .60)
     for q, K, o in ((.44, 15, 0), (.24, 9, .3), (.05, 3, 0)):
         for k in range(K): a = k * 2 * math.pi / K + o; inst(beef, (-1.92 + q * math.cos(a), .92 + q * math.sin(a), .085 + (.44 - q) * .16), (.20 * math.sin(a), -.35 * math.cos(a), a), rng.uniform(.95, 1.15))
-    lfm = mat('veg', lambda n: n.bsdf(base=n.mix((.10, .30, .035), (.45, .60, .22), (n.sep(n.co())[1].abs() * 9).step(.0, .22) * -1 + 1), rough=.35, coat=.3, normal=n.bump(n.noise(None, 16, 4), .5, .02)))
+    lfm = mat('veg', lambda n: n.bsdf(base=n.mix((.10, .30, .035), (.45, .60, .22), (n.sep(n.co())[1].abs() * 9).step(.0, .22) * -1 + 1), rough=.45, coat=.08, normal=n.bump(n.noise(None, 16, 4), .5, .02)))
     for k in range(26):
-        v, f, uv = grid(20, 9, 0, 1, -1, 1); u, w = v[:, 0].copy(), v[:, 1].copy(); wd = np.sin(np.pi * np.clip(u * .8 + .16, 0, 1)) ** .8 * .10; q = rng.uniform(0, 6); v = np.stack([u * .42, w * wd, .05 * np.sin(u * 3) + .02 * np.sin(u * 14 + q) * np.abs(w) + .10 * (w * wd) ** 2 / .02 * .2], -1); a = rng.uniform(0, 6.28); mesh('vg', v, f, lfm, loc=(1.98 + rng.uniform(-.25, .25) - .18 * math.cos(a), .82 + rng.uniform(-.25, .25) - .18 * math.sin(a), .05 + k * .008), rot=(0, rng.uniform(-.2, .1), a))
+        v, f, uv = grid(40, 9, 0, 1, -1, 1); u, w = v[:, 0].copy(), v[:, 1].copy(); wd = np.clip(np.sin(np.pi * u ** .85), 0, 1) ** .75 * .10 + .010 * (1 - u); q = rng.uniform(0, 6); v = np.stack([u * .42, w * wd, .05 * np.sin(u * 3) + .02 * np.sin(u * 14 + q) * np.abs(w) + .10 * (w * wd) ** 2 / .02 * .2], -1); a = rng.uniform(0, 6.28); mesh('vg', v, f, lfm, loc=(1.98 + rng.uniform(-.25, .25) - .18 * math.cos(a), .82 + rng.uniform(-.25, .25) - .18 * math.sin(a), .05 + k * .008), rot=(0, rng.uniform(-.2, .1), a))
     tf = mat('tofu', base=(.90, .86, .74), rough=.35, sss=.4, ssss=.04, coat=.3)
     for i in range(4):
         for k in range(4): box('tf', (.135, .135, .11), tf, .012, loc=(-1.86 + (i - 1.5) * .15 + rng.uniform(-.01, .01), -.88 + (k - 1.5) * .15 + rng.uniform(-.01, .01), .08), rot=(0, 0, rng.uniform(-.08, .08)))

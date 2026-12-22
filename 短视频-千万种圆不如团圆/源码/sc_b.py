@@ -239,8 +239,11 @@ def tile(N):
     # 冰凌
     ice = mat('ice', lambda n: n.mixs(n.bsdf(base=(.92, .97, 1), rough=.05, ior=1.31, trans=1, normal=n.bump(n.noise(n.map(n.co(), scale=(6, 6, 1)), 3, 3), .4, .02)), n.transparent((.8, .9, 1)), n.raypath('Is Shadow Ray')))
     rr = R(5)
+    edge = lambda t: -.42 - .34 * math.cos(t * math.pi / 2) - (.62 * (1 - abs(t) ** 1.5) + .06 + .07 * math.cos(t * 3 * math.pi))       # 滴水的下沿
     for s in range(-2, 2):
-        for k in range(5): x = (s + .5) * D + rr.uniform(-.55, .55); L = rr.uniform(.14, .52); z0 = -.42 - .34 * math.cos((x - (s + .5) * D) / .72 * 1.57) - (.62 * (1 - abs((x - (s + .5) * D) / .72) ** 1.5)); lathe('ice', [(0, -L), (.010, -L * .8), (.024, -L * .4), (.040, 0), (.035, .05)], ice, 12, loc=(x, .10, z0 + .03))
+        for sg in (-1, 1):
+            for (o_, L) in ((.40, .16), (.46, .26), (.51, .15), (.56, .30), (.605, .20)):      # 顶端藏在滴水后面，只露出垂下来的一截
+                o_ += rr.uniform(-.012, .012); L *= rr.uniform(.75, 1.2); w = rr.uniform(.75, 1.1); lathe('ice', smoothprof([(0, -L), (.007, -L * .86), (.016, -L * .5), (.026, -L * .12), (.031, .05), (.026, .10)], 5), ice, 24, loc=((s + .5) * D + sg * o_, .185, edge(o_ / .72) + .02), scale=(w, w * .8, 1))
     box('eave', (14, 6, .5), phmat('ev', 'dark_wood', scale=.6, val=.25, tint=(1, .35, .25)), loc=(0, 3.4, -1.65), rot=(.35, 0, 0))
     world(hdri='snowy_forest', strength=.55, cam_color=(.16, .24, .36)); sun((.55, .62, -.55), 2.6, .02, 5000); area((-3, -4, 1), 60, 2, 8000, (0, 0, 0))
 
