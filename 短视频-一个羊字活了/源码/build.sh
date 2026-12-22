@@ -1,8 +1,8 @@
 #!/bin/bash
 # 一键生成《一个“羊”字活了》。只用 CPU；4 核机器上整片约 4 个多小时，绝大部分是渲染，断了再跑会接着渲。
-# 用法：bash build.sh [宽=1280] [采样=10] [同时跑几个渲染=2]        快速看效果：bash build.sh 640 4 2
+# 用法：bash build.sh [宽=1440] [采样=5] [同时跑几个渲染=2]        快速看效果：bash build.sh 640 4 2
 set -e
-cd "$(dirname "$0")"; SRC=$PWD; W=${1:-1280}; SPP=${2:-10}; J=${3:-2}; O=$SRC/out; export WORK=$O; mkdir -p "$O"/{tex,fonts,audio,frames_$W}
+cd "$(dirname "$0")"; SRC=$PWD; W=${1:-1440}; SPP=${2:-5}; J=${3:-2}; O=$SRC/out; export WORK=$O; mkdir -p "$O"/{tex,fonts,audio,frames_$W}
 need() { command -v "$1" > /dev/null || { echo "缺 $1：$2"; exit 1; }; }
 need ffmpeg "apt-get install -y ffmpeg"; need fluidsynth "apt-get update && apt-get install -y --no-install-recommends fluidsynth fluid-soundfont-gm"
 # 1. python 环境（Blender 以 bpy 包的形式装进来，不用装软件）
@@ -30,3 +30,6 @@ fi
 # 5. 渲染（能断点续渲）→ 后期 → 成片、封面
 bash render.sh "$O/frames_$W" "$W" "$SPP" 1 "$J"
 "$PY" post.py "$O/frames_$W" "$O" "$O/一个羊字活了.mp4" "$O/audio/mix.wav"
+COVER=1 "$PY" film.py "$O/cover" 512 512 1920 24
+"$PY" cover.py "$O/cover" "$O" "$O/封面.jpg"
+echo "好了：$O/一个羊字活了.mp4、$O/封面.jpg"

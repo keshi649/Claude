@@ -16,6 +16,7 @@
 | `edge_check.py` | 查画面四边有没有露出黑边（像素缓冲没盖满画面），每秒抽两帧，按时刻打印哪一边；底下那条常被歌词挡住，单帧预览看不出来 | `python3 工具/edge_check.py 成片.mp4` |
 | `sheet.py` | 把几张帧拼成一张图 | `python3 工具/sheet.py 输出.jpg 每行几张 缩放 帧…` |
 | `safe_overlay.py` | 给帧叠上遮挡区（`safe_check.sh` 会调用） | `python3 工具/safe_overlay.py 帧…` |
+| `jump_check.py` | 查三维渲染的连续帧有没有跳光、跳色：相邻两帧的亮度和颜色差比前后都大就报出来，分批渲的接缝另外列。要用装了 cv2 的 python | `python3 工具/jump_check.py 帧目录 [前缀] [接缝帧号,…]` |
 | `asr_full.py` | 整条转写成片 | `/home/user/tts/venv/bin/python 工具/asr_full.py 成片.mp4` |
 | `line_asr.py` | 按时间轴逐句转写成片，按拼音和原稿比 | `/home/user/tts/venv/bin/python 工具/line_asr.py 源码 成片.mp4` |
 | `seg_asr.py` | 转写成片里的几小段 | `/home/user/tts/venv/bin/python 工具/seg_asr.py 成片.mp4 起:止 …` |
